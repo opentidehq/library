@@ -106,33 +106,18 @@ def test_ci_builds_explorer_with_node_not_missing_pypi_cli() -> None:
     assert install["working-directory"] == "explorer"
     assert "pnpm install --frozen-lockfile" in install["run"]
 
-    codegen = next(step for step in job["steps"] if step.get("name") == "Codegen vocab index from specifications")
-    assert codegen["working-directory"] == "explorer"
-    assert "pnpm codegen:specs" in codegen["run"]
-    assert codegen["env"]["SPECIFICATIONS_REPO_ROOT"] == "${{ github.workspace }}/specifications"
-
-    bundle = next(step for step in job["steps"] if step.get("name") == "Generate explorer bundle")
-    assert bundle["working-directory"] == "explorer"
-    assert "node scripts/generate-mock-bundle.mjs" in bundle["run"]
-    assert bundle["env"]["OPENTIDE_REPO_ROOT"] == "${{ github.workspace }}"
-
-    trim = next(step for step in job["steps"] if step.get("name") == "Keep the full vocabulary index out of the export")
-    assert "test -s explorer/public/data/explorer.vocab.json" in trim["run"]
-    assert "rm explorer/public/data/vocab.index.json" in trim["run"]
-    steps = [step.get("name") for step in job["steps"]]
-    assert steps.index("Keep the full vocabulary index out of the export") < steps.index("Build explorer static site")
-
     build = next(step for step in job["steps"] if step.get("name") == "Build explorer static site")
     assert build["working-directory"] == "explorer"
-    assert "pnpm exec next build" in build["run"]
-    assert "generate-mock-bundle.mjs" not in build["run"]
+    assert build["run"] == "pnpm build"
     assert build["env"]["OPENTIDE_REPO_ROOT"] == "${{ github.workspace }}"
+    assert build["env"]["SPECIFICATIONS_REPO_ROOT"] == "${{ github.workspace }}/specifications"
+    assert build["env"]["OPENTIDE_LSP_REQUIRED"] == "1"
     assert build["env"]["NEXT_PUBLIC_BASE_PATH"] == "/library"
 
     require = next(step for step in job["steps"] if step.get("name") == "Require static export")
     assert "test -s explorer/out/data/explorer.vocab.json" in require["run"]
-    assert "test ! -e explorer/out/data/vocab.index.json" in require["run"]
-    assert not any("Restore vocab.index.json" in (name or "") for name in steps)
+    assert "test -s explorer/out/lsp/opentide_wasm_bg.wasm" in require["run"]
+    assert "rm -f explorer/out/data/vocab.index.json" in require["run"]
 
     upload = next(step for step in job["steps"] if step.get("name") == "Upload Pages artifact")
     assert upload["with"]["path"] == "./explorer/out"
