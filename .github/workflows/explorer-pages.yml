@@ -6,10 +6,8 @@
 # `opentide explorer` is not a Typer command on PyPI (opentide#202). This
 # workflow builds opentidehq/explorer with Node from this corpus.
 #
-# Explorer fetches catalogue JSON on the client (explorer#36). The bundle step
-# writes explorer.vocab.json, the vocabulary terms the client reads (~0.8 MB);
-# the full vocab.index.json from codegen (~15 MB) only feeds it, so it stays
-# out of the Pages artifact.
+# Explorer fetches catalogue JSON on the client (explorer#36): the bundle and
+# explorer.vocab.json, the vocabulary terms this corpus uses.
 # Checkout opentidehq/explorer@main so each library main push deploys the
 # latest explorer UI.
 name: Explorer Pages
@@ -72,40 +70,26 @@ jobs:
         working-directory: explorer
         run: pnpm install --frozen-lockfile
 
-      - name: Codegen vocab index from specifications
-        working-directory: explorer
-        env:
-          SPECIFICATIONS_REPO_ROOT: ${{ github.workspace }}/specifications
-        run: pnpm codegen:specs
-
-      - name: Require vocab.index.json
-        run: test -s explorer/public/data/vocab.index.json
-
-      - name: Generate explorer bundle
-        working-directory: explorer
-        env:
-          OPENTIDE_REPO_ROOT: ${{ github.workspace }}
-          SPECIFICATIONS_REPO_ROOT: ${{ github.workspace }}/specifications
-        run: node scripts/generate-mock-bundle.mjs
-
-      - name: Keep the full vocabulary index out of the export
-        run: |
-          test -s explorer/public/data/explorer.vocab.json
-          rm explorer/public/data/vocab.index.json
-
+      # The explorer's own build: vocabulary from the specifications, the bundle from this
+      # corpus, the pinned language server, then the static export.
       - name: Build explorer static site
         working-directory: explorer
         env:
           OPENTIDE_REPO_ROOT: ${{ github.workspace }}
+          SPECIFICATIONS_REPO_ROOT: ${{ github.workspace }}/specifications
+          OPENTIDE_LSP_REQUIRED: "1"
           NEXT_PUBLIC_BASE_PATH: /library
-        run: pnpm exec next build
+        run: pnpm build
 
+      # Explorer builds before 1.0 also copied the full vocabulary index (~15 MB), which
+      # nothing loads.
       - name: Require static export
         run: |
+          rm -f explorer/out/data/vocab.index.json
           test -s explorer/out/index.html
           test -s explorer/out/data/explorer.bundle.json
           test -s explorer/out/data/explorer.vocab.json
-          test ! -e explorer/out/data/vocab.index.json
+          test -s explorer/out/lsp/opentide_wasm_bg.wasm
           du -sh explorer/out explorer/out/data
 
       - name: Upload Pages artifact
