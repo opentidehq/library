@@ -106,7 +106,10 @@ def test_schema_identifiers(
     rules: list[tuple[Path, dict[str, Any]]],
 ) -> None:
     for path, data in threats:
-        assert data["metadata"]["schema"] == "threat::1.0", path
+        assert data["metadata"]["schema"] in {"threat::1.0", "threat::1.1"}, path
+        # threat::1.1 renames the misspelled chaining relation (chaining_relations::2.0).
+        for link in data["threat"].get("chaining") or []:
+            assert not link["relation"].endswith("preceeds"), path
         assert data["metadata"]["tlp"] == "clear", path
     for path, data in objectives:
         assert data["metadata"]["schema"] == "objective::1.0", path

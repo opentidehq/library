@@ -6,7 +6,7 @@ references:
     2: https://www.alteredsecurity.com/post/initial-access-attack-in-azure-understanding-and-executing-the-illicit-consent-grant-attack-in-202
 metadata:
   uuid: 4e7eae8e-6615-41f2-bfe1-21a04f7a6088
-  schema: threat::1.0
+  schema: threat::1.1
   version: 2
   created: 2025-08-04
   modified: 2025-09-04
@@ -30,12 +30,12 @@ threat:
     - T1590
     - T1078.004
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: dd5d942c-bac4-4000-b9a6-ca4fef6cfb84
       description: |-
         An adversary may access a user's personal data if their account is compromised.
         This includes data such as email, OneDrive, Teams, etc.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 1a68b5eb-0112-424d-a21f-88dda0b6b8df
       description: |-
         An adversary may access a user's personal data if their account is compromised.

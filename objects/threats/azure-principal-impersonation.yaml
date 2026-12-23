@@ -7,7 +7,7 @@ references:
     3: https://labs.withsecure.com/publications/performing-and-preventing-attacks-on-azure-cloud-environments-through-azure-devops
 metadata:
   uuid: bb2501d5-99c7-44a6-ac5a-9510102d6611
-  schema: threat::1.0
+  schema: threat::1.1
   version: 2
   created: 2025-08-25
   modified: 2025-09-04
@@ -24,12 +24,12 @@ threat:
     - T1078.004
     - T1548
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 2743bf18-3b86-4721-bf3e-153dcda0b149
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through phishing, 
         password spraying, brute-force attacks, or credentials leaked online. 
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: fe6827f2-efb4-43b3-9ca3-b7d417111b32
       description: |-
         Adversaries obtain minimal access (often as a standard user or via an external account) 

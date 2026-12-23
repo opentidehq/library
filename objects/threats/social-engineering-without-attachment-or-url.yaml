@@ -7,7 +7,7 @@ references:
     3: https://www.fbi.gov/how-we-can-help-you/scams-and-safety/common-scams-and-crimes/business-email-compromise
 metadata:
   uuid: 0cdaee96-8595-4f3f-ba07-758b8be9d359
-  schema: threat::1.0
+  schema: threat::1.1
   version: 2
   created: 2024-10-31
   modified: 2025-01-01
@@ -23,13 +23,13 @@ threat:
   mitre_attack:
     - T1589.001
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 1a68b5eb-0112-424d-a21f-88dda0b6b8df
       description: After an initial conversation over email, attacker sends the user a malicious link
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: dd5d942c-bac4-4000-b9a6-ca4fef6cfb84
       description: After an initial conversation over email, attacker sends the user a malicious attachment
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 6a7a493a-511a-4c9d-aa9c-4427c832a322
       description: '#After an initial conversation over email, attacker tricks the user pretending to be from IT Helpdesk to swap the SIM card'
   terrain: |-

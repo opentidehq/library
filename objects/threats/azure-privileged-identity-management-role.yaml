@@ -7,7 +7,7 @@ references:
     3: https://research.splunk.com/cloud/952e80d0-e343-439b-83f4-808c3e6fbf2e/
 metadata:
   uuid: fa381d6e-92cd-4c96-a340-24df7b21e2b7
-  schema: threat::1.0
+  schema: threat::1.1
   version: 3
   created: 2025-08-20
   modified: 2025-09-08
@@ -35,10 +35,10 @@ threat:
     - relation: sequence::succeeds
       vector: b1593e0b-1b3b-462d-9ab6-21d1c136469d
       description: An adversary may obtain information and data within a resource.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: f1dc4341-eb45-4d07-8075-b1a6b227cc76
       description: Adversaries will have already compromised some cloud credentials.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 670504aa-cfb8-4d1f-a5ad-16193822085f
       description: |-
         A threat actor has gained control over privileges to create scheduled tasks 

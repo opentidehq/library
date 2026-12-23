@@ -8,7 +8,7 @@ references:
     4: https://www.modepush.com/blog/highway-blobbery-data-theft-using-azure-storage-explorer
 metadata:
   uuid: 942ed69c-700a-469a-9591-07b87815a909
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-09-08
   modified: 2025-09-08
@@ -30,7 +30,7 @@ threat:
       description: |-
         Adversaries need to scan and discover publicly accessible storage containers by 
         guessing or enumerating storage account and container names.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 2743bf18-3b86-4721-bf3e-153dcda0b149
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through

@@ -7,7 +7,7 @@ references:
     3: https://github.com/Cloud-Architekt/AzureAD-Attack-Defense/blob/main/ServicePrincipals-ADO.md
 metadata:
   uuid: 0815bc77-169d-4320-aa32-770cf062509a
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-09-02
   modified: 2025-09-04
@@ -39,17 +39,17 @@ threat:
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through
         phishing, password spraying, brute-force attacks, or credentials leaked online.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 61ddc240-e5a6-4ca8-ae77-6b471b498913
       description: |-
         Adversaries must have an Azure role that grants the ability to write or deploy 
         custom script extensions on virtual machines.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 23f6a192-a25d-48b8-a235-7bb55e483682
       description: |-
         The adversary needs the owner access role on the targeted Azure subscription to apply
         the Azure Policy and grant permissions for the system-managed identities.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: b954303c-0ad0-4dc0-b5ca-492c3de9cd53
       description: |-
         Attackers need to gain access to an Azure account with the Virtual Machine Contributor 

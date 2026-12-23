@@ -7,7 +7,7 @@ references:
     3: https://www.netwrix.com/pass-the-primary-refresh-token-attack.html
 metadata:
   uuid: b1b6d2d7-0832-46fc-a3e5-6e6411179c45
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-06-30
   modified: 2025-06-30
@@ -21,10 +21,10 @@ threat:
     - T1539
     - T1550.004
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 66aafb61-9a46-4287-8b40-4785b42b77a3
       description: Gain access to user's device via phishing link.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: dd5d942c-bac4-4000-b9a6-ca4fef6cfb84
       description: Gain access to user's device via malware distributed on email attachment.
   terrain: |-
