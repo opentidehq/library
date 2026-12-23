@@ -1,26 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Windows credential access attempt
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `d0522985-6001-4e25-a5ff-2dc87bf2fee8` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-02-03` |
-| Modified | `2025-02-11` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.1` · version 1 · modified 2025-02-11 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://github.com/manikanta-suru/Credential-Dumping-Cheat-Sheet](https://github.com/manikanta-suru/Credential-Dumping-Cheat-Sheet)
-- **2**: [https://karim-ashraf.gitbook.io/karim_ashraf_space/writeups/advanced-log-analysis/how-to-detect-the-use-of-living-off-the-land-binaries-lolbins-in-logs](https://karim-ashraf.gitbook.io/karim_ashraf_space/writeups/advanced-log-analysis/how-to-detect-the-use-of-living-off-the-land-binaries-lolbins-in-logs)
-- **3**: [https://networkencyclopedia.com/security-account-manager-sam-database/](https://networkencyclopedia.com/security-account-manager-sam-database/)
-- **4**: [https://www.techtarget.com/searchenterprisedesktop/definition/Security-Accounts-Manager](https://www.techtarget.com/searchenterprisedesktop/definition/Security-Accounts-Manager)
-- **5**: [https://support.passware.com/hc/en-us/articles/360058211414-Extracting-Passwords-from-the-Acquired-Windows-Registry/](https://support.passware.com/hc/en-us/articles/360058211414-Extracting-Passwords-from-the-Acquired-Windows-Registry/)
-- **6**: [https://www.fortinet.com/blog/threat-research/offense-and-defense-a-tale-of-two-sides-windows-os-credential-dumping](https://www.fortinet.com/blog/threat-research/offense-and-defense-a-tale-of-two-sides-windows-os-credential-dumping)
-
-## Description
 Windows credential access refers to techniques used by threat
 actors to steal authentication information such as passwords,
 hashes, tokens, or Kerberos tickets stored on or transmitted
@@ -43,7 +26,7 @@ Example for path storing credentials in Windows
 `C:\Users\<username>\AppData\Local\Microsoft\Credentials`
 `C:\Users\<username>\%LocalAppData%\Microsoft\Credentials\`
 
-where <username> is the logged-in user's account name.  
+where &lt;username> is the logged-in user's account name.  
 
 ### Credential Manager
 
@@ -125,100 +108,199 @@ exploitation opportunities.
 interface to the Windows Management Instrumentation (WMI) repository,
 which can be used to exploit credentials.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Credential Access |
+| Surface | Windows, Active Directory, Windows::Desktop, Azure::Compute::Virtual Machines |
+| Actors | APT29, [Enterprise] APT29, [Enterprise] APT28, APT28, [Enterprise] APT28, [Enterprise] Lazarus Group, Lazarus Group, [Enterprise] Lazarus Group |
+| ATT&CK | [`T1003.002`](https://attack.mitre.org/techniques/T1003/002) OS Credential Dumping: Security Account Manager<br>[`T1110.003`](https://attack.mitre.org/techniques/T1110/003) Brute Force: Password Spraying<br>[`T1557`](https://attack.mitre.org/techniques/T1557) Adversary-in-the-Middle<br>[`T1550.002`](https://attack.mitre.org/techniques/T1550/002) Use Alternate Authentication Material: Pass the Hash<br>[`T1110`](https://attack.mitre.org/techniques/T1110) Brute Force |
+| Detection coverage | None |
 
-## Terrain
-Adversaries can use different open source tools
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversaries can use different open source tools
 (or specially created by themselves) to attempt
 stealing Windows credentials from different places
 (SAM database, LSA, LSASS, NTDS.DIT and others).
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 13 of 18, stage Network Propagation): … Privilege Escalation → Execution → **Credential Access** → Lateral Movement → Collection …
 
-> **Active Directory**
-> Microsoft Active Directory on-premises directory services
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>Pass the ticket using<br>Kerberos ticket"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Windows Utilities"])
+        kc13(["Credential Access<br>this threat"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc13 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc13 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc7,kc10,kc12 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Reputational Damages<br>Data Breach<br>Identity Theft | Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Non-public information has been accessed from the outside, and successfully extracted.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships. |
 | Leverage | Tampering<br>Dwelling<br>Infrastructure Compromise | Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Active or passive extended presence in the target, which performs adversarial operations continuously.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+| Kill chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Active Directory | Microsoft Active Directory on-premises directory services |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| APT29 | `misp::b2056ff0-00b9-482e-b11c-c771daa5f28a` | misp | A 2015 report by F-Secure describe APT29 as: 'The Dukes are a well-resourced, highly dedicated and organized cyberespionage group that we believe has been working for the Russian Federation since at least 2008 to collect intelligence in support of foreign and security policy decision-making. The Dukes show unusual confidence in their ability to continue successfully compromising their targets, as well as in their ability to operate with impunity. The Dukes primarily target Western governments and related organizations, such as government ministries and agencies, political think tanks, and governmental subcontractors. Their targets have also included the governments of members of the Commonwealth of Independent States;Asian, African, and Middle Eastern governments;organizations associated with Chechen extremism;and Russian speakers engaged in the illicit trade of controlled substances and drugs. The Dukes are known to employ a vast arsenal of malware toolsets, which we identify as MiniDuke, CosmicDuke, OnionDuke, CozyDuke, CloudDuke, SeaDuke, HammerDuke, PinchDuke, and GeminiDuke. In recent years, the Dukes have engaged in apparently biannual large - scale spear - phishing campaigns against hundreds or even thousands of recipients associated with governmental institutions and affiliated organizations. These campaigns utilize a smash - and - grab approach involving a fast but noisy breakin followed by the rapid collection and exfiltration of as much data as possible.If the compromised target is discovered to be of value, the Dukes will quickly switch the toolset used and move to using stealthier tactics focused on persistent compromise and long - term intelligence gathering. This threat actor targets government ministries and agencies in the West, Central Asia, East Africa, and the Middle East; Chechen extremist groups; Russian organized crime; and think tanks. It is suspected to be behind the 2015 compromise of unclassified networks at the White House, Department of State, Pentagon, and the Joint Chiefs of Staff. The threat actor includes all of the Dukes tool sets, including MiniDuke, CosmicDuke, OnionDuke, CozyDuke, SeaDuke, CloudDuke (aka MiniDionis), and HammerDuke (aka Hammertoss). ' |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| [[Enterprise] APT28](https://attack.mitre.org/groups/G0007) | `att&ck::G0007` | att&ck | [APT28](https://attack.mitre.org/groups/G0007) is a threat group that has been attributed to Russia's General Staff Main Intelligence Directorate (GRU) 85th Main Special Service Center (GTsSS) military unit 26165.(Citation: NSA/FBI Drovorub August 2020)(Citation: Cybersecurity Advisory GRU Brute Force Campaign July 2021) This group has been active since at least 2004.(Citation: DOJ GRU Indictment Jul 2018)(Citation: Ars Technica GRU indictment Jul 2018)(Citation: Crowdstrike DNC June 2016)(Citation: FireEye APT28)(Citation: SecureWorks TG-4127)(Citation: FireEye APT28 January 2017)(Citation: GRIZZLY STEPPE JAR)(Citation: Sofacy DealersChoice)(Citation: Palo Alto Sofacy 06-2018)(Citation: Symantec APT28 Oct 2018)(Citation: ESET Zebrocy May 2019)  [APT28](https://attack.mitre.org/groups/G0007) reportedly compromised the Hillary Clinton campaign, the Democratic National Committee, and the Democratic Congressional Campaign Committee in 2016 in an attempt to interfere with the U.S. presidential election.(Citation: Crowdstrike DNC June 2016) In 2018, the US indicted five GRU Unit 26165 officers associated with [APT28](https://attack.mitre.org/groups/G0007) for cyber operations (including close-access operations) conducted between 2014 and 2018 against the World Anti-Doping Agency (WADA), the US Anti-Doping Agency, a US nuclear facility, the Organization for the Prohibition of Chemical Weapons (OPCW), the Spiez Swiss Chemicals Laboratory, and other organizations.(Citation: US District Court Indictment GRU Oct 2018) Some of these were conducted with the assistance of GRU Unit 74455, which is also referred to as [Sandworm Team](https://attack.mitre.org/groups/G0034). |
-| APT28 | `misp::5b4ee3ea-eee3-4c8e-8323-85ae32658754` | misp | The Sofacy Group (also known as APT28, Pawn Storm, Fancy Bear and Sednit) is a cyber espionage group believed to have ties to the Russian government. Likely operating since 2007, the group is known to target government, military, and security organizations. It has been characterized as an advanced persistent threat. |
-| [[Enterprise] APT28](https://attack.mitre.org/groups/G0007) | `att&ck::G0007` | att&ck | [APT28](https://attack.mitre.org/groups/G0007) is a threat group that has been attributed to Russia's General Staff Main Intelligence Directorate (GRU) 85th Main Special Service Center (GTsSS) military unit 26165.(Citation: NSA/FBI Drovorub August 2020)(Citation: Cybersecurity Advisory GRU Brute Force Campaign July 2021) This group has been active since at least 2004.(Citation: DOJ GRU Indictment Jul 2018)(Citation: Ars Technica GRU indictment Jul 2018)(Citation: Crowdstrike DNC June 2016)(Citation: FireEye APT28)(Citation: SecureWorks TG-4127)(Citation: FireEye APT28 January 2017)(Citation: GRIZZLY STEPPE JAR)(Citation: Sofacy DealersChoice)(Citation: Palo Alto Sofacy 06-2018)(Citation: Symantec APT28 Oct 2018)(Citation: ESET Zebrocy May 2019)  [APT28](https://attack.mitre.org/groups/G0007) reportedly compromised the Hillary Clinton campaign, the Democratic National Committee, and the Democratic Congressional Campaign Committee in 2016 in an attempt to interfere with the U.S. presidential election.(Citation: Crowdstrike DNC June 2016) In 2018, the US indicted five GRU Unit 26165 officers associated with [APT28](https://attack.mitre.org/groups/G0007) for cyber operations (including close-access operations) conducted between 2014 and 2018 against the World Anti-Doping Agency (WADA), the US Anti-Doping Agency, a US nuclear facility, the Organization for the Prohibition of Chemical Weapons (OPCW), the Spiez Swiss Chemicals Laboratory, and other organizations.(Citation: US District Court Indictment GRU Oct 2018) Some of these were conducted with the assistance of GRU Unit 74455, which is also referred to as [Sandworm Team](https://attack.mitre.org/groups/G0034). |
-| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032) | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). (Citation: US-CERT HIDDEN COBRA June 2017) (Citation: Treasury North Korean Cyber Groups September 2019) [Lazarus Group](https://attack.mitre.org/groups/G0032) has been active since at least 2009 and is reportedly responsible for the November 2014 destructive wiper attack on Sony Pictures Entertainment, identified by Novetta as part of Operation Blockbuster. Malware used by [Lazarus Group](https://attack.mitre.org/groups/G0032) correlates to other reported campaigns, including Operation Flame, Operation 1Mission, Operation Troy, DarkSeoul, and Ten Days of Rain.(Citation: Novetta Blockbuster)  North Korea’s cyber operations have shown a consistent pattern of adaptation, forming and reorganizing units as national priorities shift. These units frequently share personnel, infrastructure, malware, and tradecraft, making it difficult to attribute specific operations with high confidence. Public reporting often uses “Lazarus Group” as an umbrella term for multiple North Korean cyber operators conducting espionage, destructive attacks, and financially motivated campaigns.(Citation: Mandiant DPRK Laz Org Breakdown 2022)(Citation: Mandiant DPRK Groups 2023)(Citation: JPCert Blog Laz Subgroups 2025) |
-| Lazarus Group | `misp::68391641-859f-4a9a-9a1e-3e5cf71ec376` | misp | Since 2009, HIDDEN COBRA actors have leveraged their capabilities to target and compromise a range of victims; some intrusions have resulted in the exfiltration of data while others have been disruptive in nature. Commercial reporting has referred to this activity as Lazarus Group and Guardians of Peace. Tools and capabilities used by HIDDEN COBRA actors include DDoS botnets, keyloggers, remote access tools (RATs), and wiper malware. Variants of malware and tools used by HIDDEN COBRA actors include Destover, Duuzer, and Hangman. |
-| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032) | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). (Citation: US-CERT HIDDEN COBRA June 2017) (Citation: Treasury North Korean Cyber Groups September 2019) [Lazarus Group](https://attack.mitre.org/groups/G0032) has been active since at least 2009 and is reportedly responsible for the November 2014 destructive wiper attack on Sony Pictures Entertainment, identified by Novetta as part of Operation Blockbuster. Malware used by [Lazarus Group](https://attack.mitre.org/groups/G0032) correlates to other reported campaigns, including Operation Flame, Operation 1Mission, Operation Troy, DarkSeoul, and Ten Days of Rain.(Citation: Novetta Blockbuster)  North Korea’s cyber operations have shown a consistent pattern of adaptation, forming and reorganizing units as national priorities shift. These units frequently share personnel, infrastructure, malware, and tradecraft, making it difficult to attribute specific operations with high confidence. Public reporting often uses “Lazarus Group” as an umbrella term for multiple North Korean cyber operators conducting espionage, destructive attacks, and financially motivated campaigns.(Citation: Mandiant DPRK Laz Org Breakdown 2022)(Citation: Mandiant DPRK Groups 2023)(Citation: JPCert Blog Laz Subgroups 2025) |
+| APT29 | `misp::b2056ff0-00b9-482e-b11c-c771daa5f28a` | misp | A 2015 report by F-Secure describe APT29 as: 'The Dukes are a well-resourced, highly dedicated and organized cyberespionage group that we believe has been working for the Russian Federation since at least 2008 to collect intelligence in… |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| [[Enterprise] APT28](https://attack.mitre.org/groups/G0007)<br>*also IRON TWILIGHT, SNAKEMACKEREL, Swallowtail, Group 74 and 11 more* | `att&ck::G0007` | att&ck | [APT28](https://attack.mitre.org/groups/G0007) is a threat group that has been attributed to Russia's General Staff Main Intelligence Directorate (GRU) 85th Main Special Service Center (GTsSS) military unit 26165. |
+| APT28 | `misp::5b4ee3ea-eee3-4c8e-8323-85ae32658754` | misp | The Sofacy Group (also known as APT28, Pawn Storm, Fancy Bear and Sednit) is a cyber espionage group believed to have ties to the Russian government. |
+| [[Enterprise] APT28](https://attack.mitre.org/groups/G0007)<br>*also IRON TWILIGHT, SNAKEMACKEREL, Swallowtail, Group 74 and 11 more* | `att&ck::G0007` | att&ck | [APT28](https://attack.mitre.org/groups/G0007) is a threat group that has been attributed to Russia's General Staff Main Intelligence Directorate (GRU) 85th Main Special Service Center (GTsSS) military unit 26165. |
+| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032)<br>*also Labyrinth Chollima, HIDDEN COBRA, Guardians of Peace, ZINC and 2 more* | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). |
+| Lazarus Group | `misp::68391641-859f-4a9a-9a1e-3e5cf71ec376` | misp | Since 2009, HIDDEN COBRA actors have leveraged their capabilities to target and compromise a range of victims; some intrusions have resulted in the exfiltration of data while others have been disruptive in nature. |
+| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032)<br>*also Labyrinth Chollima, HIDDEN COBRA, Guardians of Peace, ZINC and 2 more* | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1003.002` | [OS Credential Dumping: Security Account Manager](https://attack.mitre.org/techniques/T1003/002) | Adversaries may attempt to extract credential material from the Security Account Manager (SAM) database either through in-memory techniques or through the Windows Registry where the SAM database is stored. The SAM is a database file that contains local accounts for the host, typically those found with the <code>net user</code> command. Enumerating the SAM database requires SYSTEM level access.  A number of tools can be used to retrieve the SAM file through in-memory techniques:  * pwdumpx.exe * [gsecdump](https://attack.mitre.org/software/S0008) * [Mimikatz](https://attack.mitre.org/software/S0002) * secretsdump.py  Alternatively, the SAM can be extracted from the Registry with Reg:  * <code>reg save HKLM\sam sam</code> * <code>reg save HKLM\system system</code>  Creddump7 can then be used to process the SAM database locally to retrieve hashes.(Citation: GitHub Creddump7)  Notes:   * RID 500 account is the local, built-in administrator. * RID 501 is the guest account. * User accounts start with a RID of 1,000+. |
-| `T1110.003` | [Brute Force: Password Spraying](https://attack.mitre.org/techniques/T1110/003) | Adversaries may use a single or small list of commonly used passwords against many different accounts to attempt to acquire valid account credentials. Password spraying uses one password (e.g. 'Password01'), or a small list of commonly used passwords, that may match the complexity policy of the domain. Logins are attempted with that password against many different accounts on a network to avoid account lockouts that would normally occur when brute forcing a single account with many passwords. (Citation: BlackHillsInfosec Password Spraying)  Typically, management services over commonly used ports are used when password spraying. Commonly targeted services include the following:  * SSH (22/TCP) * Telnet (23/TCP) * FTP (21/TCP) * NetBIOS / SMB / Samba (139/TCP & 445/TCP) * LDAP (389/TCP) * Kerberos (88/TCP) * RDP / Terminal Services (3389/TCP) * HTTP/HTTP Management Services (80/TCP & 443/TCP) * MSSQL (1433/TCP) * Oracle (1521/TCP) * MySQL (3306/TCP) * VNC (5900/TCP)  In addition to management services, adversaries may "target single sign-on (SSO) and cloud-based applications utilizing federated authentication protocols," as well as externally facing email applications, such as Office 365.(Citation: US-CERT TA18-068A 2018)  In order to avoid detection thresholds, adversaries may deliberately throttle password spraying attempts to avoid triggering security alerting. Additionally, adversaries may leverage LDAP and Kerberos authentication attempts, which are less likely to trigger high-visibility events such as Windows "logon failure" event ID 4625 that is commonly triggered by failed SMB connection attempts.(Citation: Microsoft Storm-0940) |
-| `T1557` | [Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557) | Adversaries may attempt to position themselves between two or more networked devices using an adversary-in-the-middle (AiTM) technique to support follow-on behaviors such as [Network Sniffing](https://attack.mitre.org/techniques/T1040), [Transmitted Data Manipulation](https://attack.mitre.org/techniques/T1565/002), or replay attacks ([Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212)). By abusing features of common networking protocols that can determine the flow of network traffic (e.g. ARP, DNS, LLMNR, etc.), adversaries may force a device to communicate through an adversary controlled system so they can collect information or perform additional actions.(Citation: Rapid7 MiTM Basics)  For example, adversaries may manipulate victim DNS settings to enable other malicious activities such as preventing/redirecting users from accessing legitimate sites and/or pushing additional malware.(Citation: ttint_rat)(Citation: dns_changer_trojans)(Citation: ad_blocker_with_miner) Adversaries may also manipulate DNS and leverage their position in order to intercept user credentials, including access tokens ([Steal Application Access Token](https://attack.mitre.org/techniques/T1528)) and session cookies ([Steal Web Session Cookie](https://attack.mitre.org/techniques/T1539)).(Citation: volexity_0day_sophos_FW)(Citation: Token tactics) [Downgrade Attack](https://attack.mitre.org/techniques/T1689)s can also be used to establish an AiTM position, such as by negotiating a less secure, deprecated, or weaker version of communication protocol (SSL/TLS) or encryption algorithm.(Citation: mitm_tls_downgrade_att)(Citation: taxonomy_downgrade_att_tls)(Citation: tlseminar_downgrade_att)  Adversaries may also leverage the AiTM position to attempt to monitor and/or modify traffic, such as in [Transmitted Data Manipulation](https://attack.mitre.org/techniques/T1565/002). Adversaries can setup a position similar to AiTM to prevent traffic from flowing to the appropriate destination, potentially to impair defenses and/or in support of a [Network Denial of Service](https://attack.mitre.org/techniques/T1498). |
-| `T1550.002` | [Use Alternate Authentication Material: Pass the Hash](https://attack.mitre.org/techniques/T1550/002) | Adversaries may “pass the hash” using stolen password hashes to move laterally within an environment, bypassing normal system access controls. Pass the hash (PtH) is a method of authenticating as a user without having access to the user's cleartext password. This method bypasses standard authentication steps that require a cleartext password, moving directly into the portion of the authentication that uses the password hash.  When performing PtH, valid password hashes for the account being used are captured using a [Credential Access](https://attack.mitre.org/tactics/TA0006) technique. Captured hashes are used with PtH to authenticate as that user. Once authenticated, PtH may be used to perform actions on local or remote systems.  Adversaries may also use stolen password hashes to "overpass the hash." Similar to PtH, this involves using a password hash to authenticate as a user but also uses the password hash to create a valid Kerberos ticket. This ticket can then be used to perform [Pass the Ticket](https://attack.mitre.org/techniques/T1550/003) attacks.(Citation: Stealthbits Overpass-the-Hash) |
-| `T1110` | [Brute Force](https://attack.mitre.org/techniques/T1110) | Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained.(Citation: TrendMicro Pawn Storm Dec 2020) Without knowledge of the password for an account or set of accounts, an adversary may systematically guess the password using a repetitive or iterative mechanism.(Citation: Dragos Crashoverride 2018) Brute forcing passwords can take place via interaction with a service that will check the validity of those credentials or offline against previously acquired credential data, such as password hashes.  Brute forcing credentials may take place at various points during a breach. For example, adversaries may attempt to brute force access to [Valid Accounts](https://attack.mitre.org/techniques/T1078) within a victim environment leveraging knowledge gathered from other post-compromise behaviors such as [OS Credential Dumping](https://attack.mitre.org/techniques/T1003), [Account Discovery](https://attack.mitre.org/techniques/T1087), or [Password Policy Discovery](https://attack.mitre.org/techniques/T1201). Adversaries may also combine brute forcing activity with behaviors such as [External Remote Services](https://attack.mitre.org/techniques/T1133) as part of Initial Access.   If an adversary guesses the correct password but fails to login to a compromised account due to location-based conditional access policies, they may change their infrastructure until they match the victim’s location and therefore bypass those policies.(Citation: ReliaQuest Health Care Social Engineering Campaign 2024) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1003.002`](https://attack.mitre.org/techniques/T1003/002) | OS Credential Dumping: Security Account Manager | Credential Access | *No rule* | Adversaries may attempt to extract credential material from the Security Account Manager (SAM) database either through in-memory techniques or through the Windows Registry where the SAM database is stored. |
+| [`T1110`](https://attack.mitre.org/techniques/T1110) | Brute Force | Credential Access | *No rule* | Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained. |
+| [`T1110.003`](https://attack.mitre.org/techniques/T1110/003) | Brute Force: Password Spraying | Credential Access | *No rule* | Adversaries may use a single or small list of commonly used passwords against many different accounts to attempt to acquire valid account credentials. |
+| [`T1557`](https://attack.mitre.org/techniques/T1557) | Adversary-in-the-Middle | Credential Access, Collection | *No rule* | Adversaries may attempt to position themselves between two or more networked devices using an adversary-in-the-middle (AiTM) technique to support follow-on behaviors such as [Network Sniffing](https://attack.mitre.org/techniques/T1040)… |
+| [`T1550.002`](https://attack.mitre.org/techniques/T1550/002) | Use Alternate Authentication Material: Pass the Hash | Lateral Movement | *No rule* | Adversaries may “pass the hash” using stolen password hashes to move laterally within an environment, bypassing normal system access controls. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Credential Access"
-d0522985_6001_4e25_a5ff_2dc87bf2fee8{{"Windows credential<br>access attempt"}}
-35c76d6c_2ac7_486e_b0b7_b56f6b110bec{{"Password hash cracking<br>on Windows"}}
-end
-subgraph "Defense Evasion"
-03cc9593_e7cf_484b_ae9c_684bf6f7199f{{"Pass the ticket using<br>Kerberos ticket"}}
-end
-subgraph "Discovery"
-3b1026c6_7d04_4b91_ba6f_abc68e993616{{"Abusing Lolbins to<br>Enumerate Local and<br>Domain Accounts and<br>Groups"}}
-end
-subgraph "Execution"
-d5039f2c_9fcc_4ba3_ad6a_da8c891ba745{{"Abuse of Windows<br>Utilities"}}
-end
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 35c76d6c_2ac7_486e_b0b7_b56f6b110bec
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 03cc9593_e7cf_484b_ae9c_684bf6f7199f
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| d5039f2c_9fcc_4ba3_ad6a_da8c891ba745
+    accTitle: Threat chaining of Windows credential access attempt
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Defense Evasion"]
+        thr3{{"Pass the ticket using<br>Kerberos ticket"}}
+    end
+    subgraph lane2["Discovery"]
+        thr4{{"Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"}}
+    end
+    subgraph lane3["Execution"]
+        thr5{{"Abuse of Windows Utilities"}}
+    end
+    subgraph lane4["Credential Access"]
+        thr1{{"Windows credential access<br>attempt"}}
+        thr2{{"Password hash cracking on<br>Windows"}}
+    end
+    thr1 -->|"precedes"| thr2
+    thr1 -->|"precedes"| thr3
+    thr1 -->|"precedes"| thr4
+    thr1 -->|"precedes"| thr5
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### preceeds -> [Password hash cracking on Windows](password-hash-cracking-on-windows.md) (`35c76d6c-2ac7-486e-b0b7-b56f6b110bec`) (`sequence::preceeds`)
-Using a hashed password to authenticate to a system without
-knowing the plaintext password.
 
-- **Target UUID**: `35c76d6c-2ac7-486e-b0b7-b56f6b110bec`
-#### preceeds -> [Pass the ticket using Kerberos ticket](pass-the-ticket-using-kerberos-ticket.md) (`03cc9593-e7cf-484b-ae9c-684bf6f7199f`) (`sequence::preceeds`)
-Exploiting Kerberos authentication tickets, which can include
-ticket forgery, ticket passing, or exploiting vulnerabilities
-in the Kerberos protocol.
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence.
 
-- **Target UUID**: `03cc9593-e7cf-484b-ae9c-684bf6f7199f`
-#### preceeds -> [Abusing Lolbins to Enumerate Local and Domain Accounts and Groups](abusing-lolbins-to-enumerate-local-and-domain-accounts-and-groups.md) (`3b1026c6-7d04-4b91-ba6f-abc68e993616`) (`sequence::preceeds`)
-A threat actor can perform reconnaissance and gathering of user's account
-information. For example, listing of the local system and domain accounts
-and groups with an attempt and goal to collect Windows credentials.
+### Chaining relations
 
-- **Target UUID**: `3b1026c6-7d04-4b91-ba6f-abc68e993616`
-#### preceeds -> [Abuse of Windows Utilities](abuse-of-windows-utilities.md) (`d5039f2c-9fcc-4ba3-ad6a-da8c891ba745`) (`sequence::preceeds`)
-A threat actor can abuse Windows utilities, for example installed
-and native Windows tools like WCE, cmd runas, builded functionality
-and filters like wmic which can be used for enumeration credentials.
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `precedes` | [Password hash cracking on Windows](password-hash-cracking-on-windows.md) | sequence | Using a hashed password to authenticate to a system without knowing the plaintext password. |
+| `precedes` | [Pass the ticket using Kerberos ticket](pass-the-ticket-using-kerberos-ticket.md) | sequence | Exploiting Kerberos authentication tickets, which can include ticket forgery, ticket passing, or exploiting vulnerabilities in the Kerberos protocol. |
+| `precedes` | [Abusing Lolbins to Enumerate Local and Domain Accounts and Groups](abusing-lolbins-to-enumerate-local-and-domain-accounts-and-groups.md) | sequence | A threat actor can perform reconnaissance and gathering of user's account information. For example, listing of the local system and domain accounts and groups with an attempt and goal to collect Windows credentials. |
+| `precedes` | [Abuse of Windows Utilities](abuse-of-windows-utilities.md) | sequence | A threat actor can abuse Windows utilities, for example installed and native Windows tools like WCE, cmd runas, builded functionality and filters like wmic which can be used for enumeration credentials. |
 
-- **Target UUID**: `d5039f2c-9fcc-4ba3-ad6a-da8c891ba745`
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://github.com/manikanta-suru/Credential-Dumping-Cheat-Sheet](https://github.com/manikanta-suru/Credential-Dumping-Cheat-Sheet) |
+| Public | 2 | [https://karim-ashraf.gitbook.io/karim_ashraf_space/writeups/advanced-log-analysis/how-to-detect-the-use-of-living-off-the-land-binaries-lolbins-in-logs](https://karim-ashraf.gitbook.io/karim_ashraf_space/writeups/advanced-log-analysis/how-to-detect-the-use-of-living-off-the-land-binaries-lolbins-in-logs) |
+| Public | 3 | [https://networkencyclopedia.com/security-account-manager-sam-database/](https://networkencyclopedia.com/security-account-manager-sam-database/) |
+| Public | 4 | [https://www.techtarget.com/searchenterprisedesktop/definition/Security-Accounts-Manager](https://www.techtarget.com/searchenterprisedesktop/definition/Security-Accounts-Manager) |
+| Public | 5 | [https://support.passware.com/hc/en-us/articles/360058211414-Extracting-Passwords-from-the-Acquired-Windows-Registry/](https://support.passware.com/hc/en-us/articles/360058211414-Extracting-Passwords-from-the-Acquired-Windows-Registry/) |
+| Public | 6 | [https://www.fortinet.com/blog/threat-research/offense-and-defense-a-tale-of-two-sides-windows-os-credential-dumping](https://www.fortinet.com/blog/threat-research/offense-and-defense-a-tale-of-two-sides-windows-os-credential-dumping) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `d0522985-6001-4e25-a5ff-2dc87bf2fee8` |
+| Schema | `threat::1.1` |
+| Version | `1` |
+| Created | `2025-02-03` |
+| Modified | `2025-02-11` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

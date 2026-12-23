@@ -1,37 +1,45 @@
+[Catalogue](../README.md) / [Detection objectives](README.md)
+
 # Powershell encoded payload to start new process
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `bfeb24bf-8a17-4ccc-8aec-91721743153d` |
-| Schema | `objective::1.0` |
-| Version | `1` |
-| Created | `2026-03-24` |
-| Modified | `2026-03-24` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Detection objective · `objective::1.0` · version 1 · modified 2026-03-24 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.leeholmes.com/searching-for-content-in-base-64-strings/](https://www.leeholmes.com/searching-for-content-in-base-64-strings/)
-- **2**: [https://research.splunk.com/endpoint/c4db14d9-7909-48b4-a054-aa14d89dbb19/](https://research.splunk.com/endpoint/c4db14d9-7909-48b4-a054-aa14d89dbb19/)
-- **3**: [https://www.gigasheet.com/post/powershell-threat-hunting-made-easy](https://www.gigasheet.com/post/powershell-threat-hunting-made-easy)
-- **4**: [https://github.com/secprentice/PowerShellWatchlist/blob/master/badshell.txt](https://github.com/secprentice/PowerShellWatchlist/blob/master/badshell.txt)
-
-## Description
 Detect and alert on powershell encoded payload to start new process activity.
 
 This detection objective was migrated from a Cyber Detection Model (CDM).
 
-## Objective metadata
+| Property | Value |
+| --- | --- |
+| Priority | High |
+| Type | Threat |
+| Composition | Independent |
+| Threats addressed | [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) |
+| Signals | 1 signal |
+| Detection rules | 1 rule |
+| Platforms | Microsoft Sentinel, Splunk Enterprise Security |
 
-- **Priority**: High
-- **Type**: Threat
-- **Composition**: Independent
-- **Composition rationale**: Each signal triggers independently, covering different detection approaches for the same objective.
+**On this page:** [Composition](#composition) · [Threats addressed](#threats-addressed) · [Signals](#signals) · [Detection coverage](#detection-coverage) · [References](#references) · [Metadata](#metadata)
+
+## Composition
+
+**Independent**: No composition performed, each signal can be treated as independent, unrelated alerts.
+
+Each signal triggers independently, covering different detection approaches for the same objective.
+
+## Threats addressed
+
+| Threat vector | Criticality | Kill chain |
+| --- | --- | --- |
+| [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) | Medium | Defense Evasion |
 
 ## Signals
+
+| Signal | Severity | Methodology | Effort | Rules | Platforms and status |
+| --- | --- | --- | --- | --- | --- |
+| [Powershell encoded payload to start new process](#powershell-encoded-payload-to-start-new-process-1) | High | Event Search | - | [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md) | Microsoft Sentinel `PRODUCTION`<br>Splunk Enterprise Security `PRODUCTION` |
+
 ### Powershell encoded payload to start new process
+
 Adversaries use PowerShell to execute local scripts and execute remote resources
 after retrieving them using multiple network protocols. They can also encode payloads
 using the command line and load PowerShell into other processes.
@@ -108,40 +116,77 @@ which makes using PowerShell an easy way to circumvent security measures.
 - Encoded PowerShell can be abused to avoid any complexity with special characters that can be difficult
 to handle.
 
-- **Severity**: High
-- **Methodology**: Event Search
-#### Data
+- **Data:** Unknown. Data collection: Carbon Black EDR Connectors, Sysmon Logs, Windows Security Logs. Data sources: Command, File, Script, Module, Process.
+- **Entities:** Process
+- **Implemented by:** [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md)
+- **UUID:** `cf9c69a2-9317-4f0f-9506-fbeeb1c73ff0`
 
-- **Availability**: Unknown
-- **Requirements**: Data collection: Carbon Black EDR Connectors, Sysmon Logs, Windows Security Logs.
-Data sources: Command, File, Script, Module, Process.
-- **Entities**: Process
+## Detection coverage
 
-## Signal rule coverage
-| Signal | Downstream rules |
-| --- | --- |
-| Powershell encoded payload to start new process | _None_ |
-
-## Coverage
 ```mermaid
-flowchart TB
-subgraph "Threats"
-bdc58fee_8da6_4fc9_8fbd_30f8fd156bc7{{"Powershell with encoded<br>payload passed to<br>cmdline"}}
-end
-subgraph "Signals"
-cf9c69a2_9317_4f0f_9506_fbeeb1c73ff0(("Powershell encoded<br>payload to start new<br>process"))
-end
-subgraph "Rules"
-0be66eea_4ae4_4544_811b_52651e20d744["RBA_RR - WIN base64<br>encoded powershell<br>payload"]
-end
-bfeb24bf_8a17_4ccc_8aec_91721743153d(["Powershell encoded<br>payload to start new<br>process"])
-bdc58fee_8da6_4fc9_8fbd_30f8fd156bc7 -->|covers| bfeb24bf_8a17_4ccc_8aec_91721743153d
-bfeb24bf_8a17_4ccc_8aec_91721743153d --> cf9c69a2_9317_4f0f_9506_fbeeb1c73ff0
-bfeb24bf_8a17_4ccc_8aec_91721743153d -->|implements| 0be66eea_4ae4_4544_811b_52651e20d744
+flowchart LR
+    accTitle: Detection coverage of Powershell encoded payload to start new process
+    accDescr: Threat vectors on the left are detected by the objectives, signals and rules to their right.
+    subgraph lane1["Threat vectors"]
+        thr1{{"Powershell with encoded<br>payload passed to cmdline"}}
+    end
+    subgraph lane2["Detection objectives"]
+        obj1(["Powershell encoded payload<br>to start new process"])
+    end
+    subgraph lane3["Signals"]
+        sig1(("Powershell encoded payload<br>to start new process"))
+    end
+    subgraph lane4["Detection rules"]
+        rul1["RBA_RR - WIN base64<br>encoded powershell payload"]
+    end
+    thr1 --> obj1
+    obj1 --> sig1
+    sig1 --> rul1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef objective fill:#fff4e5,stroke:#b54708,color:#3d1d02
+    classDef signal fill:#eaf2fd,stroke:#1d4ed8,color:#0b1f4d
+    classDef rule fill:#e9f7ef,stroke:#067647,color:#053321
+    classDef focus stroke-width:3px
+    class thr1 threat
+    class obj1 objective
+    class sig1 signal
+    class rul1 rule
+    class obj1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-## Related objects
-| Type | Name | Direction | Relation |
-| --- | --- | --- | --- |
-| Threat | [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) (`bdc58fee-8da6-4fc9-8fbd-30f8fd156bc7`) | Upstream | threat |
-| Signal | [Powershell encoded payload to start new process](powershell-encoded-payload-to-start-new-process.md#powershell-encoded-payload-to-start-new-process) (`cf9c69a2-9317-4f0f-9506-fbeeb1c73ff0`) | Downstream | signal |
-| Rule | [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md) (`0be66eea-4ae4-4544-811b-52651e20d744`) | Downstream | rule |
+
+*Shapes:* hexagon = threat vector; stadium = detection objective; circle = detection signal; rectangle = detection rule; bold outline = this page.
+
+### Related objects
+
+| Type | Object | Direction |
+| --- | --- | --- |
+| Threat | [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) | Upstream |
+| Signal | [Powershell encoded payload to start new process](powershell-encoded-payload-to-start-new-process.md#powershell-encoded-payload-to-start-new-process) | Downstream |
+| Rule | [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md) | Downstream |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.leeholmes.com/searching-for-content-in-base-64-strings/](https://www.leeholmes.com/searching-for-content-in-base-64-strings/) |
+| Public | 2 | [https://research.splunk.com/endpoint/c4db14d9-7909-48b4-a054-aa14d89dbb19/](https://research.splunk.com/endpoint/c4db14d9-7909-48b4-a054-aa14d89dbb19/) |
+| Public | 3 | [https://www.gigasheet.com/post/powershell-threat-hunting-made-easy](https://www.gigasheet.com/post/powershell-threat-hunting-made-easy) |
+| Public | 4 | [https://github.com/secprentice/PowerShellWatchlist/blob/master/badshell.txt](https://github.com/secprentice/PowerShellWatchlist/blob/master/badshell.txt) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `bfeb24bf-8a17-4ccc-8aec-91721743153d` |
+| Schema | `objective::1.0` |
+| Version | `1` |
+| Created | `2026-03-24` |
+| Modified | `2026-03-24` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

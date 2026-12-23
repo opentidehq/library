@@ -1,27 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Scheduled tasks to maintain persistence in registry
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `5e66f826-4c4b-4357-b9c5-2f40da207f34` |
-| Schema | `threat::1.0` |
-| Version | `6` |
-| Created | `2022-12-14` |
-| Modified | `2025-06-11` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 6 · modified 2025-06-11 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://redcanary.com/threat-detection-report/techniques/windows-command-shell/](https://redcanary.com/threat-detection-report/techniques/windows-command-shell/)
-- **2**: [https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/](https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/)
-- **3**: [https://attack.mitre.org/techniques/T1053/005/](https://attack.mitre.org/techniques/T1053/005/)
-- **4**: [https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/general/use-registry-keys](https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/general/use-registry-keys)
-- **5**: [https://dmfrsecurity.com/2021/09/07/scheduled-task-persistence/](https://dmfrsecurity.com/2021/09/07/scheduled-task-persistence/)
-- **6**: [https://www.cyborgsecurity.com/cyborg-labs/hunting-for-persistence-registry-run-keys-startup-folder](https://www.cyborgsecurity.com/cyborg-labs/hunting-for-persistence-registry-run-keys-startup-folder)
-- **7**: [https://github.com/netero1010/GhostTask](https://github.com/netero1010/GhostTask)
-
-## Description
 A threat actor can successfully maintain persistence on a compromised system 
 by using scheduled tasks to create or edit registry entries.
 
@@ -84,80 +66,196 @@ users on the system: (HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersi
 - **Using Startup Folders**: Malware can place executable files in startup
 folders so that they run automatically when a user logs into their account.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Persistence |
+| Surface | Windows, Windows::Desktop, Remote Access, Web Servers |
+| Actors | [Enterprise] HAFNIUM, HAFNIUM, [Enterprise] Fox Kitten, Fox Kitten, [Enterprise] APT29, UNC2452 |
+| ATT&CK | [`T1053.005`](https://attack.mitre.org/techniques/T1053/005) Scheduled Task/Job: Scheduled Task<br>[`T1112`](https://attack.mitre.org/techniques/T1112) Modify Registry |
+| Detection coverage | None |
 
-## Terrain
-An adversary has gained control over a Windows endpoint and has privileges 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** An adversary has gained control over a Windows endpoint and has privileges 
 to create scheduled tasks in order to maintain persistence in the registry.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 6 of 18, stage Initial Foothold): … Social Engineering → Exploitation → **Persistence** → Defense Evasion → Command & Control …
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Attachment"])
+        kc4(["Social Engineering<br>Phishing with Azure AD B2B<br>Collaboration"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>this threat"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Scheduled task<br>manipulation using Azure<br>CLI +2"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc6 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc6 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc3,kc4,kc12 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Remote Access**
-> Remote access solutions (non-VPN)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Web Servers**
-> HTTP servers and reverse proxies
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Impairement<br>Business disruption | Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Business disruption |
 | Leverage | Infrastructure Compromise<br>Tampering<br>Modify configuration<br>Modify data | The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Modify configuration or services<br>Modify stored data or content |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
+| Kill chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Remote Access | Remote access solutions (non-VPN) |
+| Web Servers | HTTP servers and reverse proxies |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] HAFNIUM](https://attack.mitre.org/groups/G0125) | `att&ck::G0125` | att&ck | [HAFNIUM](https://attack.mitre.org/groups/G0125) is a likely state-sponsored cyber espionage group operating out of China that has been active since at least January 2021. [HAFNIUM](https://attack.mitre.org/groups/G0125) primarily targets entities in the US across a number of industry sectors, including infectious disease researchers, law firms, higher education institutions, defense contractors, policy think tanks, and NGOs. [HAFNIUM](https://attack.mitre.org/groups/G0125) has targeted remote management tools and cloud software for intial access and has demonstrated an ability to quickly operationalize exploits for identified vulnerabilities in edge devices.(Citation: Microsoft HAFNIUM March 2020)(Citation: Volexity Exchange Marauder March 2021)(Citation: Microsoft Silk Typhoon MAR 2025) |
-| HAFNIUM | `misp::4f05d6c1-3fc1-4567-91cd-dd4637cc38b5` | misp | HAFNIUM primarily targets entities in the United States across a number of industry sectors, including infectious disease researchers, law firms, higher education institutions, defense contractors, policy think tanks, and NGOs. Microsoft Threat Intelligence Center (MSTIC) attributes this campaign with high confidence to HAFNIUM, a group assessed to be state-sponsored and operating out of China, based on observed victimology, tactics and procedures. HAFNIUM has previously compromised victims by exploiting vulnerabilities in internet-facing servers, and has used legitimate open-source frameworks, like Covenant, for command and control. Once they’ve gained access to a victim network, HAFNIUM typically exfiltrates data to file sharing sites like MEGA.In campaigns unrelated to these vulnerabilities, Microsoft has observed HAFNIUM interacting with victim Office 365 tenants. While they are often unsuccessful in compromising customer accounts, this reconnaissance activity helps the adversary identify more details about their targets’ environments. HAFNIUM operates primarily from leased virtual private servers (VPS) in the United States. |
-| [[Enterprise] Fox Kitten](https://attack.mitre.org/groups/G0117) | `att&ck::G0117` | att&ck | [Fox Kitten](https://attack.mitre.org/groups/G0117) is threat actor with a suspected nexus to the Iranian government that has been active since at least 2017 against entities in the Middle East, North Africa, Europe, Australia, and North America. [Fox Kitten](https://attack.mitre.org/groups/G0117) has targeted multiple industrial verticals including oil and gas, technology, government, defense, healthcare, manufacturing, and engineering.(Citation: ClearkSky Fox Kitten February 2020)(Citation: CrowdStrike PIONEER KITTEN August 2020)(Citation: Dragos PARISITE )(Citation: ClearSky Pay2Kitten December 2020) |
-| Fox Kitten | `misp::bfb0bc20-5bdf-47ff-b07f-dbd9a3cb9772` | misp | PIONEER KITTEN is an Iran-based adversary that has been active since at least 2017 and has a suspected nexus to the Iranian government. This adversary appears to be primarily focused on gaining and maintaining access to entities possessing sensitive information of likely intelligence interest to the Iranian government. According to DRAGOS, they also targeted ICS-related entities using known VPN vulnerabilities. They are widely known to use open source penetration testing tools for reconnaissance and to establish encrypted communications. |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. A significant amount of press reporting has focused on the identification of the actor(s) involved, victim organizations, possible campaign timeline, and potential impact. The US Government and cyber community have also provided detailed information on how the campaign was likely conducted and some of the malware used.  MITRE’s ATT&CK team — with the assistance of contributors — has been mapping techniques used by the actor group, referred to as UNC2452/Dark Halo by FireEye and Volexity respectively, as well as SUNBURST and TEARDROP malware. |
+| [[Enterprise] HAFNIUM](https://attack.mitre.org/groups/G0125)<br>*also Operation Exchange Marauder, Silk Typhoon* | `att&ck::G0125` | att&ck | [HAFNIUM](https://attack.mitre.org/groups/G0125) is a likely state-sponsored cyber espionage group operating out of China that has been active since at least January 2021. |
+| HAFNIUM | `misp::4f05d6c1-3fc1-4567-91cd-dd4637cc38b5` | misp | HAFNIUM primarily targets entities in the United States across a number of industry sectors, including infectious disease researchers, law firms, higher education institutions, defense contractors, policy think tanks, and NGOs. |
+| [[Enterprise] Fox Kitten](https://attack.mitre.org/groups/G0117)<br>*also UNC757, Parisite, Pioneer Kitten, RUBIDIUM and 1 more* | `att&ck::G0117` | att&ck | [Fox Kitten](https://attack.mitre.org/groups/G0117) is threat actor with a suspected nexus to the Iranian government that has been active since at least 2017 against entities in the Middle East, North Africa, Europe, Australia, and North… |
+| Fox Kitten | `misp::bfb0bc20-5bdf-47ff-b07f-dbd9a3cb9772` | misp | PIONEER KITTEN is an Iran-based adversary that has been active since at least 2017 and has a suspected nexus to the Iranian government. |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1053.005` | [Scheduled Task/Job: Scheduled Task](https://attack.mitre.org/techniques/T1053/005) | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. There are multiple ways to access the Task Scheduler in Windows. The [schtasks](https://attack.mitre.org/software/S0111) utility can be run directly on the command line, or the Task Scheduler can be opened through the GUI within the Administrator Tools section of the Control Panel.(Citation: Stack Overflow) In some cases, adversaries have used a .NET wrapper for the Windows Task Scheduler, and alternatively, adversaries have used the Windows netapi32 library and [Windows Management Instrumentation](https://attack.mitre.org/techniques/T1047) (WMI) to create a scheduled task. Adversaries may also utilize the Powershell Cmdlet `Invoke-CimMethod`, which leverages WMI class `PS_ScheduledTask` to create a scheduled task via an XML path.(Citation: Red Canary - Atomic Red Team)  An adversary may use Windows Task Scheduler to execute programs at system startup or on a scheduled basis for persistence. The Windows Task Scheduler can also be abused to conduct remote Execution as part of Lateral Movement and/or to run a process under the context of a specified account (such as SYSTEM). Similar to [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218), adversaries have also abused the Windows Task Scheduler to potentially mask one-time execution under signed/trusted system processes.(Citation: ProofPoint Serpent)  Adversaries may also create "hidden" scheduled tasks (i.e. [Hide Artifacts](https://attack.mitre.org/techniques/T1564)) that may not be visible to defender tools and manual queries used to enumerate tasks. Specifically, an adversary may hide a task from `schtasks /query` and the Task Scheduler by deleting the associated Security Descriptor (SD) registry value (where deletion of this value must be completed using SYSTEM permissions).(Citation: SigmaHQ)(Citation: Tarrask scheduled task) Adversaries may also employ alternate methods to hide tasks, such as altering the metadata (e.g., `Index` value) within associated registry keys.(Citation: Defending Against Scheduled Task Attacks in Windows Environments) |
-| `T1112` | [Modify Registry](https://attack.mitre.org/techniques/T1112) | Adversaries may interact with the Windows Registry as part of a variety of other techniques to aid in defense evasion, persistence, and execution.  Access to specific areas of the Registry depends on account permissions, with some keys requiring administrator-level access. The built-in Windows command-line utility [Reg](https://attack.mitre.org/software/S0075) may be used for local or remote Registry modification.(Citation: Microsoft Reg) Other tools, such as remote access tools, may also contain functionality to interact with the Registry through the Windows API.  The Registry may be modified in order to hide configuration information or malicious payloads via [Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027).(Citation: Unit42 BabyShark Feb 2019)(Citation: Avaddon Ransomware 2021)(Citation: Microsoft BlackCat Jun 2022)(Citation: CISA Russian Gov Critical Infra 2018) The Registry may also be modified to impair defenses, such as by enabling macros for all Microsoft Office products, allowing privilege escalation without alerting the user, increasing the maximum number of allowed outbound requests, and/or modifying systems to store plaintext credentials in memory.(Citation: CISA LockBit 2023)(Citation: Unit42 BabyShark Feb 2019)  The Registry of a remote system may be modified to aid in execution of files as part of lateral movement. It requires the remote Registry service to be running on the target system.(Citation: Microsoft Remote) Often [Valid Accounts](https://attack.mitre.org/techniques/T1078) are required, along with access to the remote system's [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002) for RPC communication.  Finally, Registry modifications may also include actions to hide keys, such as prepending key names with a null character, which will cause an error and/or be ignored when read via [Reg](https://attack.mitre.org/software/S0075) or other utilities using the Win32 API.(Citation: Microsoft Reghide NOV 2006) Adversaries may abuse these pseudo-hidden keys to conceal payloads/commands used to maintain persistence.(Citation: TrendMicro POWELIKS AUG 2014)(Citation: SpectorOps Hiding Reg Jul 2017) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1053.005`](https://attack.mitre.org/techniques/T1053/005) | Scheduled Task/Job: Scheduled Task | Execution, Persistence, Privilege Escalation | *No rule* | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. |
+| [`T1112`](https://attack.mitre.org/techniques/T1112) | Modify Registry | Persistence, Defense Impairment | *No rule* | Adversaries may interact with the Windows Registry as part of a variety of other techniques to aid in defense evasion, persistence, and execution. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Persistence"
-5e66f826_4c4b_4357_b9c5_2f40da207f34{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
-efe13bd7_c621_423b_b226_9b536766a252{{"Direct modification of<br>registry keys to tamper<br>scheduled task"}}
-437a43b9_6344_45a9_915b_d733d23173ae{{"Scheduled task<br>manipulation using Azure<br>Portal"}}
-end
-subgraph "Execution"
-edfe43fd_4a92_4f2d_a733_40e235be1b25{{"Scheduled task<br>manipulation using Azure<br>CLI"}}
-670504aa_cfb8_4d1f_a5ad_16193822085f{{"Scheduled task creation<br>using Azure CloudShell"}}
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-end
-subgraph "Social Engineering"
-f9a6f927_d08c_40c1_85af_01331c471def{{"Phishing with Azure AD<br>B2B Collaboration"}}
-end
-subgraph "Delivery"
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-efe13bd7_c621_423b_b226_9b536766a252 -->|implements| 5e66f826_4c4b_4357_b9c5_2f40da207f34
-edfe43fd_4a92_4f2d_a733_40e235be1b25 <-->|synergize| 5e66f826_4c4b_4357_b9c5_2f40da207f34
-edfe43fd_4a92_4f2d_a733_40e235be1b25 -->|enabled| 670504aa_cfb8_4d1f_a5ad_16193822085f
-edfe43fd_4a92_4f2d_a733_40e235be1b25 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-437a43b9_6344_45a9_915b_d733d23173ae <-->|synergize| 5e66f826_4c4b_4357_b9c5_2f40da207f34
-437a43b9_6344_45a9_915b_d733d23173ae -->|preceeds| f9a6f927_d08c_40c1_85af_01331c471def
-5e66f826_4c4b_4357_b9c5_2f40da207f34 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Scheduled tasks to maintain persistence in registry
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Delivery"]
+        thr8{{"Spearphishing Attachment"}}
+    end
+    subgraph lane2["Social Engineering"]
+        thr7{{"Phishing with Azure AD B2B<br>Collaboration"}}
+    end
+    subgraph lane3["Persistence"]
+        thr1{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
+        thr2{{"Direct modification of<br>registry keys to tamper<br>scheduled task"}}
+        thr6{{"Scheduled task<br>manipulation using Azure<br>Portal"}}
+    end
+    subgraph lane4["Execution"]
+        thr3{{"Scheduled task<br>manipulation using Azure<br>CLI"}}
+        thr4{{"Scheduled task creation<br>using Azure CloudShell"}}
+        thr5{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+    end
+    thr1 ==>|"implemented"| thr2
+    thr3 <-.->|"synergize"| thr1
+    thr3 -.->|"enabled"| thr4
+    thr3 -->|"precedes"| thr5
+    thr6 <-.->|"synergize"| thr1
+    thr6 -->|"precedes"| thr7
+    thr8 -->|"precedes"| thr1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### succeeds -> [Spearphishing Attachment](spearphishing-attachment.md) (`dd5d942c-bac4-4000-b9a6-ca4fef6cfb84`) (`sequence::succeeds`)
-Phishing emails with malicious macros are used to deliver the malware.
 
-- **Target UUID**: `dd5d942c-bac4-4000-b9a6-ca4fef6cfb84`
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `succeeds` | [Spearphishing Attachment](spearphishing-attachment.md) | sequence | Phishing emails with malicious macros are used to deliver the malware. |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://redcanary.com/threat-detection-report/techniques/windows-command-shell/](https://redcanary.com/threat-detection-report/techniques/windows-command-shell/) |
+| Public | 2 | [https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/](https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/) |
+| Public | 3 | [https://attack.mitre.org/techniques/T1053/005/](https://attack.mitre.org/techniques/T1053/005/) |
+| Public | 4 | [https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/general/use-registry-keys](https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/general/use-registry-keys) |
+| Public | 5 | [https://dmfrsecurity.com/2021/09/07/scheduled-task-persistence/](https://dmfrsecurity.com/2021/09/07/scheduled-task-persistence/) |
+| Public | 6 | [https://www.cyborgsecurity.com/cyborg-labs/hunting-for-persistence-registry-run-keys-startup-folder](https://www.cyborgsecurity.com/cyborg-labs/hunting-for-persistence-registry-run-keys-startup-folder) |
+| Public | 7 | [https://github.com/netero1010/GhostTask](https://github.com/netero1010/GhostTask) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `5e66f826-4c4b-4357-b9c5-2f40da207f34` |
+| Schema | `threat::1.0` |
+| Version | `6` |
+| Created | `2022-12-14` |
+| Modified | `2025-06-11` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

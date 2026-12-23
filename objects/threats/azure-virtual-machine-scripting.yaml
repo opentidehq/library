@@ -7,7 +7,7 @@ references:
     3: https://soroganoth.com/post/research/azure_vm_security/
 metadata:
   uuid: 3435c5fd-1069-40ee-ae79-54c672ce454d
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-09-03
   modified: 2025-09-04
@@ -58,23 +58,23 @@ threat:
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through
         phishing, password spraying, brute-force attacks, or credentials leaked online.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 61ddc240-e5a6-4ca8-ae77-6b471b498913
       description: |-
         Adversaries must have an Azure role that grants the ability to write or deploy 
         custom script extensions on virtual machines.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 23f6a192-a25d-48b8-a235-7bb55e483682
       description: |-
         The adversary needs the owner access role on the targeted Azure subscription to apply
         the Azure Policy and grant permissions for the system-managed identities.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: b954303c-0ad0-4dc0-b5ca-492c3de9cd53
       description: |-
         Attackers need to gain access to an Azure account with the Virtual Machine Contributor 
         role (or equivalent) can use custom script extensions to execute arbitrary code 
         as SYSTEM or root on VMs.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 8934c19a-954b-4dce-8081-0a6acca599f6
       description: |-
         The adversary need to be able to inject malicious code into container image which will be deployed in

@@ -9,7 +9,7 @@ references:
     5: https://learn.microsoft.com/en-us/azure/automation/shared-resources/schedules
 metadata:
   uuid: 437a43b9-6344-45a9-915b-d733d23173ae
-  schema: threat::1.0
+  schema: threat::1.1
   version: 2
   created: 2024-12-17
   modified: 2025-02-26
@@ -28,7 +28,7 @@ threat:
       description: |-
         A threat actor can successfully maintain persistence on a compromised system 
         by using scheduled tasks to create or edit registry entries. Windows Sc...
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: f9a6f927-d08c-40c1-85af-01331c471def
       description: |-
         Phishing with Azure AD B2B Collaboration involves exploiting the service to send 

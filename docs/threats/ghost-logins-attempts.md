@@ -1,22 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Ghost logins attempts
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `6e988fa7-69c9-4aef-897c-a34fa5066dac` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2024-11-06` |
-| Modified | `2024-11-11` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2024-11-11 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.savvy.security/saas-security-glossary/what-are-ghost-logins/](https://www.savvy.security/saas-security-glossary/what-are-ghost-logins/)
-- **2**: [https://pushsecurity.com/blog/identity-attacks-in-the-wild/#id-snowflake-june-2024](https://pushsecurity.com/blog/identity-attacks-in-the-wild/#id-snowflake-june-2024)
-
-## Description
 Ghost logins is a technique that exploits the fact that SaaS user accounts
 often enable multiple simultaneous logins using different sign-in methods. 
 
@@ -47,120 +34,233 @@ If the account has sufficient privileges, it may also be possible to set up or
 change the SAML login settings to inject a malicious URL, for example to an
 attacker controlled tenant.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Moderate incident |
+| Kill chain | Credential Access |
+| Surface | Azure, Microsoft::Microsoft 365, Security::SAML, Kerberos |
+| ATT&CK | [`T1556`](https://attack.mitre.org/techniques/T1556) Modify Authentication Process<br>[`T1078.003`](https://attack.mitre.org/techniques/T1078/003) Valid Accounts: Local Accounts |
+| Detection coverage | None |
 
-## Terrain
-Application with SSO login requiring MFA, with legacy authentication (local login) not disabled.
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Azure**
-> Microsoft Azure cloud platform
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
 
-> **Microsoft::Microsoft 365**
-> Microsoft 365 cloud-based productivity suite (formerly Office 365)
+## Assessment
 
-> **Security::SAML**
-> Security Assertion Markup Language protocol
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
 
-> **Kerberos**
-> Kerberos network authentication protocol
+**Terrain:** Application with SSO login requiring MFA, with legacy authentication (local login) not disabled.
 
-## Threat Assessment
+**Kill chain** (phase 13 of 18, stage Network Propagation): … Privilege Escalation → Execution → **Credential Access** → Lateral Movement → Collection …
+
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Azure - Gather Application<br>Information +2"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Link +1"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Azure - App registration<br>persistence +2"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control<br>Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>Azure AD Connect abuse +3"])
+        kc12(["Execution<br>Changes to Azure<br>infrastructure deployed<br>through Azure CLI +1"])
+        kc13(["Credential Access<br>this threat"])
+        kc14(["Lateral Movement<br>Addition of credentials to<br>OAuth applications and<br>service principals +1"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Azure - Hijack Entra ID<br>Applications +1"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc13 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc13 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc3,kc6,kc8,kc11,kc12,kc14,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
+
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Identity Theft<br>Impairement | Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery. |
 | Leverage | Elevation of privilege<br>Spoofing | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action aimed at accessing and use of another user’s credentials, such as username and password. |
 | Viability | Environment dependent | Depends |
-| Kill Chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+| Kill chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1556` | [Modify Authentication Process](https://attack.mitre.org/techniques/T1556) | Adversaries may modify authentication mechanisms and processes to access user credentials or enable otherwise unwarranted access to accounts. The authentication process is handled by mechanisms, such as the Local Security Authentication Server (LSASS) process and the Security Accounts Manager (SAM) on Windows, pluggable authentication modules (PAM) on Unix-based systems, and authorization plugins on MacOS systems, responsible for gathering, storing, and validating credentials. By modifying an authentication process, an adversary may be able to authenticate to a service or system without using [Valid Accounts](https://attack.mitre.org/techniques/T1078).  Adversaries may maliciously modify a part of this process to either reveal credentials or bypass authentication mechanisms. Compromised credentials or access may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access and remote desktop. |
-| `T1078.003` | [Valid Accounts: Local Accounts](https://attack.mitre.org/techniques/T1078/003) | Adversaries may obtain and abuse credentials of a local account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Local accounts are those configured by an organization for use by users, remote support, services, or for administration on a single system or service.  Local Accounts may also be abused to elevate privileges and harvest credentials through [OS Credential Dumping](https://attack.mitre.org/techniques/T1003). Password reuse may allow the abuse of local accounts across a set of machines on a network for the purposes of Privilege Escalation and Lateral Movement. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure | Microsoft Azure cloud platform |
+| Microsoft::Microsoft 365 | Microsoft 365 cloud-based productivity suite (formerly Office 365) |
+| Security::SAML | Security Assertion Markup Language protocol |
+| Kerberos | Kerberos network authentication protocol |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1078.003`](https://attack.mitre.org/techniques/T1078/003) | Valid Accounts: Local Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | *No rule* | Adversaries may obtain and abuse credentials of a local account as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. |
+| [`T1556`](https://attack.mitre.org/techniques/T1556) | Modify Authentication Process | Persistence, Defense Impairment, Credential Access | *No rule* | Adversaries may modify authentication mechanisms and processes to access user credentials or enable otherwise unwarranted access to accounts. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Credential Access"
-6e988fa7_69c9_4aef_897c_a34fa5066dac{{"Ghost logins attempts"}}
-2743bf18_3b86_4721_bf3e_153dcda0b149{{"Azure - Valid<br>Credentials"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-subgraph "Lateral Movement"
-a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b{{"Addition of credentials<br>to OAuth applications<br>and service principals"}}
-ca2751c7_8641_4fb0_a90b_30c5987015dc{{"Externally controlled<br>Azure credentials added<br>to an Enterprise app or<br>its SPN"}}
-end
-subgraph "Privilege Escalation"
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3{{"Azure AD Connect abuse"}}
-c7e260d8_d391_41eb_be1a_7f276c99b383{{"Azure app registration -<br>privilege escalation"}}
-bb2501d5_99c7_44a6_ac5a_9510102d6611{{"Azure - Principal<br>Impersonation"}}
-f1dc4341_eb45_4d07_8075_b1a6b227cc76{{"Cloud IAM role<br>assumption"}}
-end
-subgraph "Persistence"
-5d43ef75_4637_4a75_b1ed_6716052cff0e{{"Azure - App registration<br>persistence"}}
-50c7e353_ac1c_48a7_8c98_2515b45f31f4{{"Persistence through<br>automation runbooks in<br>Azure"}}
-23f6a192_a25d_48b8_a235_7bb55e483682{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
-end
-subgraph "Execution"
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-61ddc240_e5a6_4ca8_ae77_6b471b498913{{"Code execution via<br>custom script extensions<br>in Azure"}}
-end
-subgraph "Collection"
-78d5e363_14db_40c0_a1c4_4ba02a3e60d4{{"Azure - Hijack Entra ID<br>Applications"}}
-f18be76e_f2b3_410a_80c5_d67e7b8e7b03{{"Perform Microsoft Entra<br>ID connectors MITM<br>attack"}}
-end
-subgraph "Command & Control"
-2fd1cddb_c66d_4a99_9779_31e32b67495e{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
-end
-subgraph "Reconnaissance"
-fe6827f2_efb4_43b3_9ca3_b7d417111b32{{"Azure - Gather<br>Application Information"}}
-140907eb_c9fb_4330_9d71_656422388b2b{{"Azure - Gather Role<br>Information"}}
-53063205_4404_4e6d_a2f5_d566c6085d96{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and<br>Azurehound"}}
-end
-subgraph "Delivery"
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-20bd3620_b13b_4895_b291_b1a26bd9aef3{{"MS 365 admin compromised<br>account"}}
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 6e988fa7_69c9_4aef_897c_a34fa5066dac
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| c698fc79_3ed6_44a7_a9d7_bc447600e4c3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 78d5e363_14db_40c0_a1c4_4ba02a3e60d4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 20bd3620_b13b_4895_b291_b1a26bd9aef3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| f18be76e_f2b3_410a_80c5_d67e7b8e7b03
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 50c7e353_ac1c_48a7_8c98_2515b45f31f4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 23f6a192_a25d_48b8_a235_7bb55e483682
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-5d43ef75_4637_4a75_b1ed_6716052cff0e -->|succeeds| c7e260d8_d391_41eb_be1a_7f276c99b383
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| bb2501d5_99c7_44a6_ac5a_9510102d6611
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| ca2751c7_8641_4fb0_a90b_30c5987015dc
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| c7e260d8_d391_41eb_be1a_7f276c99b383
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| 61ddc240_e5a6_4ca8_ae77_6b471b498913
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| f1dc4341_eb45_4d07_8075_b1a6b227cc76
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-6e988fa7_69c9_4aef_897c_a34fa5066dac -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
+    accTitle: Threat chaining of Ghost logins attempts
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr17{{"Azure - Gather Application<br>Information"}}
+        thr18{{"Azure - Gather Role<br>Information"}}
+        thr19{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound"}}
+    end
+    subgraph lane2["Delivery"]
+        thr23{{"Spearphishing Link"}}
+        thr24{{"Spearphishing Attachment"}}
+    end
+    subgraph lane3["Persistence"]
+        thr6{{"Azure - App registration<br>persistence"}}
+        thr12{{"Persistence through<br>automation runbooks in<br>Azure"}}
+        thr13{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
+    end
+    subgraph lane4["Command & Control"]
+        thr9{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
+    end
+    subgraph lane5["Privilege Escalation"]
+        thr5{{"Azure AD Connect abuse"}}
+        thr15{{"Azure app registration -<br>privilege escalation"}}
+        thr16{{"Azure - Principal<br>Impersonation"}}
+        thr22{{"Cloud IAM role assumption"}}
+    end
+    subgraph lane6["Execution"]
+        thr7{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+        thr21{{"Code execution via custom<br>script extensions in Azure"}}
+    end
+    subgraph lane7["Credential Access"]
+        thr1{{"Ghost logins attempts"}}
+        thr2{{"Azure - Valid Credentials"}}
+        thr4{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr14{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane8["Lateral Movement"]
+        thr3{{"Addition of credentials to<br>OAuth applications and<br>service principals"}}
+        thr20{{"Externally controlled<br>Azure credentials added to<br>an Enterprise app or its<br>SPN"}}
+    end
+    subgraph lane9["Collection"]
+        thr8{{"Azure - Hijack Entra ID<br>Applications"}}
+        thr11{{"Perform Microsoft Entra ID<br>connectors MITM attack"}}
+    end
+    thr10{{"MS 365 admin compromised<br>account"}}
+    thr2 -->|"precedes"| thr1
+    thr2 -->|"precedes"| thr3
+    thr2 -->|"precedes"| thr4
+    thr2 -->|"precedes"| thr5
+    thr2 -->|"precedes"| thr6
+    thr2 -->|"precedes"| thr7
+    thr2 -->|"precedes"| thr8
+    thr2 -->|"precedes"| thr9
+    thr2 -->|"precedes"| thr10
+    thr2 -->|"precedes"| thr11
+    thr2 -->|"precedes"| thr12
+    thr2 -->|"precedes"| thr13
+    thr14 ==>|"implemented"| thr4
+    thr5 -.->|"enabled"| thr2
+    thr15 -->|"precedes"| thr6
+    thr15 -.->|"enabled"| thr16
+    thr15 -.->|"enabled"| thr2
+    thr15 -.->|"enabled"| thr17
+    thr16 -->|"precedes"| thr2
+    thr16 -->|"precedes"| thr17
+    thr17 -.->|"enabled"| thr18
+    thr17 -.->|"enabled"| thr19
+    thr20 -.->|"enabled"| thr17
+    thr18 -->|"precedes"| thr3
+    thr18 -->|"precedes"| thr21
+    thr18 -->|"precedes"| thr22
+    thr21 -.->|"enabled"| thr18
+    thr21 -.->|"enabled"| thr2
+    thr23 -->|"precedes"| thr19
+    thr24 -->|"precedes"| thr19
+    thr14 ==>|"implemented"| thr1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11,thr12,thr13,thr14,thr15,thr16,thr17,thr18,thr19,thr20,thr21,thr22,thr23,thr24 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane7 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane8 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane9 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### implements -> [MFA Bypass Techniques](mfa-bypass-techniques.md) (`4a807ac4-f764-41b1-ae6f-94239041d349`) (`atomicity::implements`)
-MFA bypass technique
 
-- **Target UUID**: `4a807ac4-f764-41b1-ae6f-94239041d349`
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `implements` | [MFA Bypass Techniques](mfa-bypass-techniques.md) | atomicity | MFA bypass technique |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.savvy.security/saas-security-glossary/what-are-ghost-logins/](https://www.savvy.security/saas-security-glossary/what-are-ghost-logins/) |
+| Public | 2 | [https://pushsecurity.com/blog/identity-attacks-in-the-wild/#id-snowflake-june-2024](https://pushsecurity.com/blog/identity-attacks-in-the-wild/#id-snowflake-june-2024) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `6e988fa7-69c9-4aef-897c-a34fa5066dac` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2024-11-06` |
+| Modified | `2024-11-11` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

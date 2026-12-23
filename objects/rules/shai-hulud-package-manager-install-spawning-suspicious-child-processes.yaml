@@ -50,7 +50,7 @@ response:
       4. Correlate with other Shai-Hulud DOM signals on the same host.
     searches:
     - purpose: Hunt related file and network IOC activity on the device
-      system: defender_for_endpoint
+      system: microsoft_defender
       query: |-
         let IocFiles = dynamic(["router_init.js", "setup.mjs", "gh-token-monitor"]);
         union (
@@ -67,7 +67,7 @@ response:
       file creation. Remove malicious packages and persistence before token
       revocation.
 configurations:
-  defender_for_endpoint:
+  microsoft_defender:
     enabled: true
     name: Shai-Hulud Package Manager Install Spawning Suspicious Child Processes
     status: DEVELOPMENT
@@ -115,7 +115,6 @@ configurations:
           FileName, ProcessCommandLine = SHA256, DetectionPath = "artifact_drop";
       union ChildFromInstall, ArtifactDrop
     alert:
-      category: Execution
       title: Shai-Hulud install hook spawned {{FileName}} on {{DeviceName}}
       recommendation: |-
         Package installation spawned an unexpected child process consistent
@@ -126,8 +125,9 @@ configurations:
       - T1546.016
       - T1059.007
       - T1059.006
-    impacted_entities:
-      device: DeviceName
-    scheduling: 1H
-    scope:
-      selection: All
+    entities:
+      hosts:
+      - device_id: DeviceId
+        name: DeviceName
+    schedule:
+      frequency: 1H

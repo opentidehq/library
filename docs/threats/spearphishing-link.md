@@ -1,25 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Spearphishing Link
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `1a68b5eb-0112-424d-a21f-88dda0b6b8df` |
-| Schema | `threat::1.0` |
-| Version | `5` |
-| Created | `2022-03-14` |
-| Modified | `2025-10-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 5 · modified 2025-10-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.greathorn.com/blog/what-are-the-3-phases-of-the-phishing-attack-kill-chain/](https://www.greathorn.com/blog/what-are-the-3-phases-of-the-phishing-attack-kill-chain/)
-- **2**: [https://www.zerofox.com/blog/anatomy-of-a-phishing-attack/](https://www.zerofox.com/blog/anatomy-of-a-phishing-attack/)
-- **3**: [https://www.csoonline.com/article/3334617/what-is-spear-phishing-examples-tactics-and-techniques.html](https://www.csoonline.com/article/3334617/what-is-spear-phishing-examples-tactics-and-techniques.html)
-- **4**: [https://www.aura.com/learn/phishing-email-examples](https://www.aura.com/learn/phishing-email-examples)
-- **5**: [https://www.accessnow.org/russian-phishing-campaigns/](https://www.accessnow.org/russian-phishing-campaigns/)
-
-## Description
 Adversaries may send spearphishing emails with a malicious link in an
 attempt to gain access to victim systems. This sub-technique employs
 the use of links to download malware, instead of attaching malicious
@@ -114,11 +98,26 @@ link redirected a victim first to malicious HubSpot Free Forms and then
 to credential harvesting pages mimicking Microsoft Azure and Outlook Web
 App (OWA) login portals ref [d].
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Significant incident |
+| Kill chain | Delivery |
+| Surface | Mobile, Windows, Microsoft::Microsoft 365, Mobile::Android, Mobile::iOS, Code Repositories::GitHub, Code Repositories::GitLab, Email, Windows::Desktop |
+| Actors | APT42 |
+| ATT&CK | [`T1566.002`](https://attack.mitre.org/techniques/T1566/002) Phishing: Spearphishing Link<br>[`T1036`](https://attack.mitre.org/techniques/T1036) Masquerading<br>[`T1656`](https://attack.mitre.org/techniques/T1656) Impersonation |
+| Detection coverage | None |
 
-## Terrain
-Spear phishing requires more preparation and time to achieve success than
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Spear phishing requires more preparation and time to achieve success than
 a phishing attack. That is because spear-phishing attackers attempt to
 obtain vast amounts of personal information about their victims,  
 the entities their work for, or their areas of interest.  
@@ -128,117 +127,208 @@ to compromise an email or messaging system trough other means, to use OSINT,
 scouring Social Media or glean personal information from the user's online
 presence.
 
-## Surface
-> **Mobile**
-> Mobile operating systems (Android, iOS)
+**Kill chain** (phase 3 of 18, stage Initial Foothold): Reconnaissance → Weaponization → **Delivery** → Social Engineering → Exploitation …
 
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Azure - Gather Victim Data<br>+1"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>this threat"])
+        kc4(["Social Engineering<br>Social engineering without<br>attachment or URL"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Google Calendar service as<br>C2"])
+        kc7(["Defense Evasion<br>Android attack using app<br>running on emulator +2"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access<br>Consent phishing attack +5"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives<br>Mobile malware attacks<br>targeting iOS"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc3 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc3 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc4,kc6,kc7,kc13,kc18 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Microsoft::Microsoft 365**
-> Microsoft 365 cloud-based productivity suite (formerly Office 365)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Mobile::Android**
-> Google Android mobile operating system (all versions)
-
-> **Mobile::iOS**
-> Apple iOS mobile operating system (all versions)
-
-> **Code Repositories::GitHub**
-> GitHub source code hosting and collaboration
-
-> **Code Repositories::GitLab**
-> GitLab DevOps lifecycle tool
-
-> **Email**
-> Email infrastructure and services
-
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Reputational Damages<br>Data Breach<br>Identity Theft<br>Business disruption<br>Impairement<br>Operating costs | Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Non-public information has been accessed from the outside, and successfully extracted.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Business disruption<br>Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Increased operating costs |
 | Leverage | Spoofing<br>Software installation<br>Elevation of privilege<br>Information Disclosure<br>Tampering<br>Infrastructure Compromise | Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Software installation or code modification<br>Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action intending to read a file that one was not granted access to, or to read data in transit.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed. |
 | Viability | Very Likely | Highly probable - 80-95% |
-| Kill Chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+| Kill chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Mobile | Mobile operating systems (Android, iOS) |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Microsoft::Microsoft 365 | Microsoft 365 cloud-based productivity suite (formerly Office 365) |
+| Mobile::Android | Google Android mobile operating system (all versions) |
+| Mobile::iOS | Apple iOS mobile operating system (all versions) |
+| Code Repositories::GitHub | GitHub source code hosting and collaboration |
+| Code Repositories::GitLab | GitLab DevOps lifecycle tool |
+| Email | Email infrastructure and services |
+| Windows::Desktop | Microsoft Windows desktop editions |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
 | APT42 | `misp::35f887ad-6709-4d0b-8e9c-6b3fa09c783f` | misp | Iranian state-sponsored cyber espionage group tasked with conducting information collection and surveillance operations against individuals and organizations of strategic interest to the Iranian government. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1566.002` | [Phishing: Spearphishing Link](https://attack.mitre.org/techniques/T1566/002) | Adversaries may send spearphishing emails with a malicious link in an attempt to gain access to victim systems. Spearphishing with a link is a specific variant of spearphishing. It is different from other forms of spearphishing in that it employs the use of links to download malware contained in email, instead of attaching malicious files to the email itself, to avoid defenses that may inspect email attachments. Spearphishing may also involve social engineering techniques, such as posing as a trusted source.  All forms of spearphishing are electronically delivered social engineering targeted at a specific individual, company, or industry. In this case, the malicious emails contain links. Generally, the links will be accompanied by social engineering text and require the user to actively click or copy and paste a URL into a browser, leveraging [User Execution](https://attack.mitre.org/techniques/T1204). The visited website may compromise the web browser using an exploit, or the user will be prompted to download applications, documents, zip files, or even executables depending on the pretext for the email in the first place.  Adversaries may also include links that are intended to interact directly with an email reader, including embedded images intended to exploit the end system directly. Additionally, adversaries may use seemingly benign links that abuse special characters to mimic legitimate websites (known as an "IDN homograph attack").(Citation: CISA IDN ST05-016) URLs may also be obfuscated by taking advantage of quirks in the URL schema, such as the acceptance of integer- or hexadecimal-based hostname formats and the automatic discarding of text before an “@” symbol: for example, `hxxp://google.com@1157586937`.(Citation: Mandiant URL Obfuscation 2023)  Adversaries may also utilize links to perform consent phishing/spearphishing campaigns to [Steal Application Access Token](https://attack.mitre.org/techniques/T1528)s that grant immediate access to the victim environment. For example, a user may be lured into granting adversaries permissions/access via a malicious OAuth 2.0 request URL that when accepted by the user provide permissions/access for malicious applications.(Citation: Trend Micro Pawn Storm OAuth 2017)(Citation: Microsoft OAuth 2.0 Consent Phishing 2021) These stolen access tokens allow the adversary to perform various actions on behalf of the user via API calls.(Citation: Microsoft OAuth 2.0 Consent Phishing 2021)  Similarly, malicious links may also target device-based authorization, such as OAuth 2.0 device authorization grant flow which is typically used to authenticate devices without UIs/browsers. Known as “device code phishing,” an adversary may send a link that directs the victim to a malicious authorization page where the user is tricked into entering a code/credentials that produces a device token.(Citation: SecureWorks Device Code Phishing 2021)(Citation: Netskope Device Code Phishing 2021)(Citation: Optiv Device Code Phishing 2021) |
-| `T1036` | [Masquerading](https://attack.mitre.org/techniques/T1036) | Adversaries may attempt to manipulate features of their artifacts to make them appear legitimate or benign to users and/or security tools. Masquerading occurs when the name or location of an object, legitimate or malicious, is manipulated or abused for the sake of evading defenses and observation. This may include manipulating file metadata, tricking users into misidentifying the file type, and giving legitimate task or service names.  Renaming abusable system utilities to evade security monitoring is also a form of [Masquerading](https://attack.mitre.org/techniques/T1036).(Citation: LOLBAS Main Site) |
-| `T1656` | [Impersonation](https://attack.mitre.org/techniques/T1656) | Adversaries may impersonate a trusted person or organization in order to persuade and trick a target into performing some action on their behalf. For example, adversaries may communicate with victims (via [Phishing for Information](https://attack.mitre.org/techniques/T1598), [Phishing](https://attack.mitre.org/techniques/T1566), or [Internal Spearphishing](https://attack.mitre.org/techniques/T1534)) while impersonating a known sender such as an executive, colleague, or third-party vendor. Established trust can then be leveraged to accomplish an adversary’s ultimate goals, possibly against multiple victims.    In many cases of business email compromise or email fraud campaigns, adversaries use impersonation to defraud victims -- deceiving them into sending money or divulging information that ultimately enables [Financial Theft](https://attack.mitre.org/techniques/T1657).  Adversaries will often also use social engineering techniques such as manipulative and persuasive language in email subject lines and body text such as `payment`, `request`, or `urgent` to push the victim to act quickly before malicious activity is detected. These campaigns are often specifically targeted against people who, due to job roles and/or accesses, can carry out the adversary’s goal.      Impersonation is typically preceded by reconnaissance techniques such as [Gather Victim Identity Information](https://attack.mitre.org/techniques/T1589) and [Gather Victim Org Information](https://attack.mitre.org/techniques/T1591) as well as acquiring infrastructure such as email domains (i.e. [Domains](https://attack.mitre.org/techniques/T1583/001)) to substantiate their false identity.(Citation: CrowdStrike-BEC)   There is the potential for multiple victims in campaigns involving impersonation. For example, an adversary may [Compromise Accounts](https://attack.mitre.org/techniques/T1586) targeting one organization which can then be used to support impersonation against other entities.(Citation: VEC) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1566.002`](https://attack.mitre.org/techniques/T1566/002) | Phishing: Spearphishing Link | Initial Access | *No rule* | Adversaries may send spearphishing emails with a malicious link in an attempt to gain access to victim systems. |
+| [`T1036`](https://attack.mitre.org/techniques/T1036) | Masquerading | Stealth | *No rule* | Adversaries may attempt to manipulate features of their artifacts to make them appear legitimate or benign to users and/or security tools. |
+| [`T1656`](https://attack.mitre.org/techniques/T1656) | Impersonation | Defense Evasion | *No rule* | Adversaries may impersonate a trusted person or organization in order to persuade and trick a target into performing some action on their behalf. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Delivery"
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3{{"GodFather Banking Trojan"}}
-99c78650_8e19_4756_90fb_2573242577ca{{"Mobile device<br>compromised by spyware<br>app"}}
-end
-subgraph "Reconnaissance"
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088{{"Azure - Gather Victim<br>Data"}}
-53063205_4404_4e6d_a2f5_d566c6085d96{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and<br>Azurehound"}}
-end
-subgraph "Credential Access"
-518ff777_f10d_4201_9e54_2779c31c512e{{"Consent phishing attack"}}
-b0d6bf74_b204_4a48_9509_4499ed795771{{"Pass-the-cookie Attack"}}
-56500aed_5dec_42a8_a275_f1392abac979{{"MFA fatigue"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-6a7a493a_511a_4c9d_aa9c_4427c832a322{{"SIM-card swapping"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-end
-subgraph "Defense Evasion"
-4a4a7c81_ca98_4761_8f23_7ef6354e9d1c{{"Android attack using app<br>running on emulator"}}
-c7ed4fad_a58f_47da_9938_4a673526b3f4{{"HTML smuggling technique"}}
-3088db32_843b_439f_9374_f8c04a82b2ec{{"LNK files downloaded on<br>a workstation"}}
-end
-subgraph "Persistence"
-3f0b4b8e_6017_406a_9461_740d542d0917{{"Google Calendar service<br>as C2"}}
-end
-subgraph "Objectives"
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0{{"Mobile malware attacks<br>targeting iOS"}}
-end
-subgraph "Social Engineering"
-0cdaee96_8595_4f3f_ba07_758b8be9d359{{"Social engineering<br>without attachment or<br>URL"}}
-end
-db3cae2f_3e6b_4aed_b346_43686bbb382e{{"Typosquatting domain<br>attack for<br>disinformation"}}
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-518ff777_f10d_4201_9e54_2779c31c512e -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-518ff777_f10d_4201_9e54_2779c31c512e -->|implements| b0d6bf74_b204_4a48_9509_4499ed795771
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 <-->|synergize| 4a4a7c81_ca98_4761_8f23_7ef6354e9d1c
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|enabled| 99c78650_8e19_4756_90fb_2573242577ca
-3f0b4b8e_6017_406a_9461_740d542d0917 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-c7ed4fad_a58f_47da_9938_4a673526b3f4 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-c7ed4fad_a58f_47da_9938_4a673526b3f4 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-3088db32_843b_439f_9374_f8c04a82b2ec -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-56500aed_5dec_42a8_a275_f1392abac979 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-56500aed_5dec_42a8_a275_f1392abac979 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-56500aed_5dec_42a8_a275_f1392abac979 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| 99c78650_8e19_4756_90fb_2573242577ca
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 6a7a493a_511a_4c9d_aa9c_4427c832a322
-db3cae2f_3e6b_4aed_b346_43686bbb382e -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|succeeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-6a7a493a_511a_4c9d_aa9c_4427c832a322 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
+    accTitle: Threat chaining of Spearphishing Link
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr2{{"Azure - Gather Victim Data"}}
+        thr6{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound"}}
+    end
+    subgraph lane2["Delivery"]
+        thr1{{"Spearphishing Link"}}
+        thr3{{"Spearphishing Attachment"}}
+        thr7{{"GodFather Banking Trojan"}}
+        thr9{{"Mobile device compromised<br>by spyware app"}}
+    end
+    subgraph lane3["Social Engineering"]
+        thr16{{"Social engineering without<br>attachment or URL"}}
+    end
+    subgraph lane4["Persistence"]
+        thr10{{"Google Calendar service as<br>C2"}}
+    end
+    subgraph lane5["Defense Evasion"]
+        thr8{{"Android attack using app<br>running on emulator"}}
+        thr11{{"HTML smuggling technique"}}
+        thr12{{"LNK files downloaded on a<br>workstation"}}
+    end
+    subgraph lane6["Credential Access"]
+        thr4{{"Consent phishing attack"}}
+        thr5{{"Pass-the-cookie Attack"}}
+        thr13{{"MFA fatigue"}}
+        thr14{{"MFA Bypass Techniques"}}
+        thr17{{"SIM-card swapping"}}
+        thr19{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+    end
+    subgraph lane7["Objectives"]
+        thr15{{"Mobile malware attacks<br>targeting iOS"}}
+    end
+    thr18{{"Typosquatting domain<br>attack for disinformation"}}
+    thr2 -->|"precedes"| thr1
+    thr2 -->|"precedes"| thr3
+    thr1 -->|"precedes"| thr4
+    thr5 ==>|"implemented"| thr4
+    thr1 -->|"precedes"| thr6
+    thr3 -->|"precedes"| thr6
+    thr1 -->|"precedes"| thr7
+    thr3 -->|"precedes"| thr7
+    thr7 <-.->|"synergize"| thr8
+    thr7 -.->|"enabled"| thr9
+    thr1 -->|"precedes"| thr10
+    thr1 -->|"precedes"| thr11
+    thr3 -->|"precedes"| thr11
+    thr1 -->|"precedes"| thr12
+    thr1 -->|"precedes"| thr13
+    thr3 -->|"precedes"| thr13
+    thr14 ==>|"implemented"| thr13
+    thr15 -->|"precedes"| thr1
+    thr15 -->|"precedes"| thr3
+    thr15 -->|"precedes"| thr9
+    thr16 -->|"precedes"| thr1
+    thr16 -->|"precedes"| thr3
+    thr16 -->|"precedes"| thr17
+    thr18 -->|"precedes"| thr1
+    thr19 -->|"precedes"| thr5
+    thr14 ==>|"implemented"| thr5
+    thr14 ==>|"implemented"| thr19
+    thr14 ==>|"implemented"| thr17
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11,thr12,thr13,thr14,thr15,thr16,thr17,thr18,thr19 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane7 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.greathorn.com/blog/what-are-the-3-phases-of-the-phishing-attack-kill-chain/](https://www.greathorn.com/blog/what-are-the-3-phases-of-the-phishing-attack-kill-chain/) |
+| Public | 2 | [https://www.zerofox.com/blog/anatomy-of-a-phishing-attack/](https://www.zerofox.com/blog/anatomy-of-a-phishing-attack/) |
+| Public | 3 | [https://www.csoonline.com/article/3334617/what-is-spear-phishing-examples-tactics-and-techniques.html](https://www.csoonline.com/article/3334617/what-is-spear-phishing-examples-tactics-and-techniques.html) |
+| Public | 4 | [https://www.aura.com/learn/phishing-email-examples](https://www.aura.com/learn/phishing-email-examples) |
+| Public | 5 | [https://www.accessnow.org/russian-phishing-campaigns/](https://www.accessnow.org/russian-phishing-campaigns/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `1a68b5eb-0112-424d-a21f-88dda0b6b8df` |
+| Schema | `threat::1.0` |
+| Version | `5` |
+| Created | `2022-03-14` |
+| Modified | `2025-10-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

@@ -1,28 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Network service discovery
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `fd0542bd-1541-42a7-8c07-0e073a198a53` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-02-04` |
-| Modified | `2025-02-04` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-02-04 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://developer.android.com/training/connect-devices-wirelessly/nsd](https://developer.android.com/training/connect-devices-wirelessly/nsd)
-- **2**: [https://en.wikipedia.org/wiki/Service_discovery](https://en.wikipedia.org/wiki/Service_discovery)
-- **3**: [https://www.w3.org/TR/discovery-api/](https://www.w3.org/TR/discovery-api/)
-- **4**: [https://www.servicenow.com/products/it-operations-management/what-is-network-discovery.html](https://www.servicenow.com/products/it-operations-management/what-is-network-discovery.html)
-- **5**: [https://medium.com/@andrenogueira.dev/network-service-discovery-on-android-simplifying-device-communication-5de1d2d9996b](https://medium.com/@andrenogueira.dev/network-service-discovery-on-android-simplifying-device-communication-5de1d2d9996b)
-- **6**: [https://www.bleepingcomputer.com/sysadmin/guides/best-network-discovery-tools/](https://www.bleepingcomputer.com/sysadmin/guides/best-network-discovery-tools/)
-- **7**: [https://linuxize.com/post/netcat-nc-command-with-examples/](https://linuxize.com/post/netcat-nc-command-with-examples/)
-- **8**: [https://github.com/robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan)
-
-## Description
 Network service discovery is the process of identifying and mapping
 the services and applications running on a network. This can include
 discovering open ports, protocols, and services, as well as identifying
@@ -72,107 +53,190 @@ hybrid networks.
 Example for such activity could be scan port in a specific ip and
 port ranges.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Localised incident |
+| Kill chain | Discovery |
+| Surface | Industrial IoT::IoT Gateways, Mobile, Active Directory, AWS::Networking::VPC, Azure, Windows, Linux, macOS, Web Servers::Apache HTTP, Mobile::Android, Mobile::iOS, Routers, Windows::Desktop, Firewalls, Data Link Layer::VLAN, Switches, Customer Support, Printers::Multi-Function Peripherals, Web Servers |
+| Actors | [Enterprise] Lazarus Group, Lazarus Group |
+| ATT&CK | [`T1046`](https://attack.mitre.org/techniques/T1046) Network Service Discovery |
+| Detection coverage | None |
 
-## Terrain
-An adversary is looking to exploit native system applications
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** An adversary is looking to exploit native system applications
 or to use enumeration external tools in an attempt to find
 an entry network point.
 
-## Surface
-> **Industrial IoT::IoT Gateways**
-> Industrial IoT edge gateways
+**Kill chain** (phase 10 of 18, stage Network Propagation): … Command & Control → Pivoting → **Discovery** → Privilege Escalation → Execution …
 
-> **Mobile**
-> Mobile operating systems (Android, iOS)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>this threat"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Windows Utilities"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc10 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc10 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc12 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Active Directory**
-> Microsoft Active Directory on-premises directory services
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **AWS::Networking::VPC**
-> Amazon Virtual Private Cloud
-
-> **Azure**
-> Microsoft Azure cloud platform
-
-> **Windows**
-> Microsoft Windows operating systems (all versions)
-
-> **Linux**
-> Linux-based operating systems (all distributions)
-
-> **macOS**
-> Apple macOS operating systems (all versions)
-
-> **Web Servers::Apache HTTP**
-> Apache HTTP Server
-
-> **Mobile::Android**
-> Google Android mobile operating system (all versions)
-
-> **Mobile::iOS**
-> Apple iOS mobile operating system (all versions)
-
-> **Routers**
-> Network routers
-
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-> **Firewalls**
-> Network firewall appliances and software
-
-> **Data Link Layer::VLAN**
-> IEEE 802.1Q VLAN tagging
-
-> **Switches**
-> Network switches
-
-> **Customer Support**
-> Customer support and helpdesk platforms
-
-> **Printers::Multi-Function Peripherals**
-> Multi-function devices combining print, scan, fax and copy capabilities
-
-> **Web Servers**
-> HTTP servers and reverse proxies
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Localised incident | A cyber attack on an individual, or preliminary indications of cyber activity against a small or medium-sized organisation. |
 | Impact | Impairement<br>Lose Capabilities<br>Nuisance | Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss.<br>Small and mostly inconsequential to day to day operations, but noticed. |
 | Leverage | Dwelling<br>Infrastructure Compromise<br>Tampering | Active or passive extended presence in the target, which performs adversarial operations continuously.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
+| Kill chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Industrial IoT::IoT Gateways | Industrial IoT edge gateways |
+| Mobile | Mobile operating systems (Android, iOS) |
+| Active Directory | Microsoft Active Directory on-premises directory services |
+| AWS::Networking::VPC | Amazon Virtual Private Cloud |
+| Azure | Microsoft Azure cloud platform |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Linux | Linux-based operating systems (all distributions) |
+| macOS | Apple macOS operating systems (all versions) |
+| Web Servers::Apache HTTP | Apache HTTP Server |
+| Mobile::Android | Google Android mobile operating system (all versions) |
+| Mobile::iOS | Apple iOS mobile operating system (all versions) |
+| Routers | Network routers |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Firewalls | Network firewall appliances and software |
+| Data Link Layer::VLAN | IEEE 802.1Q VLAN tagging |
+| Switches | Network switches |
+| Customer Support | Customer support and helpdesk platforms |
+| Printers::Multi-Function Peripherals | Multi-function devices combining print, scan, fax and copy capabilities |
+| Web Servers | HTTP servers and reverse proxies |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032) | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). (Citation: US-CERT HIDDEN COBRA June 2017) (Citation: Treasury North Korean Cyber Groups September 2019) [Lazarus Group](https://attack.mitre.org/groups/G0032) has been active since at least 2009 and is reportedly responsible for the November 2014 destructive wiper attack on Sony Pictures Entertainment, identified by Novetta as part of Operation Blockbuster. Malware used by [Lazarus Group](https://attack.mitre.org/groups/G0032) correlates to other reported campaigns, including Operation Flame, Operation 1Mission, Operation Troy, DarkSeoul, and Ten Days of Rain.(Citation: Novetta Blockbuster)  North Korea’s cyber operations have shown a consistent pattern of adaptation, forming and reorganizing units as national priorities shift. These units frequently share personnel, infrastructure, malware, and tradecraft, making it difficult to attribute specific operations with high confidence. Public reporting often uses “Lazarus Group” as an umbrella term for multiple North Korean cyber operators conducting espionage, destructive attacks, and financially motivated campaigns.(Citation: Mandiant DPRK Laz Org Breakdown 2022)(Citation: Mandiant DPRK Groups 2023)(Citation: JPCert Blog Laz Subgroups 2025) |
-| Lazarus Group | `misp::68391641-859f-4a9a-9a1e-3e5cf71ec376` | misp | Since 2009, HIDDEN COBRA actors have leveraged their capabilities to target and compromise a range of victims; some intrusions have resulted in the exfiltration of data while others have been disruptive in nature. Commercial reporting has referred to this activity as Lazarus Group and Guardians of Peace. Tools and capabilities used by HIDDEN COBRA actors include DDoS botnets, keyloggers, remote access tools (RATs), and wiper malware. Variants of malware and tools used by HIDDEN COBRA actors include Destover, Duuzer, and Hangman. |
+| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032)<br>*also Labyrinth Chollima, HIDDEN COBRA, Guardians of Peace, ZINC and 2 more* | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). |
+| Lazarus Group | `misp::68391641-859f-4a9a-9a1e-3e5cf71ec376` | misp | Since 2009, HIDDEN COBRA actors have leveraged their capabilities to target and compromise a range of victims; some intrusions have resulted in the exfiltration of data while others have been disruptive in nature. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1046` | [Network Service Discovery](https://attack.mitre.org/techniques/T1046) | Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system.(Citation: CISA AR21-126A FIVEHANDS May 2021)     Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well.  Within macOS environments, adversaries may use the native Bonjour application to discover services running on other macOS hosts within a network. The Bonjour mDNSResponder daemon automatically registers and advertises a host’s registered services on the network. For example, adversaries can use a mDNS query (such as <code>dns-sd -B _ssh._tcp .</code>) to find other systems broadcasting the ssh service.(Citation: apple doco bonjour description)(Citation: macOS APT Activity Bradley) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1046`](https://attack.mitre.org/techniques/T1046) | Network Service Discovery | Discovery | *No rule* | Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Discovery"
-fd0542bd_1541_42a7_8c07_0e073a198a53{{"Network service<br>discovery"}}
-end
-subgraph "Execution"
-d5039f2c_9fcc_4ba3_ad6a_da8c891ba745{{"Abuse of Windows<br>Utilities"}}
-end
-fd0542bd_1541_42a7_8c07_0e073a198a53 -->|implements| d5039f2c_9fcc_4ba3_ad6a_da8c891ba745
+    accTitle: Threat chaining of Network service discovery
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Discovery"]
+        thr1{{"Network service discovery"}}
+    end
+    subgraph lane2["Execution"]
+        thr2{{"Abuse of Windows Utilities"}}
+    end
+    thr2 ==>|"implemented"| thr1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### implements -> [Abuse of Windows Utilities](abuse-of-windows-utilities.md) (`d5039f2c-9fcc-4ba3-ad6a-da8c891ba745`) (`atomicity::implements`)
-Some of the build-in Windows utilities can be used
-for network discovery. For example, net commands (net stat,
-net config, net view, net user, net session and others).
 
-- **Target UUID**: `d5039f2c-9fcc-4ba3-ad6a-da8c891ba745`
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* thick line = composition.
+
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `implements` | [Abuse of Windows Utilities](abuse-of-windows-utilities.md) | atomicity | Some of the build-in Windows utilities can be used for network discovery. For example, net commands (net stat, net config, net view, net user, net session and others). |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://developer.android.com/training/connect-devices-wirelessly/nsd](https://developer.android.com/training/connect-devices-wirelessly/nsd) |
+| Public | 2 | [https://en.wikipedia.org/wiki/Service_discovery](https://en.wikipedia.org/wiki/Service_discovery) |
+| Public | 3 | [https://www.w3.org/TR/discovery-api/](https://www.w3.org/TR/discovery-api/) |
+| Public | 4 | [https://www.servicenow.com/products/it-operations-management/what-is-network-discovery.html](https://www.servicenow.com/products/it-operations-management/what-is-network-discovery.html) |
+| Public | 5 | [https://medium.com/@andrenogueira.dev/network-service-discovery-on-android-simplifying-device-communication-5de1d2d9996b](https://medium.com/@andrenogueira.dev/network-service-discovery-on-android-simplifying-device-communication-5de1d2d9996b) |
+| Public | 6 | [https://www.bleepingcomputer.com/sysadmin/guides/best-network-discovery-tools/](https://www.bleepingcomputer.com/sysadmin/guides/best-network-discovery-tools/) |
+| Public | 7 | [https://linuxize.com/post/netcat-nc-command-with-examples/](https://linuxize.com/post/netcat-nc-command-with-examples/) |
+| Public | 8 | [https://github.com/robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `fd0542bd-1541-42a7-8c07-0e073a198a53` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-02-04` |
+| Modified | `2025-02-04` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

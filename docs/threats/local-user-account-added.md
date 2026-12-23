@@ -1,22 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Local user account added
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `e2d8ce6b-f21e-4444-a828-0c6b722a9c93` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2024-12-12` |
-| Modified | `2024-12-13` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2024-12-13 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://research.splunk.com/endpoint/aae66dc0-74b4-4807-b480-b35f8027abb4/](https://research.splunk.com/endpoint/aae66dc0-74b4-4807-b480-b35f8027abb4/)
-- **2**: [https://research.splunk.com/endpoint/f8c325ea-506e-4105-8ccf-da1492e90115/](https://research.splunk.com/endpoint/f8c325ea-506e-4105-8ccf-da1492e90115/)
-
-## Description
 Threat actors may add or modify local user accounts on compromised systems to 
 establish persistence, maintain unauthorized access, and potentially 
 escalate privileges. By leveraging administrative permissions—often obtained 
@@ -56,80 +43,184 @@ exfiltrate data, or stage further attacks. The long-term impact of such
 account additions may lead to data breaches, reputation damage, financial 
 loss and regulatory consequences.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Substantial incident |
+| Kill chain | Persistence |
+| Surface | Windows, Linux, macOS, Windows::Desktop, Web Servers, Database Management, Azure::Compute::Virtual Machines |
+| ATT&CK | [`T1136.001`](https://attack.mitre.org/techniques/T1136/001) Create Account: Local Account |
+| Detection coverage | None |
 
-## Terrain
-Adversary must have existing administrative privileges on a compromised host 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversary must have existing administrative privileges on a compromised host 
 within the targeted infrastructure to create or modify local user accounts.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 6 of 18, stage Initial Foothold): … Social Engineering → Exploitation → **Persistence** → Defense Evasion → Command & Control …
 
-> **Linux**
-> Linux-based operating systems (all distributions)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>User information gathering<br>in Linux systems"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation<br>Unauthorized account<br>provisioning via exposed<br>registration flow +1"])
+        kc6(["Persistence<br>this threat"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access<br>Pass-the-cookie Attack +2"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Late access control<br>enforcement via redirect<br>body leakage"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc6 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc6 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc5,kc10,kc13,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **macOS**
-> Apple macOS operating systems (all versions)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-> **Web Servers**
-> HTTP servers and reverse proxies
-
-> **Database Management**
-> Database management systems
-
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Substantial incident | A cyber attack which has a serious impact on a medium-sized organisation, or which poses a considerable risk to a large organisation or wider / local government. |
 | Impact | Data Breach<br>Reputational Damages<br>Identity Theft<br>Business disruption | Non-public information has been accessed from the outside, and successfully extracted.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Business disruption |
 | Leverage | Elevation of privilege<br>New Accounts<br>Modify configuration | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Ability to create new arbitrary user accounts.<br>Modify configuration or services |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
+| Kill chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1136.001` | [Create Account: Local Account](https://attack.mitre.org/techniques/T1136/001) | Adversaries may create a local account to maintain access to victim systems. Local accounts are those configured by an organization for use by users, remote support, services, or for administration on a single system or service.   For example, with a sufficient level of access, the Windows <code>net user /add</code> command can be used to create a local account.  In Linux, the `useradd` command can be used, while on macOS systems, the <code>dscl -create</code> command can be used. Local accounts may also be added to network devices, often via common [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as <code>username</code>, to ESXi servers via `esxcli system account add`, or to Kubernetes clusters using the `kubectl` utility.(Citation: cisco_username_cmd)(Citation: Kubernetes Service Accounts Security)  Adversaries may also create new local accounts on network firewall management consoles – for example, by exploiting a vulnerable firewall management system, threat actors may be able to establish super-admin accounts that could be used to modify firewall rules and gain further access to the network.(Citation: Cyber Security News)  Such accounts may be used to establish secondary credentialed access that do not require persistent remote access tools to be deployed on the system. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Linux | Linux-based operating systems (all distributions) |
+| macOS | Apple macOS operating systems (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Web Servers | HTTP servers and reverse proxies |
+| Database Management | Database management systems |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1136.001`](https://attack.mitre.org/techniques/T1136/001) | Create Account: Local Account | Persistence | *No rule* | Adversaries may create a local account to maintain access to victim systems. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Persistence"
-e2d8ce6b_f21e_4444_a828_0c6b722a9c93{{"Local user account added"}}
-end
-subgraph "Exploitation"
-3d7dada6_5f9d_4f67_952e_faa2ab794fde{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
-38adba1e_0961_4417_bd84_33fa9c42439f{{"Client-controlled<br>session state<br>authentication bypass"}}
-end
-subgraph "Reconnaissance"
-8bc82ff8_e106_4377_98f1_2cb912631ffa{{"User information<br>gathering in Linux<br>systems"}}
-end
-subgraph "Discovery"
-3b1026c6_7d04_4b91_ba6f_abc68e993616{{"Abusing Lolbins to<br>Enumerate Local and<br>Domain Accounts and<br>Groups"}}
-end
-subgraph "Credential Access"
-b0d6bf74_b204_4a48_9509_4499ed795771{{"Pass-the-cookie Attack"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-subgraph "Collection"
-0663c192_cdeb_49a2_994c_4cc8e98f764e{{"Late access control<br>enforcement via redirect<br>body leakage"}}
-end
-3d7dada6_5f9d_4f67_952e_faa2ab794fde <-->|synergize| e2d8ce6b_f21e_4444_a828_0c6b722a9c93
-3d7dada6_5f9d_4f67_952e_faa2ab794fde -->|enabling| 38adba1e_0961_4417_bd84_33fa9c42439f
-8bc82ff8_e106_4377_98f1_2cb912631ffa -->|succeeds| e2d8ce6b_f21e_4444_a828_0c6b722a9c93
-8bc82ff8_e106_4377_98f1_2cb912631ffa -->|succeeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-38adba1e_0961_4417_bd84_33fa9c42439f <-->|synergize| b0d6bf74_b204_4a48_9509_4499ed795771
-38adba1e_0961_4417_bd84_33fa9c42439f <-->|synergize| 0663c192_cdeb_49a2_994c_4cc8e98f764e
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|succeeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
+    accTitle: Threat chaining of Local user account added
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr4{{"User information gathering<br>in Linux systems"}}
+    end
+    subgraph lane2["Exploitation"]
+        thr2{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
+        thr3{{"Client-controlled session<br>state authentication<br>bypass"}}
+    end
+    subgraph lane3["Persistence"]
+        thr1{{"Local user account added"}}
+    end
+    subgraph lane4["Discovery"]
+        thr5{{"Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"}}
+    end
+    subgraph lane5["Credential Access"]
+        thr6{{"Pass-the-cookie Attack"}}
+        thr8{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr9{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane6["Collection"]
+        thr7{{"Late access control<br>enforcement via redirect<br>body leakage"}}
+    end
+    thr2 <-.->|"synergize"| thr1
+    thr3 -.->|"enabled"| thr2
+    thr1 -->|"precedes"| thr4
+    thr5 -->|"precedes"| thr4
+    thr3 <-.->|"synergize"| thr6
+    thr3 <-.->|"synergize"| thr7
+    thr8 -->|"precedes"| thr6
+    thr9 ==>|"implemented"| thr6
+    thr9 ==>|"implemented"| thr8
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://research.splunk.com/endpoint/aae66dc0-74b4-4807-b480-b35f8027abb4/](https://research.splunk.com/endpoint/aae66dc0-74b4-4807-b480-b35f8027abb4/) |
+| Public | 2 | [https://research.splunk.com/endpoint/f8c325ea-506e-4105-8ccf-da1492e90115/](https://research.splunk.com/endpoint/f8c325ea-506e-4105-8ccf-da1492e90115/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `e2d8ce6b-f21e-4444-a828-0c6b722a9c93` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2024-12-12` |
+| Modified | `2024-12-13` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

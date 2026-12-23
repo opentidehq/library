@@ -1,25 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # C2 beaconing on specific time intervals
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `7b122bb4-fc13-438b-a052-4388c501ec59` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-08-22` |
-| Modified | `2025-08-26` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-08-26 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://hunt.io/glossary/c2-beaconing](https://hunt.io/glossary/c2-beaconing)
-- **2**: [https://systemweakness.com/detecting-malware-c2-traffic-a-step-by-step-guide-using-splunk-python-19a1b9500772](https://systemweakness.com/detecting-malware-c2-traffic-a-step-by-step-guide-using-splunk-python-19a1b9500772)
-- **3**: [https://thecyberthrone.in/2025/07/05/nighteagle-apt-targeted-zero-day-exploitation-campaign](https://thecyberthrone.in/2025/07/05/nighteagle-apt-targeted-zero-day-exploitation-campaign)
-- **4**: [https://securityonline.info/nighteagle-apt-group-soars-over-chinas-critical-tech-zero-days-exchange-exploits-and-tailored-espionage](https://securityonline.info/nighteagle-apt-group-soars-over-chinas-critical-tech-zero-days-exchange-exploits-and-tailored-espionage)
-- **5**: [https://www.geeksforgeeks.org/ethical-hacking/beaconing-in-cyber-security](https://www.geeksforgeeks.org/ethical-hacking/beaconing-in-cyber-security)
-
-## Description
 C2 beaconing refers to the periodic communication between a compromised
 system and a Command and Control (C2) server. The packets are sent from the
 infected host to the C2 server at regular intervals, known as the `beacon
@@ -62,46 +46,157 @@ servers depends on different reasons and goals.
   attacker can conserve resources, such as bandwidth and system resources,
   on the compromised system.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Exfiltration |
+| Surface | Windows, Customer Support, Windows::Desktop |
+| ATT&CK | [`T1205`](https://attack.mitre.org/techniques/T1205) Traffic Signaling<br>[`T1029`](https://attack.mitre.org/techniques/T1029) Scheduled Transfer |
+| Detection coverage | None |
 
-## Terrain
-A threat actor uses a compromised endpoint to set and monitor specific time
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** A threat actor uses a compromised endpoint to set and monitor specific time
 intervals known as beacons.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 16 of 18, stage Action on Objectives): … Lateral Movement → Collection → **Exfiltration** → Impact → Objectives
 
-> **Customer Support**
-> Customer support and helpdesk platforms
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control<br>C2 domains point to<br>non-routable IP addresses"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration<br>this threat"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc16 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc16 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc8 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Data Breach | Non-public information has been accessed from the outside, and successfully extracted. |
 | Leverage | Dwelling<br>Information Disclosure | Active or passive extended presence in the target, which performs adversarial operations continuously.<br>Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Exfiltration | Techniques that result or aid in an attacker removing data from a target network. |
+| Kill chain | Exfiltration | Techniques that result or aid in an attacker removing data from a target network. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1205` | [Traffic Signaling](https://attack.mitre.org/techniques/T1205) | Adversaries may use traffic signaling to hide open ports or other malicious functionality used for persistence or command and control. Traffic signaling involves the use of a magic value or sequence that must be sent to a system to trigger a special response, such as opening a closed port or executing a malicious task. This may take the form of sending a series of packets with certain characteristics before a port will be opened that the adversary can use for command and control. Usually this series of packets consists of attempted connections to a predefined sequence of closed ports (i.e. [Port Knocking](https://attack.mitre.org/techniques/T1205/001)), but can involve unusual flags, specific strings, or other unique characteristics. After the sequence is completed, opening a port may be accomplished by the host-based firewall, but could also be implemented by custom software.  Adversaries may also communicate with an already open port, but the service listening on that port will only respond to commands or trigger other malicious functionality if passed the appropriate magic value(s).  The observation of the signal packets to trigger the communication can be conducted through different methods. One means, originally implemented by Cd00r (Citation: Hartrell cd00r 2002), is to use the libpcap libraries to sniff for the packets in question. Another method leverages raw sockets, which enables the malware to use ports that are already open for use by other programs.  On network devices, adversaries may use crafted packets to enable [Network Device Authentication](https://attack.mitre.org/techniques/T1556/004) for standard services offered by the device such as telnet.  Such signaling may also be used to open a closed service port such as telnet, or to trigger module modification of malware implants on the device, adding, removing, or changing malicious capabilities.  Adversaries may use crafted packets to attempt to connect to one or more (open or closed) ports, but may also attempt to connect to a router interface, broadcast, and network address IP on the same port in order to achieve their goals and objectives.(Citation: Cisco Synful Knock Evolution)(Citation: Mandiant - Synful Knock)(Citation: Cisco Blog Legacy Device Attacks)  To enable this traffic signaling on embedded devices, adversaries must first achieve and leverage [Patch System Image](https://attack.mitre.org/techniques/T1601/001) due to the monolithic nature of the architecture.  Adversaries may also use the Wake-on-LAN feature to turn on powered off systems. Wake-on-LAN is a hardware feature that allows a powered down system to be powered on, or woken up, by sending a magic packet to it. Once the system is powered on, it may become a target for lateral movement.(Citation: Bleeping Computer - Ryuk WoL)(Citation: AMD Magic Packet) |
-| `T1029` | [Scheduled Transfer](https://attack.mitre.org/techniques/T1029) | Adversaries may schedule data exfiltration to be performed only at certain times of day or at certain intervals. This could be done to blend traffic patterns with normal activity or availability.(Citation: Delay Code Execution in Java)  When scheduled exfiltration is used, other exfiltration techniques likely apply as well to transfer the information out of the network, such as [Exfiltration Over C2 Channel](https://attack.mitre.org/techniques/T1041) or [Exfiltration Over Alternative Protocol](https://attack.mitre.org/techniques/T1048). |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Customer Support | Customer support and helpdesk platforms |
+| Windows::Desktop | Microsoft Windows desktop editions |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1205`](https://attack.mitre.org/techniques/T1205) | Traffic Signaling | Persistence, Stealth, Command and Control | *No rule* | Adversaries may use traffic signaling to hide open ports or other malicious functionality used for persistence or command and control. |
+| [`T1029`](https://attack.mitre.org/techniques/T1029) | Scheduled Transfer | Exfiltration | *No rule* | Adversaries may schedule data exfiltration to be performed only at certain times of day or at certain intervals. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Exfiltration"
-7b122bb4_fc13_438b_a052_4388c501ec59{{"C2 beaconing on specific<br>time intervals"}}
-end
-subgraph "Command & Control"
-ddab407e_d09d_4804_a4af_c11213553146{{"C2 domains point to<br>non-routable IP<br>addresses"}}
-end
-ddab407e_d09d_4804_a4af_c11213553146 -->|implements| 7b122bb4_fc13_438b_a052_4388c501ec59
+    accTitle: Threat chaining of C2 beaconing on specific time intervals
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Command & Control"]
+        thr2{{"C2 domains point to<br>non-routable IP addresses"}}
+    end
+    subgraph lane2["Exfiltration"]
+        thr1{{"C2 beaconing on specific<br>time intervals"}}
+    end
+    thr1 ==>|"implemented"| thr2
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* thick line = composition.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://hunt.io/glossary/c2-beaconing](https://hunt.io/glossary/c2-beaconing) |
+| Public | 2 | [https://systemweakness.com/detecting-malware-c2-traffic-a-step-by-step-guide-using-splunk-python-19a1b9500772](https://systemweakness.com/detecting-malware-c2-traffic-a-step-by-step-guide-using-splunk-python-19a1b9500772) |
+| Public | 3 | [https://thecyberthrone.in/2025/07/05/nighteagle-apt-targeted-zero-day-exploitation-campaign](https://thecyberthrone.in/2025/07/05/nighteagle-apt-targeted-zero-day-exploitation-campaign) |
+| Public | 4 | [https://securityonline.info/nighteagle-apt-group-soars-over-chinas-critical-tech-zero-days-exchange-exploits-and-tailored-espionage](https://securityonline.info/nighteagle-apt-group-soars-over-chinas-critical-tech-zero-days-exchange-exploits-and-tailored-espionage) |
+| Public | 5 | [https://www.geeksforgeeks.org/ethical-hacking/beaconing-in-cyber-security](https://www.geeksforgeeks.org/ethical-hacking/beaconing-in-cyber-security) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `7b122bb4-fc13-438b-a052-4388c501ec59` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-08-22` |
+| Modified | `2025-08-26` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

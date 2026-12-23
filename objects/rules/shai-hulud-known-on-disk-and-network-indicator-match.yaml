@@ -49,7 +49,7 @@ response:
       4. Sweep lockfiles for compromised package versions and rotate credentials.
     searches:
     - purpose: Hunt persistence artefacts on the alerted device
-      system: defender_for_endpoint
+      system: microsoft_defender
       query: |-
         DeviceFileEvents
         | where DeviceId == "{{DeviceId}}"
@@ -60,7 +60,7 @@ response:
       and proxy layers. Remove persistence and malicious packages before token
       revocation.
 configurations:
-  defender_for_endpoint:
+  microsoft_defender:
     enabled: true
     name: Shai-Hulud Known On-Disk and Network Indicator Match
     status: DEVELOPMENT
@@ -110,7 +110,6 @@ configurations:
           DetectionType = "network_ioc";
       union FileMatch, NetworkMatch
     alert:
-      category: Malware
       title: Shai-Hulud IOC match on {{DeviceName}} — {{DetectionType}}
       recommendation: |-
         Known Shai-Hulud file or network indicator detected. Assume the host
@@ -119,11 +118,12 @@ configurations:
       - T1195.002
       - T1547
       - T1071.001
-    impacted_entities:
-      device: DeviceName
-    scheduling: 1H
-    scope:
-      selection: All
+    entities:
+      hosts:
+      - device_id: DeviceId
+        name: DeviceName
+    schedule:
+      frequency: 1H
   sentinel:
     enabled: true
     name: Shai-Hulud Known On-Disk and Network Indicator Match

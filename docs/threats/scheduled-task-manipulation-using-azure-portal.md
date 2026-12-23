@@ -1,25 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Scheduled task manipulation using Azure Portal
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `437a43b9-6344-45a9-915b-d733d23173ae` |
-| Schema | `threat::1.0` |
-| Version | `2` |
-| Created | `2024-12-17` |
-| Modified | `2025-02-26` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.1` · version 2 · modified 2025-02-26 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://learn.microsoft.com/en-us/azure/virtual-machines/windows/scheduled-events](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/scheduled-events)
-- **2**: [https://learn.microsoft.com/da-dk/azure/logic-apps/create-automation-tasks-azure-resources](https://learn.microsoft.com/da-dk/azure/logic-apps/create-automation-tasks-azure-resources)
-- **3**: [https://xybytes.com/azure/Azure-SSRF/](https://xybytes.com/azure/Azure-SSRF/)
-- **4**: [https://community.citrix.com/tech-zone/design/reference-architectures/virtual-apps-and-desktops-azure/](https://community.citrix.com/tech-zone/design/reference-architectures/virtual-apps-and-desktops-azure/)
-- **5**: [https://learn.microsoft.com/en-us/azure/automation/shared-resources/schedules](https://learn.microsoft.com/en-us/azure/automation/shared-resources/schedules)
-
-## Description
 Scheduled tasks in Azure, often called "WebJobs" or "Azure Functions" with timer 
 triggers, are automated processes set to run at specific times or intervals. They 
 are used for maintenance, backups, data processing, and other routine operations.
@@ -65,81 +49,177 @@ Attackers might delete logs related to task creation or modification, and modify
 task descriptions to seem innocuous, in an attempt to hide their tracks and make 
 it harder to investigate and remediate the attack.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Persistence |
+| Surface | Azure, Azure::Security::Entra ID, Microsoft::Microsoft 365, Windows, Linux, AWS::Storage, Azure::Security::Key Vault, Azure::Compute::Virtual Machines, Application Layer::HTTP |
+| ATT&CK | [`T1053.005`](https://attack.mitre.org/techniques/T1053/005) Scheduled Task/Job: Scheduled Task<br>[`T1651`](https://attack.mitre.org/techniques/T1651) Cloud Administration Command |
+| Detection coverage | None |
 
-## Terrain
-Adversary must have administrative privileges over Azure Portal or have access to 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversary must have administrative privileges over Azure Portal or have access to 
 Azure credentials.
 
-## Surface
-> **Azure**
-> Microsoft Azure cloud platform
+**Kill chain** (phase 6 of 18, stage Initial Foothold): … Social Engineering → Exploitation → **Persistence** → Defense Evasion → Command & Control …
 
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Attachment"])
+        kc4(["Social Engineering<br>Phishing with Azure AD B2B<br>Collaboration"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>this threat"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc6 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc6 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc3,kc4 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Microsoft::Microsoft 365**
-> Microsoft 365 cloud-based productivity suite (formerly Office 365)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Windows**
-> Microsoft Windows operating systems (all versions)
-
-> **Linux**
-> Linux-based operating systems (all distributions)
-
-> **AWS::Storage**
-> AWS storage services
-
-> **Azure::Security::Key Vault**
-> Azure Key Vault secrets and key management
-
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
-
-> **Application Layer::HTTP**
-> Hypertext Transfer Protocol
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>IP Loss<br>Reputational Damages<br>Identity Theft | Non-public information has been accessed from the outside, and successfully extracted.<br>Particular, key data, information and blueprint conducive to the organization capability to gain and retain a commercial or geopolitical advantage has been accessed, and their content potentially used by competitors or other adversaries.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships. |
 | Leverage | Spoofing<br>Tampering<br>Repudiation<br>Infrastructure Compromise<br>Information Disclosure | Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Threat action aimed at performing prohibited operations in a system that lacks the ability to trace the operations.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
+| Kill chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1053.005` | [Scheduled Task/Job: Scheduled Task](https://attack.mitre.org/techniques/T1053/005) | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. There are multiple ways to access the Task Scheduler in Windows. The [schtasks](https://attack.mitre.org/software/S0111) utility can be run directly on the command line, or the Task Scheduler can be opened through the GUI within the Administrator Tools section of the Control Panel.(Citation: Stack Overflow) In some cases, adversaries have used a .NET wrapper for the Windows Task Scheduler, and alternatively, adversaries have used the Windows netapi32 library and [Windows Management Instrumentation](https://attack.mitre.org/techniques/T1047) (WMI) to create a scheduled task. Adversaries may also utilize the Powershell Cmdlet `Invoke-CimMethod`, which leverages WMI class `PS_ScheduledTask` to create a scheduled task via an XML path.(Citation: Red Canary - Atomic Red Team)  An adversary may use Windows Task Scheduler to execute programs at system startup or on a scheduled basis for persistence. The Windows Task Scheduler can also be abused to conduct remote Execution as part of Lateral Movement and/or to run a process under the context of a specified account (such as SYSTEM). Similar to [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218), adversaries have also abused the Windows Task Scheduler to potentially mask one-time execution under signed/trusted system processes.(Citation: ProofPoint Serpent)  Adversaries may also create "hidden" scheduled tasks (i.e. [Hide Artifacts](https://attack.mitre.org/techniques/T1564)) that may not be visible to defender tools and manual queries used to enumerate tasks. Specifically, an adversary may hide a task from `schtasks /query` and the Task Scheduler by deleting the associated Security Descriptor (SD) registry value (where deletion of this value must be completed using SYSTEM permissions).(Citation: SigmaHQ)(Citation: Tarrask scheduled task) Adversaries may also employ alternate methods to hide tasks, such as altering the metadata (e.g., `Index` value) within associated registry keys.(Citation: Defending Against Scheduled Task Attacks in Windows Environments) |
-| `T1651` | [Cloud Administration Command](https://attack.mitre.org/techniques/T1651) | Adversaries may abuse cloud management services to execute commands within virtual machines. Resources such as AWS Systems Manager, Azure RunCommand, and Runbooks allow users to remotely run scripts in virtual machines by leveraging installed virtual machine agents. (Citation: AWS Systems Manager Run Command)(Citation: Microsoft Run Command)  If an adversary gains administrative access to a cloud environment, they may be able to abuse cloud management services to execute commands in the environment’s virtual machines. Additionally, an adversary that compromises a service provider or delegated administrator account may similarly be able to leverage a [Trusted Relationship](https://attack.mitre.org/techniques/T1199) to execute commands in connected virtual machines.(Citation: MSTIC Nobelium Oct 2021) |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure | Microsoft Azure cloud platform |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| Microsoft::Microsoft 365 | Microsoft 365 cloud-based productivity suite (formerly Office 365) |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Linux | Linux-based operating systems (all distributions) |
+| AWS::Storage | AWS storage services |
+| Azure::Security::Key Vault | Azure Key Vault secrets and key management |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
+| Application Layer::HTTP | Hypertext Transfer Protocol |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1053.005`](https://attack.mitre.org/techniques/T1053/005) | Scheduled Task/Job: Scheduled Task | Execution, Persistence, Privilege Escalation | *No rule* | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. |
+| [`T1651`](https://attack.mitre.org/techniques/T1651) | Cloud Administration Command | Execution | *No rule* | Adversaries may abuse cloud management services to execute commands within virtual machines. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Persistence"
-437a43b9_6344_45a9_915b_d733d23173ae{{"Scheduled task<br>manipulation using Azure<br>Portal"}}
-5e66f826_4c4b_4357_b9c5_2f40da207f34{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
-end
-subgraph "Social Engineering"
-f9a6f927_d08c_40c1_85af_01331c471def{{"Phishing with Azure AD<br>B2B Collaboration"}}
-end
-subgraph "Delivery"
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-437a43b9_6344_45a9_915b_d733d23173ae <-->|synergize| 5e66f826_4c4b_4357_b9c5_2f40da207f34
-437a43b9_6344_45a9_915b_d733d23173ae -->|preceeds| f9a6f927_d08c_40c1_85af_01331c471def
-5e66f826_4c4b_4357_b9c5_2f40da207f34 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Scheduled task manipulation using Azure Portal
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Delivery"]
+        thr4{{"Spearphishing Attachment"}}
+    end
+    subgraph lane2["Social Engineering"]
+        thr3{{"Phishing with Azure AD B2B<br>Collaboration"}}
+    end
+    subgraph lane3["Persistence"]
+        thr1{{"Scheduled task<br>manipulation using Azure<br>Portal"}}
+        thr2{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
+    end
+    thr1 <-.->|"synergize"| thr2
+    thr1 -->|"precedes"| thr3
+    thr4 -->|"precedes"| thr2
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### synergize -> [Scheduled tasks to maintain persistence in registry](scheduled-tasks-to-maintain-persistence-in-registry.md) (`5e66f826-4c4b-4357-b9c5-2f40da207f34`) (`support::synergize`)
-A threat actor can successfully maintain persistence on a compromised system 
-by using scheduled tasks to create or edit registry entries. Windows Sc...
 
-- **Target UUID**: `5e66f826-4c4b-4357-b9c5-2f40da207f34`
-#### preceeds -> [Phishing with Azure AD B2B Collaboration](phishing-with-azure-ad-b2b-collaboration.md) (`f9a6f927-d08c-40c1-85af-01331c471def`) (`sequence::preceeds`)
-Phishing with Azure AD B2B Collaboration involves exploiting the service to send 
-malicious invitations that appear to come from Microsoft or other th...
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; dotted line = support.
 
-- **Target UUID**: `f9a6f927-d08c-40c1-85af-01331c471def`
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `synergize` | [Scheduled tasks to maintain persistence in registry](scheduled-tasks-to-maintain-persistence-in-registry.md) | support | A threat actor can successfully maintain persistence on a compromised system by using scheduled tasks to create or edit registry entries. Windows Sc... |
+| `precedes` | [Phishing with Azure AD B2B Collaboration](phishing-with-azure-ad-b2b-collaboration.md) | sequence | Phishing with Azure AD B2B Collaboration involves exploiting the service to send malicious invitations that appear to come from Microsoft or other th... |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://learn.microsoft.com/en-us/azure/virtual-machines/windows/scheduled-events](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/scheduled-events) |
+| Public | 2 | [https://learn.microsoft.com/da-dk/azure/logic-apps/create-automation-tasks-azure-resources](https://learn.microsoft.com/da-dk/azure/logic-apps/create-automation-tasks-azure-resources) |
+| Public | 3 | [https://xybytes.com/azure/Azure-SSRF/](https://xybytes.com/azure/Azure-SSRF/) |
+| Public | 4 | [https://community.citrix.com/tech-zone/design/reference-architectures/virtual-apps-and-desktops-azure/](https://community.citrix.com/tech-zone/design/reference-architectures/virtual-apps-and-desktops-azure/) |
+| Public | 5 | [https://learn.microsoft.com/en-us/azure/automation/shared-resources/schedules](https://learn.microsoft.com/en-us/azure/automation/shared-resources/schedules) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `437a43b9-6344-45a9-915b-d733d23173ae` |
+| Schema | `threat::1.1` |
+| Version | `2` |
+| Created | `2024-12-17` |
+| Modified | `2025-02-26` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

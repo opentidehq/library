@@ -8,9 +8,9 @@ references:
 metadata:
   uuid: 0924c742-8fdb-4ee2-95fe-91d2e5725a90
   schema: rule::1.0
-  version: 2
+  version: 3
   created: 2026-06-16
-  modified: 2026-06-22
+  modified: 2026-12-23
   tlp: clear
   organisation:
     uuid: 56b0a0f0-b0bc-47d9-bb46-02f80ae2065a
@@ -20,16 +20,19 @@ description: |-
   #### MDR Technical Details
   Multi-platform detection rule implementing DOM signal
   `21a527de-8635-4187-87d4-c9e5f5c1badc` (Large Encoded Payload in Outbound
-  HTTP from Developer or Build Hosts). Microsoft Defender for Endpoint uses
-  `DeviceNetworkEvents` with `SentBytes` as a proxy for encoded credential
-  uploads; Microsoft Sentinel uses corporate web-proxy `CommonSecurityLog`
-  entries for large POST/PUT requests to the same Shai-Hulud IOC destinations.
+  HTTP from Developer or Build Hosts). Microsoft Sentinel uses corporate
+  web-proxy `CommonSecurityLog` entries for large POST/PUT requests to the
+  Shai-Hulud IOC destinations. Microsoft Defender for Endpoint records no byte
+  counts in `DeviceNetworkEvents`, so its variant reports any connection from a
+  package runtime to the same destinations.
 
   #### Detection Criteria
-  - Outbound transfer ≥ 50 KB to `git-tanstack.com`, `filev2.getsession.org`,
-    `api.github.com`, or `83.142.209.194`.
-  - Endpoint variant: initiating process is node, python, bun, curl, or npm family.
-  - Proxy variant: HTTP POST or PUT with byte-count fields where available.
+  - Destination is `git-tanstack.com`, `filev2.getsession.org`, or
+    `83.142.209.194`.
+  - Endpoint variant: initiating process is node, python, bun, curl, or npm
+    family. No size threshold: the telemetry has no byte count. `api.github.com`
+    is left out because without one every GitHub API call would match.
+  - Proxy variant: HTTP POST or PUT with a transfer ≥ 50 KB.
   - Frequency: 1 hour; severity Medium.
 
   #### Exclusion Criteria
@@ -40,7 +43,7 @@ response:
   alert_severity: Medium
   procedure:
     analysis: |-
-      1. Review bytes sent and destination host (endpoint or proxy telemetry).
+      1. Review the destination host, and bytes sent in the proxy telemetry.
       2. Correlate source host with developer workstation or CI runner inventory.
       3. Check for preceding bulk secret-file access signals.
       4. Inspect proxy logs if available for request body encoding patterns.
@@ -48,7 +51,7 @@ response:
       Block egress to campaign IOC domains and rotate credentials if
       exfiltration coincides with secret-file access.
 configurations:
-  defender_for_endpoint:
+  microsoft_defender:
     enabled: true
     name: Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts
     status: DEVELOPMENT
@@ -58,10 +61,9 @@ configurations:
       // MITRE ATT&CK: T1567.002, T1071.001
       // Platform: DEFENDER
       let IocDomains = dynamic([
-          "git-tanstack.com", "filev2.getsession.org", "api.github.com"
+          "git-tanstack.com", "filev2.getsession.org"
       ]);
       let ExfilIp = "83.142.209.194";
-      let MinSentBytes = 50000;
       let PackageRuntimes = dynamic([
           "node", "node.exe", "npm", "npm.cmd", "pnpm", "python", "python3",
           "bun", "bun.exe", "curl", "curl.exe"
@@ -69,28 +71,27 @@ configurations:
       DeviceNetworkEvents
       | where ActionType == "ConnectionSuccess"
       | where RemoteUrl has_any (IocDomains) or RemoteIP == ExfilIp
-      | where SentBytes >= MinSentBytes
       | where InitiatingProcessFileName in~ (PackageRuntimes)
       | project Timestamp, DeviceId, ReportId, DeviceName,
           AccountName = InitiatingProcessAccountName, AccountSid = "",
           InitiatingProcessFileName, InitiatingProcessCommandLine,
           FileName = RemoteUrl, ProcessCommandLine = RemoteIP,
-          SentBytes, RemotePort
+          RemotePort
     alert:
-      category: Exfiltration
-      title: Shai-Hulud large outbound transfer to {{FileName}} from {{DeviceName}}
+      title: Shai-Hulud outbound connection to {{FileName}} from {{DeviceName}}
       recommendation: |-
-        A package-runtime process sent a large payload to a Shai-Hulud
-        exfiltration destination. Correlate with secret harvesting signals.
+        A package-runtime process connected to a Shai-Hulud exfiltration
+        destination. Correlate with secret harvesting signals.
       techniques:
       - T1567.002
       - T1071.001
       - T1027
-    impacted_entities:
-      device: DeviceName
-    scheduling: 1H
-    scope:
-      selection: All
+    entities:
+      hosts:
+      - device_id: DeviceId
+        name: DeviceName
+    schedule:
+      frequency: 1H
   sentinel:
     enabled: true
     name: Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts

@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Access token manipulation
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `2404055a-10f8-4c50-9e9b-0f26756e7838` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-02-03` |
-| Modified | `2025-02-03` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-02-03 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-059a](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-059a)
-- **2**: [https://www.manageengine.com/log-management/cyber-security/account-manipulation-attack.html](https://www.manageengine.com/log-management/cyber-security/account-manipulation-attack.html)
-- **3**: [https://www.elastic.co/blog/how-attackers-abuse-access-token-manipulation](https://www.elastic.co/blog/how-attackers-abuse-access-token-manipulation)
-
-## Description
 ### Access token:
 
 An access token is part of the logon session of the user, and it also contains their credentials for
@@ -68,53 +54,164 @@ allowing them to undertake malicious operations and remotely access systems in t
   sessions for them remotely. They can then gain a token from the security context of the logged in user, 
   which they can give to a thread to launch a process.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Privilege Escalation |
+| Surface | Active Directory, Windows, Windows::Desktop |
+| Actors | [Enterprise] HAFNIUM, [Enterprise] Lazarus Group |
+| ATT&CK | [`T1098`](https://attack.mitre.org/techniques/T1098) Account Manipulation |
+| Detection coverage | None |
 
-## Terrain
-Adversary must have administrative privileges on Windows systems within 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversary must have administrative privileges on Windows systems within 
  the enterprise network.
 
-## Surface
-> **Active Directory**
-> Microsoft Active Directory on-premises directory services
+**Kill chain** (phase 11 of 18, stage Network Propagation): … Pivoting → Discovery → **Privilege Escalation** → Execution → Credential Access …
 
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>New Windows access token<br>creation"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>this threat"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc11 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc11 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc7 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>Business disruption<br>Reputational Damages<br>Operating costs | Non-public information has been accessed from the outside, and successfully extracted.<br>Business disruption<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Increased operating costs |
 | Leverage | Modify configuration<br>Modify data<br>Tampering<br>New Accounts | Modify configuration or services<br>Modify stored data or content<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Ability to create new arbitrary user accounts. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Privilege Escalation | The result of techniques that provide an attacker with higher permissions on a system or network. |
+| Kill chain | Privilege Escalation | The result of techniques that provide an attacker with higher permissions on a system or network. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Active Directory | Microsoft Active Directory on-premises directory services |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] HAFNIUM](https://attack.mitre.org/groups/G0125) | `att&ck::G0125` | att&ck | [HAFNIUM](https://attack.mitre.org/groups/G0125) is a likely state-sponsored cyber espionage group operating out of China that has been active since at least January 2021. [HAFNIUM](https://attack.mitre.org/groups/G0125) primarily targets entities in the US across a number of industry sectors, including infectious disease researchers, law firms, higher education institutions, defense contractors, policy think tanks, and NGOs. [HAFNIUM](https://attack.mitre.org/groups/G0125) has targeted remote management tools and cloud software for intial access and has demonstrated an ability to quickly operationalize exploits for identified vulnerabilities in edge devices.(Citation: Microsoft HAFNIUM March 2020)(Citation: Volexity Exchange Marauder March 2021)(Citation: Microsoft Silk Typhoon MAR 2025) |
-| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032) | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). (Citation: US-CERT HIDDEN COBRA June 2017) (Citation: Treasury North Korean Cyber Groups September 2019) [Lazarus Group](https://attack.mitre.org/groups/G0032) has been active since at least 2009 and is reportedly responsible for the November 2014 destructive wiper attack on Sony Pictures Entertainment, identified by Novetta as part of Operation Blockbuster. Malware used by [Lazarus Group](https://attack.mitre.org/groups/G0032) correlates to other reported campaigns, including Operation Flame, Operation 1Mission, Operation Troy, DarkSeoul, and Ten Days of Rain.(Citation: Novetta Blockbuster)  North Korea’s cyber operations have shown a consistent pattern of adaptation, forming and reorganizing units as national priorities shift. These units frequently share personnel, infrastructure, malware, and tradecraft, making it difficult to attribute specific operations with high confidence. Public reporting often uses “Lazarus Group” as an umbrella term for multiple North Korean cyber operators conducting espionage, destructive attacks, and financially motivated campaigns.(Citation: Mandiant DPRK Laz Org Breakdown 2022)(Citation: Mandiant DPRK Groups 2023)(Citation: JPCert Blog Laz Subgroups 2025) |
+| [[Enterprise] HAFNIUM](https://attack.mitre.org/groups/G0125)<br>*also Operation Exchange Marauder, Silk Typhoon* | `att&ck::G0125` | att&ck | [HAFNIUM](https://attack.mitre.org/groups/G0125) is a likely state-sponsored cyber espionage group operating out of China that has been active since at least January 2021. |
+| [[Enterprise] Lazarus Group](https://attack.mitre.org/groups/G0032)<br>*also Labyrinth Chollima, HIDDEN COBRA, Guardians of Peace, ZINC and 2 more* | `att&ck::G0032` | att&ck | [Lazarus Group](https://attack.mitre.org/groups/G0032) is a North Korean state-sponsored cyber threat group attributed to the Reconnaissance General Bureau (RGB). |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1098` | [Account Manipulation](https://attack.mitre.org/techniques/T1098) | Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. Account manipulation may consist of any action that preserves or modifies adversary access to a compromised account, such as modifying credentials or permission groups.(Citation: FireEye SMOKEDHAM June 2021) These actions could also include account activity designed to subvert security policies, such as performing iterative password updates to bypass password duration policies and preserve the life of compromised credentials.   In order to create or manipulate accounts, the adversary must already have sufficient permissions on systems or the domain. However, account manipulation may also lead to privilege escalation where modifications grant access to additional roles, permissions, or higher-privileged [Valid Accounts](https://attack.mitre.org/techniques/T1078). |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1098`](https://attack.mitre.org/techniques/T1098) | Account Manipulation | Persistence, Privilege Escalation | *No rule* | Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Privilege Escalation"
-2404055a_10f8_4c50_9e9b_0f26756e7838{{"Access token<br>manipulation"}}
-349348ca_66f5_41d2_8610_6bb61556d773{{"Duplicate an access<br>token in a new process<br>to elevate privileges"}}
-end
-subgraph "Defense Evasion"
-1962f0c7_2f2f_4b4c_bab0_733af8033595{{"New Windows access token<br>creation"}}
-end
-1962f0c7_2f2f_4b4c_bab0_733af8033595 -->|succeeds| 2404055a_10f8_4c50_9e9b_0f26756e7838
-1962f0c7_2f2f_4b4c_bab0_733af8033595 -->|succeeds| 349348ca_66f5_41d2_8610_6bb61556d773
+    accTitle: Threat chaining of Access token manipulation
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Defense Evasion"]
+        thr2{{"New Windows access token<br>creation"}}
+    end
+    subgraph lane2["Privilege Escalation"]
+        thr1{{"Access token manipulation"}}
+        thr3{{"Duplicate an access token<br>in a new process to<br>elevate privileges"}}
+    end
+    thr1 -->|"precedes"| thr2
+    thr3 -->|"precedes"| thr2
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-059a](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-059a) |
+| Public | 2 | [https://www.manageengine.com/log-management/cyber-security/account-manipulation-attack.html](https://www.manageengine.com/log-management/cyber-security/account-manipulation-attack.html) |
+| Public | 3 | [https://www.elastic.co/blog/how-attackers-abuse-access-token-manipulation](https://www.elastic.co/blog/how-attackers-abuse-access-token-manipulation) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `2404055a-10f8-4c50-9e9b-0f26756e7838` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-02-03` |
+| Modified | `2025-02-03` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

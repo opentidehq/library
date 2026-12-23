@@ -8,7 +8,7 @@ references:
     4: https://www.authentic8.com/blog/what-is-typosquatting
 metadata:
   uuid: db3cae2f-3e6b-4aed-b346-43686bbb382e
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-01-09
   modified: 2025-01-09
@@ -29,7 +29,7 @@ threat:
   mitre_attack:
     - T1583.001
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 1a68b5eb-0112-424d-a21f-88dda0b6b8df
       description: |-
         Malicious spearphishing campaign can use a typosquatting domain

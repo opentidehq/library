@@ -6,7 +6,7 @@ references:
     2: https://microsoft.github.io/Azure-Threat-Research-Matrix/PrivilegeEscalation/AZT402/AZT402/
 metadata:
   uuid: 10a89280-d42e-446d-9f8d-840b1218f532
-  schema: threat::1.0
+  schema: threat::1.1
   version: 2
   created: 2025-08-28
   modified: 2025-09-04
@@ -35,12 +35,12 @@ threat:
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through phishing, 
         password spraying, brute-force attacks, or credentials leaked online.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 5d43ef75-4637-4a75-b1ed-6716052cff0e
       description: |-
         Adversaries need to compromise user or administrator credentials that have permissions 
         to register or modify applications within Microsoft Entra ID.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: bcf3bb96-ed97-4853-98ab-937c2d214f4e
       description: |-
         Adversaries must first gain access to an Azure environment, typically through 

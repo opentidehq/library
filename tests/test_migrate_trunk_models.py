@@ -465,8 +465,11 @@ def test_migrate_tree_reports_errors(tmp_path: Path) -> None:
         )
 
 
-def test_default_vocab_dir_falls_back_to_sibling(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    sibling = tmp_path / "opentide" / "src" / "opentide" / "data" / "vocabulary"
+@pytest.mark.parametrize("parent", ["library", "."])
+def test_default_vocab_dir_falls_back_to_a_checkout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, parent: str
+) -> None:
+    sibling = tmp_path / parent / "opentide" / "src" / "opentide" / "data" / "vocabulary"
     sibling.mkdir(parents=True)
     monkeypatch.setattr(migrate, "REPO_ROOT", tmp_path / "library")
 
@@ -510,7 +513,7 @@ def test_default_vocab_dir_skips_installed_package_without_vocab(
     assert migrate.default_vocab_dir() is None
 
 
-def test_default_vocab_dir_finds_installed_opentide() -> None:
+def test_default_vocab_dir_finds_opentide_vocabularies() -> None:
     vocab_dir = migrate.default_vocab_dir()
     assert vocab_dir is not None
     assert (vocab_dir / "impact.vocab.toml").is_file()
@@ -556,7 +559,7 @@ def test_load_vocab_stages(tmp_path: Path) -> None:
     assert migrate.load_vocab_stages(no_stages) == ()
 
 
-def test_load_vocab_stages_derived_matches_installed_engine() -> None:
+def test_load_vocab_stages_derived_matches_opentide() -> None:
     vocab_dir = migrate.default_vocab_dir()
     assert vocab_dir is not None
     stages = migrate.load_vocab_stages(vocab_dir / "signal.entities.vocab.toml")

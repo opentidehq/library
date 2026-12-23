@@ -7,7 +7,7 @@ references:
     3: https://microsoft.github.io/Azure-Threat-Research-Matrix/Persistence/Persistence/
 metadata:
   uuid: 37f24c48-4a38-4682-aa76-5845ed2d6890
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-09-29
   modified: 2025-09-29
@@ -22,7 +22,7 @@ threat:
     - T1078.004
     - T1578
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 2743bf18-3b86-4721-bf3e-153dcda0b149
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through phishing, 
@@ -34,17 +34,17 @@ threat:
         in the target Azure AD tenant, then utilizes API endpoints and tools, such as Azure CLI, 
         PowerShell modules (e.g., MSOnline, Microsoft.Graph), or custom scripts, to list 
         all registered applications.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 61ddc240-e5a6-4ca8-ae77-6b471b498913
       description: |-
         Adversaries must have an Azure role that grants the ability to write or deploy 
         custom script extensions on virtual machines.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 23f6a192-a25d-48b8-a235-7bb55e483682
       description: |-
         The adversary needs the owner access role on the targeted Azure subscription to apply
         the Azure Policy and grant permissions for the system-managed identities.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: b954303c-0ad0-4dc0-b5ca-492c3de9cd53
       description: |-
         Attackers need to gain access to an Azure account with the Virtual Machine Contributor 

@@ -1,22 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Azure - Lateral movement abusing Cross-Tenant Synchronization
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `2fd1cddb-c66d-4a99-9779-31e32b67495e` |
-| Schema | `threat::1.0` |
-| Version | `2` |
-| Created | `2023-08-07` |
-| Modified | `2025-01-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 2 · modified 2025-01-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.vectra.ai/blogpost/microsoft-cross-tenant-synchronization](https://www.vectra.ai/blogpost/microsoft-cross-tenant-synchronization)
-- **2**: [https://invictus-ir.medium.com/incident-response-in-azure-c3830e7783af](https://invictus-ir.medium.com/incident-response-in-azure-c3830e7783af)
-
-## Description
 When configuring CTS, an Azure source tenant will be synchronized with a target tenant, 
 where users from the source can automatically be synchronized to the target tenant. 
 When synchronizing users, the user is only pushed from the source and not pulled 
@@ -32,151 +19,262 @@ gaining access to the other tenant's network.
 
 This allows the threat actor to achieve lateral movement without requiring new user credentials.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Command & Control |
+| Surface | Azure, Azure::Security::Entra ID, Azure::Compute::Kubernetes Service, AWS::Storage, AWS::Compute::EC2 |
+| ATT&CK | [`T1021.007`](https://attack.mitre.org/techniques/T1021/007) Remote Services: Cloud Services |
+| Detection coverage | None |
 
-## Terrain
-Attackers must have compromised a tenant and gained elevated privileges
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Azure**
-> Microsoft Azure cloud platform
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
 
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
+## Assessment
 
-> **Azure::Compute::Kubernetes Service**
-> Azure Kubernetes Service (AKS)
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
 
-> **AWS::Storage**
-> AWS storage services
+**Terrain:** Attackers must have compromised a tenant and gained elevated privileges
 
-> **AWS::Compute::EC2**
-> Amazon Elastic Compute Cloud (virtual servers)
+**Kill chain** (phase 8 of 18, stage Initial Foothold): … Persistence → Defense Evasion → **Command & Control** → Pivoting → Discovery …
 
-## Threat Assessment
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound<br>+4"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Link +3"])
+        kc4(["Social Engineering<br>Social engineering without<br>attachment or URL"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Azure - External Entity<br>Access +4"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control<br>this threat"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>Azure - Elevated Access<br>Toggle +4"])
+        kc12(["Execution<br>Changes to Azure<br>infrastructure deployed<br>through Azure CLI +1"])
+        kc13(["Credential Access<br>Azure - Valid Credentials<br>+4"])
+        kc14(["Lateral Movement<br>Azure - Modify federation<br>trust to accept externally<br>signed tokens +2"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Azure - Hijack Entra ID<br>Applications +1"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc8 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc8 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc3,kc4,kc6,kc11,kc12,kc13,kc14,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
+
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Business disruption<br>Lose Capabilities<br>Data Breach<br>Reputational Damages | Business disruption<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss.<br>Non-public information has been accessed from the outside, and successfully extracted.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered. |
 | Leverage | Elevation of privilege<br>Infrastructure Compromise<br>Modify configuration | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Modify configuration or services |
 | Viability | Environment dependent | Depends |
-| Kill Chain | Command & Control | Techniques that allow attackers to communicate with controlled systems within a target network. |
+| Kill chain | Command & Control | Techniques that allow attackers to communicate with controlled systems within a target network. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1021.007` | [Remote Services: Cloud Services](https://attack.mitre.org/techniques/T1021/007) | Adversaries may log into accessible cloud services within a compromised environment using [Valid Accounts](https://attack.mitre.org/techniques/T1078) that are synchronized with or federated to on-premises user identities. The adversary may then perform management actions or access cloud-hosted resources as the logged-on user.   Many enterprises federate centrally managed user identities to cloud services, allowing users to login with their domain credentials in order to access the cloud control plane. Similarly, adversaries may connect to available cloud services through the web console or through the cloud command line interface (CLI) (e.g., [Cloud API](https://attack.mitre.org/techniques/T1059/009)), using commands such as <code>Connect-AZAccount</code> for Azure PowerShell, <code>Connect-MgGraph</code> for Microsoft Graph PowerShell, and <code>gcloud auth login</code> for the Google Cloud CLI.  In some cases, adversaries may be able to authenticate to these services via [Application Access Token](https://attack.mitre.org/techniques/T1550/001) instead of a username and password. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure | Microsoft Azure cloud platform |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| Azure::Compute::Kubernetes Service | Azure Kubernetes Service (AKS) |
+| AWS::Storage | AWS storage services |
+| AWS::Compute::EC2 | Amazon Elastic Compute Cloud (virtual servers) |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1021.007`](https://attack.mitre.org/techniques/T1021/007) | Remote Services: Cloud Services | Lateral Movement | *No rule* | Adversaries may log into accessible cloud services within a compromised environment using [Valid Accounts](https://attack.mitre.org/techniques/T1078) that are synchronized with or federated to on-premises user identities. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Command & Control"
-2fd1cddb_c66d_4a99_9779_31e32b67495e{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
-end
-subgraph "Persistence"
-31e7f292_8370_4255_861d_edd68ed8b7b0{{"Azure - External Entity<br>Access"}}
-5d43ef75_4637_4a75_b1ed_6716052cff0e{{"Azure - App registration<br>persistence"}}
-50c7e353_ac1c_48a7_8c98_2515b45f31f4{{"Persistence through<br>automation runbooks in<br>Azure"}}
-23f6a192_a25d_48b8_a235_7bb55e483682{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
-bcf3bb96_ed97_4853_98ab_937c2d214f4e{{"Azure - Key Vault<br>persistence"}}
-end
-subgraph "Lateral Movement"
-9bb31c65_8abd_48fc_afe3_8aca76109737{{"Azure - Modify<br>federation trust to<br>accept externally signed<br>tokens"}}
-a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b{{"Addition of credentials<br>to OAuth applications<br>and service principals"}}
-ca2751c7_8641_4fb0_a90b_30c5987015dc{{"Externally controlled<br>Azure credentials added<br>to an Enterprise app or<br>its SPN"}}
-end
-subgraph "Reconnaissance"
-53063205_4404_4e6d_a2f5_d566c6085d96{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and<br>Azurehound"}}
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088{{"Azure - Gather Victim<br>Data"}}
-2900d389_3098_49d3_8166_5b2612d03576{{"Azure - Gather User<br>Information"}}
-fe6827f2_efb4_43b3_9ca3_b7d417111b32{{"Azure - Gather<br>Application Information"}}
-140907eb_c9fb_4330_9d71_656422388b2b{{"Azure - Gather Role<br>Information"}}
-end
-subgraph "Privilege Escalation"
-10a89280_d42e_446d_9f8d_840b1218f532{{"Azure - Elevated Access<br>Toggle"}}
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3{{"Azure AD Connect abuse"}}
-c7e260d8_d391_41eb_be1a_7f276c99b383{{"Azure app registration -<br>privilege escalation"}}
-bb2501d5_99c7_44a6_ac5a_9510102d6611{{"Azure - Principal<br>Impersonation"}}
-f1dc4341_eb45_4d07_8075_b1a6b227cc76{{"Cloud IAM role<br>assumption"}}
-end
-subgraph "Credential Access"
-2743bf18_3b86_4721_bf3e_153dcda0b149{{"Azure - Valid<br>Credentials"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-6e988fa7_69c9_4aef_897c_a34fa5066dac{{"Ghost logins attempts"}}
-6a7a493a_511a_4c9d_aa9c_4427c832a322{{"SIM-card swapping"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-subgraph "Execution"
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-61ddc240_e5a6_4ca8_ae77_6b471b498913{{"Code execution via<br>custom script extensions<br>in Azure"}}
-end
-subgraph "Collection"
-78d5e363_14db_40c0_a1c4_4ba02a3e60d4{{"Azure - Hijack Entra ID<br>Applications"}}
-f18be76e_f2b3_410a_80c5_d67e7b8e7b03{{"Perform Microsoft Entra<br>ID connectors MITM<br>attack"}}
-end
-subgraph "Delivery"
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-58b98d75_fc63_4662_8908_a2a7f4200902{{"Spearphishing with an<br>attachment extension<br>.rdp"}}
-06c60af1_5fa8_493c_bf9b_6b2e215819f1{{"Social engineering<br>attack using Microsoft<br>Teams"}}
-end
-subgraph "Social Engineering"
-0cdaee96_8595_4f3f_ba07_758b8be9d359{{"Social engineering<br>without attachment or<br>URL"}}
-end
-20bd3620_b13b_4895_b291_b1a26bd9aef3{{"MS 365 admin compromised<br>account"}}
-31e7f292_8370_4255_861d_edd68ed8b7b0 <-->|synergize| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-31e7f292_8370_4255_861d_edd68ed8b7b0 <-->|synergize| 9bb31c65_8abd_48fc_afe3_8aca76109737
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 10a89280_d42e_446d_9f8d_840b1218f532
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 4e7eae8e_6615_41f2_bfe1_21a04f7a6088
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 2900d389_3098_49d3_8166_5b2612d03576
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|implemented| 2743bf18_3b86_4721_bf3e_153dcda0b149
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|implemented| 4e7eae8e_6615_41f2_bfe1_21a04f7a6088
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| c698fc79_3ed6_44a7_a9d7_bc447600e4c3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 6e988fa7_69c9_4aef_897c_a34fa5066dac
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 78d5e363_14db_40c0_a1c4_4ba02a3e60d4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 20bd3620_b13b_4895_b291_b1a26bd9aef3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| f18be76e_f2b3_410a_80c5_d67e7b8e7b03
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 50c7e353_ac1c_48a7_8c98_2515b45f31f4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 23f6a192_a25d_48b8_a235_7bb55e483682
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-10a89280_d42e_446d_9f8d_840b1218f532 -->|succeeds| 2900d389_3098_49d3_8166_5b2612d03576
-10a89280_d42e_446d_9f8d_840b1218f532 -->|succeeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-10a89280_d42e_446d_9f8d_840b1218f532 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-10a89280_d42e_446d_9f8d_840b1218f532 -->|preceeds| bcf3bb96_ed97_4853_98ab_937c2d214f4e
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 58b98d75_fc63_4662_8908_a2a7f4200902
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 0cdaee96_8595_4f3f_ba07_758b8be9d359
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-58b98d75_fc63_4662_8908_a2a7f4200902 -->|implements| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 6a7a493a_511a_4c9d_aa9c_4427c832a322
-6a7a493a_511a_4c9d_aa9c_4427c832a322 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-5d43ef75_4637_4a75_b1ed_6716052cff0e -->|succeeds| c7e260d8_d391_41eb_be1a_7f276c99b383
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| bb2501d5_99c7_44a6_ac5a_9510102d6611
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-6e988fa7_69c9_4aef_897c_a34fa5066dac -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| ca2751c7_8641_4fb0_a90b_30c5987015dc
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| c7e260d8_d391_41eb_be1a_7f276c99b383
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| 61ddc240_e5a6_4ca8_ae77_6b471b498913
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| f1dc4341_eb45_4d07_8075_b1a6b227cc76
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
+    accTitle: Threat chaining of Azure - Lateral movement abusing Cross-Tenant Synchronization
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr4{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound"}}
+        thr6{{"Azure - Gather Victim Data"}}
+        thr7{{"Azure - Gather User<br>Information"}}
+        thr30{{"Azure - Gather Application<br>Information"}}
+        thr31{{"Azure - Gather Role<br>Information"}}
+    end
+    subgraph lane2["Delivery"]
+        thr20{{"Spearphishing Link"}}
+        thr21{{"Spearphishing Attachment"}}
+        thr23{{"Spearphishing with an<br>attachment extension .rdp"}}
+        thr25{{"Social engineering attack<br>using Microsoft Teams"}}
+    end
+    subgraph lane3["Social Engineering"]
+        thr24{{"Social engineering without<br>attachment or URL"}}
+    end
+    subgraph lane4["Persistence"]
+        thr2{{"Azure - External Entity<br>Access"}}
+        thr12{{"Azure - App registration<br>persistence"}}
+        thr18{{"Persistence through<br>automation runbooks in<br>Azure"}}
+        thr19{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
+        thr22{{"Azure - Key Vault<br>persistence"}}
+    end
+    subgraph lane5["Command & Control"]
+        thr1{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
+    end
+    subgraph lane6["Privilege Escalation"]
+        thr5{{"Azure - Elevated Access<br>Toggle"}}
+        thr11{{"Azure AD Connect abuse"}}
+        thr28{{"Azure app registration -<br>privilege escalation"}}
+        thr29{{"Azure - Principal<br>Impersonation"}}
+        thr34{{"Cloud IAM role assumption"}}
+    end
+    subgraph lane7["Execution"]
+        thr13{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+        thr33{{"Code execution via custom<br>script extensions in Azure"}}
+    end
+    subgraph lane8["Credential Access"]
+        thr8{{"Azure - Valid Credentials"}}
+        thr10{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr14{{"Ghost logins attempts"}}
+        thr26{{"SIM-card swapping"}}
+        thr27{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane9["Lateral Movement"]
+        thr3{{"Azure - Modify federation<br>trust to accept externally<br>signed tokens"}}
+        thr9{{"Addition of credentials to<br>OAuth applications and<br>service principals"}}
+        thr32{{"Externally controlled<br>Azure credentials added to<br>an Enterprise app or its<br>SPN"}}
+    end
+    subgraph lane10["Collection"]
+        thr15{{"Azure - Hijack Entra ID<br>Applications"}}
+        thr17{{"Perform Microsoft Entra ID<br>connectors MITM attack"}}
+    end
+    thr16{{"MS 365 admin compromised<br>account"}}
+    thr2 <-.->|"synergize"| thr1
+    thr2 <-.->|"synergize"| thr3
+    thr2 -.->|"enabled"| thr4
+    thr2 -.->|"enabled"| thr5
+    thr2 -.->|"enabled"| thr6
+    thr2 -.->|"enabled"| thr7
+    thr2 ==>|"implemented"| thr8
+    thr2 ==>|"implemented"| thr6
+    thr8 -->|"precedes"| thr1
+    thr8 -->|"precedes"| thr9
+    thr8 -->|"precedes"| thr10
+    thr8 -->|"precedes"| thr11
+    thr8 -->|"precedes"| thr12
+    thr8 -->|"precedes"| thr13
+    thr8 -->|"precedes"| thr14
+    thr8 -->|"precedes"| thr15
+    thr8 -->|"precedes"| thr16
+    thr8 -->|"precedes"| thr17
+    thr8 -->|"precedes"| thr18
+    thr8 -->|"precedes"| thr19
+    thr20 -->|"precedes"| thr4
+    thr21 -->|"precedes"| thr4
+    thr7 -->|"precedes"| thr5
+    thr8 -->|"precedes"| thr5
+    thr5 -->|"precedes"| thr12
+    thr5 -->|"precedes"| thr22
+    thr23 -->|"precedes"| thr7
+    thr24 -->|"precedes"| thr7
+    thr25 -->|"precedes"| thr7
+    thr21 ==>|"implemented"| thr23
+    thr24 -->|"precedes"| thr20
+    thr24 -->|"precedes"| thr21
+    thr24 -->|"precedes"| thr26
+    thr27 ==>|"implemented"| thr26
+    thr27 ==>|"implemented"| thr10
+    thr11 -.->|"enabled"| thr8
+    thr28 -->|"precedes"| thr12
+    thr28 -.->|"enabled"| thr29
+    thr28 -.->|"enabled"| thr8
+    thr28 -.->|"enabled"| thr30
+    thr29 -->|"precedes"| thr8
+    thr29 -->|"precedes"| thr30
+    thr27 ==>|"implemented"| thr14
+    thr30 -.->|"enabled"| thr31
+    thr30 -.->|"enabled"| thr4
+    thr32 -.->|"enabled"| thr30
+    thr31 -->|"precedes"| thr9
+    thr31 -->|"precedes"| thr33
+    thr31 -->|"precedes"| thr34
+    thr33 -.->|"enabled"| thr31
+    thr33 -.->|"enabled"| thr8
+    thr6 -->|"precedes"| thr21
+    thr6 -->|"precedes"| thr20
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11,thr12,thr13,thr14,thr15,thr16,thr17,thr18,thr19,thr20,thr21,thr22,thr23,thr24,thr25,thr26,thr27,thr28,thr29,thr30,thr31,thr32,thr33,thr34 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane7 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane8 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane9 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane10 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.vectra.ai/blogpost/microsoft-cross-tenant-synchronization](https://www.vectra.ai/blogpost/microsoft-cross-tenant-synchronization) |
+| Public | 2 | [https://invictus-ir.medium.com/incident-response-in-azure-c3830e7783af](https://invictus-ir.medium.com/incident-response-in-azure-c3830e7783af) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `2fd1cddb-c66d-4a99-9779-31e32b67495e` |
+| Schema | `threat::1.0` |
+| Version | `2` |
+| Created | `2023-08-07` |
+| Modified | `2025-01-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

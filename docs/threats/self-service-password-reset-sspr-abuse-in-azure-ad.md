@@ -1,24 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Self-Service Password Reset (SSPR) abuse in Azure AD
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `a1a17bd4-ec7e-4302-aedf-96ee7c436065` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2024-10-23` |
-| Modified | `2024-11-13` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2024-11-13 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks)
-- **2**: [https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/the-adventure-continues-azure-ad-self-service-password-reset/ba-p/810776](https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/the-adventure-continues-azure-ad-self-service-password-reset/ba-p/810776)
-- **3**: [https://danielchronlund.com/2019/08/26/measure-your-azure-ad-mfa-and-self-service-password-reset-success/](https://danielchronlund.com/2019/08/26/measure-your-azure-ad-mfa-and-self-service-password-reset-success/)
-- **4**: [https://www.obsidiansecurity.com/blog/behind-the-breach-self-service-password-reset-azure-ad/](https://www.obsidiansecurity.com/blog/behind-the-breach-self-service-password-reset-azure-ad/)
-
-## Description
 Self-service password reset (SSPR) is an Azure AD feature that allows users to
 reset their password without the involvement of an administrator or help desk. 
 It is designed for convenience and productivity so that users who forgot their
@@ -69,77 +54,174 @@ The Microsoft interface that appears during a SSPR clearly indicates whether one
 or two verification methods are required, making it easier for attackers to select
 vulnerable target accounts.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Credential Access |
+| Surface | Mobile, Mobile::Android, Mobile::iOS, Azure::Security::Entra ID, OAuth / OIDC, Azure, Windows::Desktop, Entra ID |
+| Actors | [Enterprise] LAPSUS$, LAPSUS, [Enterprise] APT29, UNC2452 |
+| ATT&CK | [`T1621`](https://attack.mitre.org/techniques/T1621) Multi-Factor Authentication Request Generation |
+| Detection coverage | None |
 
-## Terrain
-The administrator of the targeted Azure tenant must have SSPR enabled.
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Mobile**
-> Mobile operating systems (Android, iOS)
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
 
-> **Mobile::Android**
-> Google Android mobile operating system (all versions)
+## Assessment
 
-> **Mobile::iOS**
-> Apple iOS mobile operating system (all versions)
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
 
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
+**Terrain:** The administrator of the targeted Azure tenant must have SSPR enabled.
 
-> **OAuth / OIDC**
-> OAuth 2.0 and OpenID Connect authorisation/authentication protocols
+**Kill chain** (phase 13 of 18, stage Network Propagation): … Privilege Escalation → Execution → **Credential Access** → Lateral Movement → Collection …
 
-> **Azure**
-> Microsoft Azure cloud platform
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access<br>this threat"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc13 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc13 current
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector.
 
-> **Entra ID**
-> Microsoft Entra ID (formerly Azure Active Directory)
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Impairement<br>Identity Theft | Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships. |
 | Leverage | Elevation of privilege<br>Spoofing<br>Modify configuration | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Modify configuration or services |
 | Viability | Unlikely | Improbable (improbably) - 20-45% |
-| Kill Chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+| Kill chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Mobile | Mobile operating systems (Android, iOS) |
+| Mobile::Android | Google Android mobile operating system (all versions) |
+| Mobile::iOS | Apple iOS mobile operating system (all versions) |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| OAuth / OIDC | OAuth 2.0 and OpenID Connect authorisation/authentication protocols |
+| Azure | Microsoft Azure cloud platform |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Entra ID | Microsoft Entra ID (formerly Azure Active Directory) |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] LAPSUS$](https://attack.mitre.org/groups/G1004) | `att&ck::G1004` | att&ck | [LAPSUS$](https://attack.mitre.org/groups/G1004) is cyber criminal threat group that has been active since at least mid-2021. [LAPSUS$](https://attack.mitre.org/groups/G1004) specializes in large-scale social engineering and extortion operations, including destructive attacks without the use of ransomware. The group has targeted organizations globally, including in the government, manufacturing, higher education, energy, healthcare, technology, telecommunications, and media sectors.(Citation: BBC LAPSUS Apr 2022)(Citation: MSTIC DEV-0537 Mar 2022)(Citation: UNIT 42 LAPSUS Mar 2022) |
+| [[Enterprise] LAPSUS$](https://attack.mitre.org/groups/G1004)<br>*also DEV-0537, Strawberry Tempest* | `att&ck::G1004` | att&ck | [LAPSUS$](https://attack.mitre.org/groups/G1004) is cyber criminal threat group that has been active since at least mid-2021. |
 | LAPSUS | `misp::d9e5be22-1a04-4956-af6c-37af02330980` | misp | An actor group conducting large-scale social engineering and extortion campaign against multiple organizations with some seeing evidence of destructive elements. |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. A significant amount of press reporting has focused on the identification of the actor(s) involved, victim organizations, possible campaign timeline, and potential impact. The US Government and cyber community have also provided detailed information on how the campaign was likely conducted and some of the malware used.  MITRE’s ATT&CK team — with the assistance of contributors — has been mapping techniques used by the actor group, referred to as UNC2452/Dark Halo by FireEye and Volexity respectively, as well as SUNBURST and TEARDROP malware. |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1621` | [Multi-Factor Authentication Request Generation](https://attack.mitre.org/techniques/T1621) | Adversaries may attempt to bypass multi-factor authentication (MFA) mechanisms and gain access to accounts by generating MFA requests sent to users.  Adversaries in possession of credentials to [Valid Accounts](https://attack.mitre.org/techniques/T1078) may be unable to complete the login process if they lack access to the 2FA or MFA mechanisms required as an additional credential and security control. To circumvent this, adversaries may abuse the automatic generation of push notifications to MFA services such as Duo Push, Microsoft Authenticator, Okta, or similar services to have the user grant access to their account. If adversaries lack credentials to victim accounts, they may also abuse automatic push notification generation when this option is configured for self-service password reset (SSPR).(Citation: Obsidian SSPR Abuse 2023)  In some cases, adversaries may continuously repeat login attempts in order to bombard users with MFA push notifications, SMS messages, and phone calls, potentially resulting in the user finally accepting the authentication request in response to “MFA fatigue.”(Citation: Russian 2FA Push Annoyance - Cimpanu)(Citation: MFA Fatigue Attacks - PortSwigger)(Citation: Suspected Russian Activity Targeting Government and Business Entities Around the Globe) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1621`](https://attack.mitre.org/techniques/T1621) | Multi-Factor Authentication Request Generation | Credential Access | *No rule* | Adversaries may attempt to bypass multi-factor authentication (MFA) mechanisms and gain access to accounts by generating MFA requests sent to users. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Credential Access"
-a1a17bd4_ec7e_4302_aedf_96ee7c436065{{"Self-Service Password<br>Reset SSPR abuse in<br>Azure AD"}}
-6a7a493a_511a_4c9d_aa9c_4427c832a322{{"SIM-card swapping"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-a1a17bd4_ec7e_4302_aedf_96ee7c436065 -->|succeeds| 6a7a493a_511a_4c9d_aa9c_4427c832a322
-a1a17bd4_ec7e_4302_aedf_96ee7c436065 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-6a7a493a_511a_4c9d_aa9c_4427c832a322 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
+    accTitle: Threat chaining of Self-Service Password Reset (SSPR) abuse in Azure AD
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Credential Access"]
+        thr1{{"Self-Service Password<br>Reset (SSPR) abuse in<br>Azure AD"}}
+        thr2{{"SIM-card swapping"}}
+        thr3{{"MFA Bypass Techniques"}}
+    end
+    thr2 -->|"precedes"| thr1
+    thr3 ==>|"implemented"| thr1
+    thr3 ==>|"implemented"| thr2
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### succeeds -> [SIM-card swapping](sim-card-swapping.md) (`6a7a493a-511a-4c9d-aa9c-4427c832a322`) (`sequence::succeeds`)
-After swap the SIM card of the user, attackers can go for the SPPR in Azure AD
 
-- **Target UUID**: `6a7a493a-511a-4c9d-aa9c-4427c832a322`
-#### implements -> [MFA Bypass Techniques](mfa-bypass-techniques.md) (`4a807ac4-f764-41b1-ae6f-94239041d349`) (`atomicity::implements`)
-MFA bypass technique
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition.
 
-- **Target UUID**: `4a807ac4-f764-41b1-ae6f-94239041d349`
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `succeeds` | [SIM-card swapping](sim-card-swapping.md) | sequence | After swap the SIM card of the user, attackers can go for the SPPR in Azure AD |
+| `implements` | [MFA Bypass Techniques](mfa-bypass-techniques.md) | atomicity | MFA bypass technique |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks) |
+| Public | 2 | [https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/the-adventure-continues-azure-ad-self-service-password-reset/ba-p/810776](https://techcommunity.microsoft.com/t5/core-infrastructure-and-security/the-adventure-continues-azure-ad-self-service-password-reset/ba-p/810776) |
+| Public | 3 | [https://danielchronlund.com/2019/08/26/measure-your-azure-ad-mfa-and-self-service-password-reset-success/](https://danielchronlund.com/2019/08/26/measure-your-azure-ad-mfa-and-self-service-password-reset-success/) |
+| Public | 4 | [https://www.obsidiansecurity.com/blog/behind-the-breach-self-service-password-reset-azure-ad/](https://www.obsidiansecurity.com/blog/behind-the-breach-self-service-password-reset-azure-ad/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `a1a17bd4-ec7e-4302-aedf-96ee7c436065` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2024-10-23` |
+| Modified | `2024-11-13` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

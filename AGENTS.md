@@ -15,7 +15,7 @@ opentide generate docs --output docs
 
 ## Object layout
 
-- `objects/threats/` — threat vectors (`threat::1.0`)
+- `objects/threats/` — threat vectors (`threat::1.1`; `threat::1.0` stays valid)
 - `objects/objectives/` — detection objectives (`objective::1.0`)
 - `objects/rules/` — MDR rules (`rule::1.0`)
 - Object YAML **filenames** use dash-case slugs derived from the `name` field (via `slugify()`); the `name` value itself stays human-readable.

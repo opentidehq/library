@@ -8,7 +8,7 @@ references:
     4: https://learn.microsoft.com/en-us/azure/defender-for-cloud/alerts-azure-storage
 metadata:
   uuid: d24fcc84-0e1e-41e1-8d0e-6ee9f8c6a068
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2025-09-09
   modified: 2025-09-10
@@ -49,7 +49,7 @@ threat:
       description: |-
         Adversaries obtain the username and password of an AzureAD user either through phishing, 
         password spraying, brute-force attacks, or credentials leaked online.
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 518ff777-f10d-4201-9e54-2779c31c512e
       description: User must click on a malicious link sent via email by attackers
   terrain: |-

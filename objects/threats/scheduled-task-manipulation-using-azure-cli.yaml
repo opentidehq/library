@@ -7,7 +7,7 @@ references:
     3: https://www.securityblue.team/blog/posts/persistence-mechanisms-windows-scheduled-tasks
 metadata:
   uuid: edfe43fd-4a92-4f2d-a733-40e235be1b25
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2024-12-18
   modified: 2024-12-19
@@ -35,7 +35,7 @@ threat:
       description: |-
         A threat actor can successfully maintain persistence on a compromised system 
         by using scheduled tasks to create or edit registry entries. Windows Sc...
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 60c5b065-7d06-4697-850f-c2f80765f10b
       description: |-
         A threat actor in control of the prerequisites may attempt to use the Azure

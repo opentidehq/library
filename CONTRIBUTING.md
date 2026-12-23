@@ -14,7 +14,9 @@ Thank you for contributing `TLP:CLEAR` detection objects to the public catalogue
 
    `pip install opentide` installs the CLI, SDK and MCP server. Use `pip install -e ../opentide` only when testing unreleased engine changes.
 
-2. Add or edit YAML under `objects/threats/`, `objects/objectives/`, or `objects/rules/` using schema identifiers `threat::1.0`, `objective::1.0`, and `rule::1.0`.
+   The catalogue tests also read opentide's vocabulary files, which the wheel compiles in. Clone the pinned release beside this repository: `git clone --depth 1 --branch v1.4.1 https://github.com/opentidehq/opentide ../opentide`.
+
+2. Add or edit YAML under `objects/threats/`, `objects/objectives/`, or `objects/rules/` using schema identifiers `threat::1.1` (`threat::1.0` stays valid, without `sequence::precedes`), `objective::1.0`, and `rule::1.0`.
 
    **Filenames:** use dash-case slugs aligned with the object `name` (lowercase, hyphens — same rules as `opentide` doc paths via `slugify()`). Keep `name` human-readable; only the filename is slugified. Append a short UUID suffix if two objects slugify to the same stem.
 

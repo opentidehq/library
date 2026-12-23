@@ -1,24 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # New Windows access token creation
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `1962f0c7-2f2f-4b4c-bab0-733af8033595` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-02-19` |
-| Modified | `2025-02-27` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-02-27 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://ignaciojhd.github.io/articles/AccessTokens/](https://ignaciojhd.github.io/articles/AccessTokens/)
-- **2**: [https://learn.microsoft.com/en-us/security/operations/token-theft-playbook](https://learn.microsoft.com/en-us/security/operations/token-theft-playbook)
-- **3**: [https://www.socinvestigation.com/account-manipulation-and-access-token-theft-attacks/](https://www.socinvestigation.com/account-manipulation-and-access-token-theft-attacks/)
-- **4**: [https://github.com/diversenok/TokenUniverse](https://github.com/diversenok/TokenUniverse)
-
-## Description
 A Windows access token is a data structure that contains information
 about a user's security context, including their security identifier
 (SID), group membership, privileges, and other security-related
@@ -78,74 +63,177 @@ system.
 - Windows Internal Database (WID)
 - Token Universe tool, ref [4]
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Moderate incident |
+| Kill chain | Defense Evasion |
+| Surface | Windows, OAuth / OIDC, Windows::Desktop, Application Layer::HTTP, Customer Support |
+| Actors | FIN6, [Enterprise] FIN6, Gelsemium, FIN13, [Enterprise] FIN13 |
+| ATT&CK | [`T1134.003`](https://attack.mitre.org/techniques/T1134/003) Access Token Manipulation: Make and Impersonate Token |
+| Detection coverage | None |
 
-## Terrain
-A threat actor exploits native Windows features as Windows API calls or
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** A threat actor exploits native Windows features as Windows API calls or
 Windows native commands to generate in the system a new user access token.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 7 of 18, stage Initial Foothold): … Exploitation → Persistence → **Defense Evasion** → Command & Control → Pivoting …
 
-> **OAuth / OIDC**
-> OAuth 2.0 and OpenID Connect authorisation/authentication protocols
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>this threat"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>Duplicate an access token<br>in a new process to<br>elevate privileges +1"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc7 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc7 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc11 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Application Layer::HTTP**
-> Hypertext Transfer Protocol
-
-> **Customer Support**
-> Customer support and helpdesk platforms
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Identity Theft<br>Impairement<br>Nuisance<br>Lose Capabilities<br>Operating costs | Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Small and mostly inconsequential to day to day operations, but noticed.<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss.<br>Increased operating costs |
 | Leverage | Elevation of privilege<br>Infrastructure Compromise<br>Modify privileges<br>Dwelling | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Modify privileges or permissions<br>Active or passive extended presence in the target, which performs adversarial operations continuously. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
+| Kill chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| OAuth / OIDC | OAuth 2.0 and OpenID Connect authorisation/authentication protocols |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Application Layer::HTTP | Hypertext Transfer Protocol |
+| Customer Support | Customer support and helpdesk platforms |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
 | FIN6 | `misp::647894f6-1723-4cba-aba4-0ef0966d5302` | misp | FIN is a group targeting financial assets including assets able to do financial transaction including PoS. |
-| [[Enterprise] FIN6](https://attack.mitre.org/groups/G0037) | `att&ck::G0037` | att&ck | [FIN6](https://attack.mitre.org/groups/G0037) is a cyber crime group that has stolen payment card data and sold it for profit on underground marketplaces. This group has aggressively targeted and compromised point of sale (PoS) systems in the hospitality and retail sectors.(Citation: FireEye FIN6 April 2016)(Citation: FireEye FIN6 Apr 2019) |
-| Gelsemium | `misp::2dd31182-bae1-48ed-8bb3-805a3df89783` | misp | The Gelsemium group has been active since at least 2014 and was described in the past by a few security companies. Gelsemium’s name comes from one possible translation ESET found while reading a report from VenusTech who dubbed the group 狼毒草 for the first time. It’s the name of a genus of flowering plants belonging to the family Gelsemiaceae, Gelsemium elegans is the species that contains toxic compounds like Gelsemine, Gelsenicine and Gelsevirine, which ESET choses as names for the three components of this malware family. |
-| FIN13 | `misp::60fa684d-c738-4b77-98fb-3f6605e2bb82` | misp | Since 2017, Mandiant has been tracking FIN13, an industrious and versatile financially motivated threat actor conducting long-term intrusions in Mexico with an activity timeframe stretching back as early as 2016. Although their operations continue through the present day, in many ways FIN13's intrusions are like a time capsule of traditional financial cybercrime from days past. Instead of today's prevalent smash-and-grab ransomware groups, FIN13 takes their time to gather information to perform fraudulent money transfers. Rather than relying heavily on attack frameworks such as Cobalt Strike, the majority of FIN13 intrusions involve heavy use of custom passive backdoors and tools to lurk in environments for the long haul. |
-| [[Enterprise] FIN13](https://attack.mitre.org/groups/G1016) | `att&ck::G1016` | att&ck | [FIN13](https://attack.mitre.org/groups/G1016) is a financially motivated cyber threat group that has targeted the financial, retail, and hospitality industries in Mexico and Latin America, as early as 2016. [FIN13](https://attack.mitre.org/groups/G1016) achieves its objectives by stealing intellectual property, financial data, mergers and acquisition information, or PII.(Citation: Mandiant FIN13 Aug 2022)(Citation: Sygnia Elephant Beetle Jan 2022) |
+| [[Enterprise] FIN6](https://attack.mitre.org/groups/G0037)<br>*also Magecart Group 6, ITG08, Skeleton Spider, TAAL and 1 more* | `att&ck::G0037` | att&ck | [FIN6](https://attack.mitre.org/groups/G0037) is a cyber crime group that has stolen payment card data and sold it for profit on underground marketplaces. |
+| Gelsemium | `misp::2dd31182-bae1-48ed-8bb3-805a3df89783` | misp | The Gelsemium group has been active since at least 2014 and was described in the past by a few security companies. |
+| FIN13 | `misp::60fa684d-c738-4b77-98fb-3f6605e2bb82` | misp | Since 2017, Mandiant has been tracking FIN13, an industrious and versatile financially motivated threat actor conducting long-term intrusions in Mexico with an activity timeframe stretching back as early as 2016. |
+| [[Enterprise] FIN13](https://attack.mitre.org/groups/G1016)<br>*also Elephant Beetle* | `att&ck::G1016` | att&ck | [FIN13](https://attack.mitre.org/groups/G1016) is a financially motivated cyber threat group that has targeted the financial, retail, and hospitality industries in Mexico and Latin America, as early as 2016. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1134.003` | [Access Token Manipulation: Make and Impersonate Token](https://attack.mitre.org/techniques/T1134/003) | Adversaries may make new tokens and impersonate users to escalate privileges and bypass access controls. For example, if an adversary has a username and password but the user is not logged onto the system the adversary can then create a logon session for the user using the `LogonUser` function.(Citation: LogonUserW function) The function will return a copy of the new session's access token and the adversary can use `SetThreadToken` to assign the token to a thread.  This behavior is distinct from [Token Impersonation/Theft](https://attack.mitre.org/techniques/T1134/001) in that this refers to creating a new user token instead of stealing or duplicating an existing one. |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1134.003`](https://attack.mitre.org/techniques/T1134/003) | Access Token Manipulation: Make and Impersonate Token | Privilege Escalation, Stealth | *No rule* | Adversaries may make new tokens and impersonate users to escalate privileges and bypass access controls. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Defense Evasion"
-1962f0c7_2f2f_4b4c_bab0_733af8033595{{"New Windows access token<br>creation"}}
-end
-subgraph "Privilege Escalation"
-349348ca_66f5_41d2_8610_6bb61556d773{{"Duplicate an access<br>token in a new process<br>to elevate privileges"}}
-2404055a_10f8_4c50_9e9b_0f26756e7838{{"Access token<br>manipulation"}}
-end
-1962f0c7_2f2f_4b4c_bab0_733af8033595 -->|succeeds| 349348ca_66f5_41d2_8610_6bb61556d773
-1962f0c7_2f2f_4b4c_bab0_733af8033595 -->|succeeds| 2404055a_10f8_4c50_9e9b_0f26756e7838
+    accTitle: Threat chaining of New Windows access token creation
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Defense Evasion"]
+        thr1{{"New Windows access token<br>creation"}}
+    end
+    subgraph lane2["Privilege Escalation"]
+        thr2{{"Duplicate an access token<br>in a new process to<br>elevate privileges"}}
+        thr3{{"Access token manipulation"}}
+    end
+    thr2 -->|"precedes"| thr1
+    thr3 -->|"precedes"| thr1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### succeeds -> [Duplicate an access token in a new process to elevate privileges](duplicate-an-access-token-in-a-new-process-to-elevate-privileges.md) (`349348ca-66f5-41d2-8610-6bb61556d773`) (`sequence::succeeds`)
-A creation of a new access token can be related to a further
-duplication of a process in the system.
 
-- **Target UUID**: `349348ca-66f5-41d2-8610-6bb61556d773`
-#### succeeds -> [Access token manipulation](access-token-manipulation.md) (`2404055a-10f8-4c50-9e9b-0f26756e7838`) (`sequence::succeeds`)
-A threat actor may create a new token and use further token
-manipulation technique to create process and activities on
-behalf of an existing legitimate user in the environment.
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence.
 
-- **Target UUID**: `2404055a-10f8-4c50-9e9b-0f26756e7838`
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `succeeds` | [Duplicate an access token in a new process to elevate privileges](duplicate-an-access-token-in-a-new-process-to-elevate-privileges.md) | sequence | A creation of a new access token can be related to a further duplication of a process in the system. |
+| `succeeds` | [Access token manipulation](access-token-manipulation.md) | sequence | A threat actor may create a new token and use further token manipulation technique to create process and activities on behalf of an existing legitimate user in the environment. |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://ignaciojhd.github.io/articles/AccessTokens/](https://ignaciojhd.github.io/articles/AccessTokens/) |
+| Public | 2 | [https://learn.microsoft.com/en-us/security/operations/token-theft-playbook](https://learn.microsoft.com/en-us/security/operations/token-theft-playbook) |
+| Public | 3 | [https://www.socinvestigation.com/account-manipulation-and-access-token-theft-attacks/](https://www.socinvestigation.com/account-manipulation-and-access-token-theft-attacks/) |
+| Public | 4 | [https://github.com/diversenok/TokenUniverse](https://github.com/diversenok/TokenUniverse) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `1962f0c7-2f2f-4b4c-bab0-733af8033595` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-02-19` |
+| Modified | `2025-02-27` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

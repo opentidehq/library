@@ -1,22 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Social engineering attack using Microsoft Teams
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `06c60af1-5fa8-493c-bf9b-6b2e215819f1` |
-| Schema | `threat::1.0` |
-| Version | `4` |
-| Created | `2023-08-07` |
-| Modified | `2025-10-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 4 · modified 2025-10-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.microsoft.com/en-us/security/blog/2023/08/02/midnight-blizzard-conducts-targeted-social-engineering-over-microsoft-teams/](https://www.microsoft.com/en-us/security/blog/2023/08/02/midnight-blizzard-conducts-targeted-social-engineering-over-microsoft-teams/)
-- **2**: [https://github.com/Octoberfest7/TeamsPhisher](https://github.com/Octoberfest7/TeamsPhisher)
-
-## Description
 Adversaries are using compromised Microsoft 365 tenants to create technical
 support-themed domains and send tech support lures via Microsoft Teams, 
 attempting to trick users of the targeted organizations using social engineering.    
@@ -61,80 +48,196 @@ legitimate IT staff.
 - Profile pictures and backgrounds are crafted to appear authentic.
 - Attackers exploit the victim's state of confusion and urgency caused by the email bombing.
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Delivery |
+| Surface | Microsoft::Teams, Windows::Desktop |
+| Actors | [Enterprise] APT29, UNC2452 |
+| ATT&CK | [`T1199`](https://attack.mitre.org/techniques/T1199) Trusted Relationship |
+| Detection coverage | None |
 
-## Terrain
-Attacker has compromised a valid Microsoft 365 tenant to host the lures, and valid
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Attacker has compromised a valid Microsoft 365 tenant to host the lures, and valid
 valid credentials in targeted M365 tenant too.
 Targeted organizations must use an app like Microsoft Authenticator as second
 factor (app taking the code received after successful authentication granted by 
 the victim, the user, in previous step).
 
-## Surface
-> **Microsoft::Teams**
-> Microsoft Teams communication and collaboration platform
+**Kill chain** (phase 3 of 18, stage Initial Foothold): Reconnaissance → Weaponization → **Delivery** → Social Engineering → Exploitation …
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Azure - Gather User<br>Information"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>this threat"])
+        kc4(["Social Engineering<br>Social engineering without<br>attachment or URL +1"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Microsoft Office<br>Applications"])
+        kc13(["Credential Access<br>SIM-card swapping +1"])
+        kc14(["Lateral Movement<br>Lateral movement via a<br>compromised Teams account"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc3 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc3 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc4,kc12,kc13,kc14 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-## Threat Assessment
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
+
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Identity Theft<br>Data Breach | Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Non-public information has been accessed from the outside, and successfully extracted. |
 | Leverage | Information Disclosure | Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Environment dependent | Depends |
-| Kill Chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+| Kill chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Microsoft::Teams | Microsoft Teams communication and collaboration platform |
+| Windows::Desktop | Microsoft Windows desktop editions |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. A significant amount of press reporting has focused on the identification of the actor(s) involved, victim organizations, possible campaign timeline, and potential impact. The US Government and cyber community have also provided detailed information on how the campaign was likely conducted and some of the malware used.  MITRE’s ATT&CK team — with the assistance of contributors — has been mapping techniques used by the actor group, referred to as UNC2452/Dark Halo by FireEye and Volexity respectively, as well as SUNBURST and TEARDROP malware. |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1199` | [Trusted Relationship](https://attack.mitre.org/techniques/T1199) | Adversaries may breach or otherwise leverage organizations who have access to intended victims. Access through trusted third party relationship abuses an existing connection that may not be protected or receives less scrutiny than standard mechanisms of gaining access to a network.  Organizations often grant elevated access to second or third-party external providers in order to allow them to manage internal systems as well as cloud-based environments. Some examples of these relationships include IT services contractors, managed security providers, infrastructure contractors (e.g. HVAC, elevators, physical security). The third-party provider's access may be intended to be limited to the infrastructure being maintained, but may exist on the same network as the rest of the enterprise. As such, [Valid Accounts](https://attack.mitre.org/techniques/T1078) used by the other party for access to internal network systems may be compromised and used.(Citation: CISA IT Service Providers)  In Office 365 environments, organizations may grant Microsoft partners or resellers delegated administrator permissions. By compromising a partner or reseller account, an adversary may be able to leverage existing delegated administrator relationships or send new delegated administrator offers to clients in order to gain administrative control over the victim tenant.(Citation: Office 365 Delegated Administration) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1199`](https://attack.mitre.org/techniques/T1199) | Trusted Relationship | Initial Access | *No rule* | Adversaries may breach or otherwise leverage organizations who have access to intended victims. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Delivery"
-06c60af1_5fa8_493c_bf9b_6b2e215819f1{{"Social engineering<br>attack using Microsoft<br>Teams"}}
-58b98d75_fc63_4662_8908_a2a7f4200902{{"Spearphishing with an<br>attachment extension<br>.rdp"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-end
-subgraph "Reconnaissance"
-2900d389_3098_49d3_8166_5b2612d03576{{"Azure - Gather User<br>Information"}}
-end
-subgraph "Social Engineering"
-0cdaee96_8595_4f3f_ba07_758b8be9d359{{"Social engineering<br>without attachment or<br>URL"}}
-c4456134_df7b_4969_b5ff_a24794996890{{"Impersonate IT support<br>via a spoofed phone call<br>to deceive a victim and<br>gain a remote access"}}
-end
-subgraph "Lateral Movement"
-cc9003f7_a9e3_4407_a1ca_d514af469787{{"Lateral movement via a<br>compromised Teams<br>account"}}
-end
-subgraph "Execution"
-b663b684_a80f_4570_89b6_2f7faa16fece{{"Abuse of Microsoft<br>Office Applications"}}
-end
-subgraph "Credential Access"
-6a7a493a_511a_4c9d_aa9c_4427c832a322{{"SIM-card swapping"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 58b98d75_fc63_4662_8908_a2a7f4200902
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 0cdaee96_8595_4f3f_ba07_758b8be9d359
-c4456134_df7b_4969_b5ff_a24794996890 -->|implements| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-c4456134_df7b_4969_b5ff_a24794996890 -->|succeeds| 58b98d75_fc63_4662_8908_a2a7f4200902
-cc9003f7_a9e3_4407_a1ca_d514af469787 -->|succeeds| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-cc9003f7_a9e3_4407_a1ca_d514af469787 -->|enabling| b663b684_a80f_4570_89b6_2f7faa16fece
-58b98d75_fc63_4662_8908_a2a7f4200902 -->|implements| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 6a7a493a_511a_4c9d_aa9c_4427c832a322
-6a7a493a_511a_4c9d_aa9c_4427c832a322 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-b663b684_a80f_4570_89b6_2f7faa16fece -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Social engineering attack using Microsoft Teams
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr2{{"Azure - Gather User<br>Information"}}
+    end
+    subgraph lane2["Delivery"]
+        thr1{{"Social engineering attack<br>using Microsoft Teams"}}
+        thr3{{"Spearphishing with an<br>attachment extension .rdp"}}
+        thr8{{"Spearphishing Attachment"}}
+        thr9{{"Spearphishing Link"}}
+    end
+    subgraph lane3["Social Engineering"]
+        thr4{{"Social engineering without<br>attachment or URL"}}
+        thr5{{"Impersonate IT support via<br>a spoofed phone call to<br>deceive a victim and gain<br>a remote access"}}
+    end
+    subgraph lane4["Execution"]
+        thr7{{"Abuse of Microsoft Office<br>Applications"}}
+    end
+    subgraph lane5["Credential Access"]
+        thr10{{"SIM-card swapping"}}
+        thr11{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane6["Lateral Movement"]
+        thr6{{"Lateral movement via a<br>compromised Teams account"}}
+    end
+    thr1 -->|"precedes"| thr2
+    thr3 -->|"precedes"| thr2
+    thr4 -->|"precedes"| thr2
+    thr1 ==>|"implemented"| thr5
+    thr3 -->|"precedes"| thr5
+    thr1 -->|"precedes"| thr6
+    thr7 -.->|"enabled"| thr6
+    thr8 ==>|"implemented"| thr3
+    thr4 -->|"precedes"| thr9
+    thr4 -->|"precedes"| thr8
+    thr4 -->|"precedes"| thr10
+    thr11 ==>|"implemented"| thr10
+    thr8 -->|"precedes"| thr7
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.microsoft.com/en-us/security/blog/2023/08/02/midnight-blizzard-conducts-targeted-social-engineering-over-microsoft-teams/](https://www.microsoft.com/en-us/security/blog/2023/08/02/midnight-blizzard-conducts-targeted-social-engineering-over-microsoft-teams/) |
+| Public | 2 | [https://github.com/Octoberfest7/TeamsPhisher](https://github.com/Octoberfest7/TeamsPhisher) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `06c60af1-5fa8-493c-bf9b-6b2e215819f1` |
+| Schema | `threat::1.0` |
+| Version | `4` |
+| Created | `2023-08-07` |
+| Modified | `2025-10-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

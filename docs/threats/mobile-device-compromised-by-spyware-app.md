@@ -1,24 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Mobile device compromised by spyware app
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `99c78650-8e19-4756-90fb-2573242577ca` |
-| Schema | `threat::1.0` |
-| Version | `2` |
-| Created | `2022-09-12` |
-| Modified | `2025-10-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 2 · modified 2025-10-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://googleprojectzero.blogspot.com/2023/03/multiple-internet-to-baseband-ote-rce.html](https://googleprojectzero.blogspot.com/2023/03/multiple-internet-to-baseband-ote-rce.html)
-- **2**: [https://www.kaspersky.com/resource-center/definitions/what-is-zero-click-malware](https://www.kaspersky.com/resource-center/definitions/what-is-zero-click-malware)
-- **3**: [https://www.techrepublic.com/article/packaged-zero-day-vulnerabilities-android-attacks/](https://www.techrepublic.com/article/packaged-zero-day-vulnerabilities-android-attacks/)
-- **4**: [https://citizenlab.ca/2023/09/blastpass-nso-group-iphone-zero-click-zero-day-exploit-captured-in-the-wild/](https://citizenlab.ca/2023/09/blastpass-nso-group-iphone-zero-click-zero-day-exploit-captured-in-the-wild/)
-
-## Description
 Earlier versions of spyware apps were installed on smartphones through vulnerabilities
 in commonly used apps, or involving an SMS or iMessage that provides a link to a website. 
 If clicked, this link delivers malicious software that compromises the device.
@@ -40,74 +25,183 @@ web searches, passwords, call logs and social media posts.
 It also has the capability to activate cameras and microphones for real-time surveillance
 without the permission or knowledge of the user.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Delivery |
+| Surface | Mobile, Mobile::Android, Mobile::iOS, Windows::Desktop, Mobile::iPadOS |
+| Actors | [Enterprise] MuddyWater, MuddyWater |
+| ATT&CK | [`T1512`](https://attack.mitre.org/techniques/T1512) Mobile : Video Capture<br>[`T1582`](https://attack.mitre.org/techniques/T1582) Mobile : SMS Control<br>[`T1513`](https://attack.mitre.org/techniques/T1513) Mobile : Screen Capture<br>[`T1517`](https://attack.mitre.org/techniques/T1517) Mobile : Access Notifications<br>[`T1429`](https://attack.mitre.org/techniques/T1429) Mobile : Audio Capture<br>[`T1643`](https://attack.mitre.org/techniques/T1643) Mobile : Generate Traffic from Victim |
+| Detection coverage | None |
 
-## Terrain
-Adversaries can abuse iOS or Android devices which are vulnerable
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversaries can abuse iOS or Android devices which are vulnerable
 to a zero-click or zero-day exploitation, without user intervention.
 
-## Surface
-> **Mobile**
-> Mobile operating systems (Android, iOS)
+**Kill chain** (phase 3 of 18, stage Initial Foothold): Reconnaissance → Weaponization → **Delivery** → Social Engineering → Exploitation …
 
-> **Mobile::Android**
-> Google Android mobile operating system (all versions)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>this threat"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>Android attack using app<br>running on emulator"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives<br>Mobile malware attacks<br>targeting iOS"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc3 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc3 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc7,kc18 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Mobile::iOS**
-> Apple iOS mobile operating system (all versions)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-> **Mobile::iPadOS**
-> Apple iPadOS (distinct from iOS for tablet devices)
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>Identity Theft<br>Reputational Damages | Non-public information has been accessed from the outside, and successfully extracted.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered. |
 | Leverage | Alter behavior<br>Information Disclosure<br>Modify configuration<br>Modify data<br>Software installation<br>Tampering | Influence or alter human behavior<br>Threat action intending to read a file that one was not granted access to, or to read data in transit.<br>Modify configuration or services<br>Modify stored data or content<br>Software installation or code modification<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+| Kill chain | Delivery | Techniques resulting in the transmission of a weaponized object to the targeted environment. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Mobile | Mobile operating systems (Android, iOS) |
+| Mobile::Android | Google Android mobile operating system (all versions) |
+| Mobile::iOS | Apple iOS mobile operating system (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Mobile::iPadOS | Apple iPadOS (distinct from iOS for tablet devices) |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] MuddyWater](https://attack.mitre.org/groups/G0069) | `att&ck::G0069` | att&ck | [MuddyWater](https://attack.mitre.org/groups/G0069) is a cyber espionage group assessed to be a subordinate element within Iran's Ministry of Intelligence and Security (MOIS).(Citation: CYBERCOM Iranian Intel Cyber January 2022) Since at least 2017, [MuddyWater](https://attack.mitre.org/groups/G0069) has targeted a range of government and private organizations across sectors, including telecommunications, local government, finance, defense, and oil and natural gas organizations, in the Middle East (specifically the UAE and Saudi Arabia), Asia, Africa, Europe, and North America. [MuddyWater](https://attack.mitre.org/groups/G0069) has reused domains dating back to October 2025, and has a preference for NameCheap and Hosterdaddy Private Limited (AS136557). In late 2025 and early 2026, [MuddyWater](https://attack.mitre.org/groups/G0069) used commercial satellite internet (i.e., Starlink) for command and control (C2) communication. (Citation: FalconFeeds_Iran_Mar2026)(Citation: Huntio_IranInfra_Mar2026)(Citation: Unit 42 MuddyWater Nov 2017)(Citation: Symantec MuddyWater Dec 2018)(Citation: ClearSky MuddyWater Nov 2018)(Citation: ClearSky MuddyWater June 2019)(Citation: Reaqta MuddyWater November 2017)(Citation: DHS CISA AA22-055A MuddyWater February 2022)(Citation: Talos MuddyWater Jan 2022)(Citation: NaumaanProofpoint_GlobalClickFix_April2025)(Citation: ESET_MuddyWater_Dec2025)(Citation: SymantecCarbonBlack_Seedworm_Mar2026) |
-| MuddyWater | `misp::a29af069-03c3-4534-b78b-7d1a77ea085b` | misp | The MuddyWater attacks are primarily against Middle Eastern nations. However, we have also observed attacks against surrounding nations and beyond, including targets in India and the USA. MuddyWater attacks are characterized by the use of a slowly evolving PowerShell-based first stage backdoor we call “POWERSTATS”. Despite broad scrutiny and reports on MuddyWater attacks, the activity continues with only incremental changes to the tools and techniques. |
+| [[Enterprise] MuddyWater](https://attack.mitre.org/groups/G0069)<br>*also Earth Vetala, MERCURY, Static Kitten, Seedworm and 4 more* | `att&ck::G0069` | att&ck | [MuddyWater](https://attack.mitre.org/groups/G0069) is a cyber espionage group assessed to be a subordinate element within Iran's Ministry of Intelligence and Security (MOIS). |
+| MuddyWater | `misp::a29af069-03c3-4534-b78b-7d1a77ea085b` | misp | The MuddyWater attacks are primarily against Middle Eastern nations. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1512` | [Mobile : Video Capture](https://attack.mitre.org/techniques/T1512) | An adversary can leverage a device’s cameras to gather information by capturing video recordings. Images may also be captured, potentially in specified intervals, in lieu of video files.       Malware or scripts may interact with the device cameras through an available API provided by the operating system. Video or image files may be written to disk and exfiltrated later. This technique differs from [Screen Capture](https://attack.mitre.org/techniques/T1513) due to use of the device’s cameras for video recording rather than capturing the victim’s screen.      In Android, an application must hold the `android.permission.CAMERA` permission to access the cameras. In iOS, applications must include the `NSCameraUsageDescription` key in the `Info.plist` file. In both cases, the user must grant permission to the requesting application to use the camera. If the device has been rooted or jailbroken, an adversary may be able to access the camera without knowledge of the user. |
-| `T1582` | [Mobile : SMS Control](https://attack.mitre.org/techniques/T1582) | Adversaries may delete, alter, or send SMS messages without user authorization. This could be used to hide C2 SMS messages, spread malware, or various external effects.  This can be accomplished by requesting the `RECEIVE_SMS` or `SEND_SMS` permissions depending on what the malware is attempting to do. If the app is set as the default SMS handler on the device, the `SMS_DELIVER` broadcast intent can be registered, which allows the app to write to the SMS content provider. The content provider directly modifies the messaging database on the device, which could allow malicious applications with this ability to insert, modify, or delete arbitrary messages on the device.(Citation: SMS KitKat)(Citation: Android SmsProvider) |
-| `T1513` | [Mobile : Screen Capture](https://attack.mitre.org/techniques/T1513) | Adversaries may use screen capture to collect additional information about a target device, such as applications running in the foreground, user data, credentials, or other sensitive information. Applications running in the background can capture screenshots or videos of another application running in the foreground by using the Android `MediaProjectionManager` (generally requires the device user to grant consent).(Citation: Fortinet screencap July 2019)(Citation: Android ScreenCap1 2019) Background applications can also use Android accessibility services to capture screen contents being displayed by a foreground application.(Citation: Lookout-Monokle) An adversary with root access or Android Debug Bridge (adb) access could call the Android `screencap` or `screenrecord` commands.(Citation: Android ScreenCap2 2019)(Citation: Trend Micro ScreenCap July 2015) |
-| `T1517` | [Mobile : Access Notifications](https://attack.mitre.org/techniques/T1517) | Adversaries may collect data within notifications sent by the operating system or other applications. Notifications may contain sensitive data such as one-time authentication codes sent over SMS, email, or other mediums. In the case of Credential Access, adversaries may attempt to intercept one-time code sent to the device. Adversaries can also dismiss notifications to prevent the user from noticing that the notification has arrived and can trigger action buttons contained within notifications.(Citation: ESET 2FA Bypass) |
-| `T1429` | [Mobile : Audio Capture](https://attack.mitre.org/techniques/T1429) | Adversaries may capture audio to collect information by leveraging standard operating system APIs of a mobile device. Examples of audio information adversaries may target include user conversations, surroundings, phone calls, or other sensitive information.      Android and iOS, by default, require that applications request device microphone access from the user.       On Android devices, applications must hold the `RECORD_AUDIO` permission to access the microphone or the `CAPTURE_AUDIO_OUTPUT` permission to access audio output. Because Android does not allow third-party applications to hold the `CAPTURE_AUDIO_OUTPUT` permission by default, only privileged applications, such as those distributed by Google or the device vendor, can access audio output.(Citation: Android Permissions) However, adversaries may be able to gain this access after successfully elevating their privileges. With the `CAPTURE_AUDIO_OUTPUT` permission, adversaries may pass the `MediaRecorder.AudioSource.VOICE_CALL` constant to `MediaRecorder.setAudioOutput`, allowing capture of both voice call uplink and downlink.(Citation: Manifest.permission)      On iOS devices, applications must include the `NSMicrophoneUsageDescription` key in their `Info.plist` file to access the microphone.(Citation: Requesting Auth-Media Capture) |
-| `T1643` | [Mobile : Generate Traffic from Victim](https://attack.mitre.org/techniques/T1643) | Adversaries may generate outbound traffic from devices. This is typically performed to manipulate external outcomes, such as to achieve carrier billing fraud or to manipulate app store rankings or ratings. Outbound traffic is typically generated as SMS messages or general web traffic, but may take other forms as well.  If done via SMS messages, Android apps must hold the `SEND_SMS` permission. Additionally, sending an SMS message requires user consent if the recipient is a premium number. Applications cannot send SMS messages on iOS |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1517`](https://attack.mitre.org/techniques/T1517) | Mobile : Access Notifications | Credential Access, Collection | *No rule* | Adversaries may collect data within notifications sent by the operating system or other applications. |
+| [`T1429`](https://attack.mitre.org/techniques/T1429) | Mobile : Audio Capture | Collection | *No rule* | Adversaries may capture audio to collect information by leveraging standard operating system APIs of a mobile device. |
+| [`T1512`](https://attack.mitre.org/techniques/T1512) | Mobile : Video Capture | Collection | *No rule* | An adversary can leverage a device’s cameras to gather information by capturing video recordings. |
+| [`T1513`](https://attack.mitre.org/techniques/T1513) | Mobile : Screen Capture | Collection | *No rule* | Adversaries may use screen capture to collect additional information about a target device, such as applications running in the foreground, user data, credentials, or other sensitive information. |
+| [`T1582`](https://attack.mitre.org/techniques/T1582) | Mobile : SMS Control | Impact | *No rule* | Adversaries may delete, alter, or send SMS messages without user authorization. |
+| [`T1643`](https://attack.mitre.org/techniques/T1643) | Mobile : Generate Traffic from Victim | Impact | *No rule* | Adversaries may generate outbound traffic from devices. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Delivery"
-99c78650_8e19_4756_90fb_2573242577ca{{"Mobile device<br>compromised by spyware<br>app"}}
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3{{"GodFather Banking Trojan"}}
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-subgraph "Defense Evasion"
-4a4a7c81_ca98_4761_8f23_7ef6354e9d1c{{"Android attack using app<br>running on emulator"}}
-end
-subgraph "Objectives"
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0{{"Mobile malware attacks<br>targeting iOS"}}
-end
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|enabled| 99c78650_8e19_4756_90fb_2573242577ca
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-46a79e6f_3df1_4332_a452_3f1fe83bdaf3 <-->|synergize| 4a4a7c81_ca98_4761_8f23_7ef6354e9d1c
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| 99c78650_8e19_4756_90fb_2573242577ca
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-ef4ba2bf_dfcb_4b70_8f45_7625baeb96d0 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Mobile device compromised by spyware app
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Delivery"]
+        thr1{{"Mobile device compromised<br>by spyware app"}}
+        thr2{{"GodFather Banking Trojan"}}
+        thr3{{"Spearphishing Link"}}
+        thr4{{"Spearphishing Attachment"}}
+    end
+    subgraph lane2["Defense Evasion"]
+        thr5{{"Android attack using app<br>running on emulator"}}
+    end
+    subgraph lane3["Objectives"]
+        thr6{{"Mobile malware attacks<br>targeting iOS"}}
+    end
+    thr2 -.->|"enabled"| thr1
+    thr3 -->|"precedes"| thr2
+    thr4 -->|"precedes"| thr2
+    thr2 <-.->|"synergize"| thr5
+    thr6 -->|"precedes"| thr1
+    thr6 -->|"precedes"| thr3
+    thr6 -->|"precedes"| thr4
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://googleprojectzero.blogspot.com/2023/03/multiple-internet-to-baseband-ote-rce.html](https://googleprojectzero.blogspot.com/2023/03/multiple-internet-to-baseband-ote-rce.html) |
+| Public | 2 | [https://www.kaspersky.com/resource-center/definitions/what-is-zero-click-malware](https://www.kaspersky.com/resource-center/definitions/what-is-zero-click-malware) |
+| Public | 3 | [https://www.techrepublic.com/article/packaged-zero-day-vulnerabilities-android-attacks/](https://www.techrepublic.com/article/packaged-zero-day-vulnerabilities-android-attacks/) |
+| Public | 4 | [https://citizenlab.ca/2023/09/blastpass-nso-group-iphone-zero-click-zero-day-exploit-captured-in-the-wild/](https://citizenlab.ca/2023/09/blastpass-nso-group-iphone-zero-click-zero-day-exploit-captured-in-the-wild/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `99c78650-8e19-4756-90fb-2573242577ca` |
+| Schema | `threat::1.0` |
+| Version | `2` |
+| Created | `2022-09-12` |
+| Modified | `2025-10-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

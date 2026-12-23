@@ -7,7 +7,7 @@ references:
     3: https://www.security.com/threat-intelligence/cloud-espionage-attacks
 metadata:
   uuid: f2c59a8e-3b1f-4a99-80f0-3675b8c1f184
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1
   created: 2023-10-15
   modified: 2023-10-15
@@ -23,7 +23,7 @@ threat:
     - T1059.003
     - T1204.002
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: 06523ed4-7881-4466-9ac5-f8417e972d13
       description: |-
         GoGra malware can execute cmd commands and change directories

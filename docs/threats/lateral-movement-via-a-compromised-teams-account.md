@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Lateral movement via a compromised Teams account
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `cc9003f7-a9e3-4407-a1ca-d514af469787` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-04-01` |
-| Modified | `2025-04-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-04-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.csoonline.com/article/575349/researchers-show-ways-to-abuse-microsoft-teams-accounts-for-lateral-movement.html](https://www.csoonline.com/article/575349/researchers-show-ways-to-abuse-microsoft-teams-accounts-for-lateral-movement.html)
-- **2**: [https://learn.microsoft.com/en-us/defender-for-identity/understand-lateral-movement-paths](https://learn.microsoft.com/en-us/defender-for-identity/understand-lateral-movement-paths)
-- **3**: [https://www.linkedin.com/pulse/attackers-leveraging-microsoft-teams-defaults-quick-assist-p1u5c](https://www.linkedin.com/pulse/attackers-leveraging-microsoft-teams-defaults-quick-assist-p1u5c)
-
-## Description
 Lateral movement refers to attackers exploiting compromised accounts or systems 
 to navigate through a network and gain access to sensitive resources. In the context 
 of Microsoft Teams, attackers leverage its collaboration features and integrations 
@@ -58,77 +44,175 @@ such as financial records, intellectual property, or administrative accounts.
 - **Stealthy Operations**: Native tools and legitimate credentials make detection 
 harder, as malicious actions appear normal in audit logs.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Lateral Movement |
+| Surface | Windows, Microsoft::Teams, Windows::Desktop, File Sharing, Remote Access, Azure::Compute::Virtual Machines |
+| ATT&CK | [`T1210`](https://attack.mitre.org/techniques/T1210) Exploitation of Remote Services<br>[`T1534`](https://attack.mitre.org/techniques/T1534) Internal Spearphishing<br>[`T1570`](https://attack.mitre.org/techniques/T1570) Lateral Tool Transfer<br>[`T1563`](https://attack.mitre.org/techniques/T1563) Remote Service Session Hijacking<br>[`T1550`](https://attack.mitre.org/techniques/T1550) Use Alternate Authentication Material |
+| Detection coverage | None |
 
-## Terrain
-Adversaries through different means, they need to compromise an account in order 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversaries through different means, they need to compromise an account in order 
 to be able to carry out lateral movement.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 14 of 18, stage Network Propagation): … Execution → Credential Access → **Lateral Movement** → Collection → Exfiltration …
 
-> **Microsoft::Teams**
-> Microsoft Teams communication and collaboration platform
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Social engineering attack<br>using Microsoft Teams +1"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Microsoft Office<br>Applications"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement<br>this threat"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc14 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc14 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc3,kc12 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **File Sharing**
-> Cloud file sharing and storage services
-
-> **Remote Access**
-> Remote access solutions (non-VPN)
-
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>Impairement<br>IP Loss<br>Nuisance | Non-public information has been accessed from the outside, and successfully extracted.<br>Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Particular, key data, information and blueprint conducive to the organization capability to gain and retain a commercial or geopolitical advantage has been accessed, and their content potentially used by competitors or other adversaries.<br>Small and mostly inconsequential to day to day operations, but noticed. |
 | Leverage | Dwelling<br>Elevation of privilege<br>Spoofing<br>Information Disclosure | Active or passive extended presence in the target, which performs adversarial operations continuously.<br>Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Lateral Movement | Techniques that enable an adversary to horizontally access and control other remote systems. |
+| Kill chain | Lateral Movement | Techniques that enable an adversary to horizontally access and control other remote systems. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1210` | [Exploitation of Remote Services](https://attack.mitre.org/techniques/T1210) | Adversaries may exploit remote services to gain unauthorized access to internal systems once inside of a network. Exploitation of a software vulnerability occurs when an adversary takes advantage of a programming error in a program, service, or within the operating system software or kernel itself to execute adversary-controlled code. A common goal for post-compromise exploitation of remote services is for lateral movement to enable access to a remote system.  An adversary may need to determine if the remote system is in a vulnerable state, which may be done through [Network Service Discovery](https://attack.mitre.org/techniques/T1046) or other Discovery methods looking for common, vulnerable software that may be deployed in the network, the lack of certain patches that may indicate vulnerabilities,  or security software that may be used to detect or contain remote exploitation. Servers are likely a high value target for lateral movement exploitation, but endpoint systems may also be at risk if they provide an advantage or access to additional resources.  There are several well-known vulnerabilities that exist in common services such as SMB(Citation: CIS Multiple SMB Vulnerabilities) and RDP(Citation: NVD CVE-2017-0176) as well as applications that may be used within internal networks such as MySQL(Citation: NVD CVE-2016-6662) and web server services.(Citation: NVD CVE-2014-7169)(Citation: Ars Technica VMWare Code Execution Vulnerability 2021) Additionally, there have been a number of vulnerabilities in VMware vCenter installations, which may enable threat actors to move laterally from the compromised vCenter server to virtual machines or even to ESXi hypervisors.(Citation: Broadcom VMSA-2024-0019)  Depending on the permissions level of the vulnerable remote service an adversary may achieve [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068) as a result of lateral movement exploitation as well. |
-| `T1534` | [Internal Spearphishing](https://attack.mitre.org/techniques/T1534) | After they already have access to accounts or systems within the environment, adversaries may use internal spearphishing to gain access to additional information or compromise other users within the same organization. Internal spearphishing is multi-staged campaign where a legitimate account is initially compromised either by controlling the user's device or by compromising the account credentials of the user. Adversaries may then attempt to take advantage of the trusted internal account to increase the likelihood of tricking more victims into falling for phish attempts, often incorporating [Impersonation](https://attack.mitre.org/techniques/T1684/001).(Citation: Trend Micro - Int SP)  For example, adversaries may leverage [Spearphishing Attachment](https://attack.mitre.org/techniques/T1566/001) or [Spearphishing Link](https://attack.mitre.org/techniques/T1566/002) as part of internal spearphishing to deliver a payload or redirect to an external site to capture credentials through [Input Capture](https://attack.mitre.org/techniques/T1056) on sites that mimic login interfaces.  Adversaries may also leverage internal chat apps, such as Microsoft Teams, to spread malicious content or engage users in attempts to capture sensitive information and/or credentials.(Citation: Int SP - chat apps) |
-| `T1570` | [Lateral Tool Transfer](https://attack.mitre.org/techniques/T1570) | Adversaries may transfer tools or other files between systems in a compromised environment. Once brought into the victim environment (i.e., [Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105)) files may then be copied from one system to another to stage adversary tools or other files over the course of an operation.  Adversaries may copy files between internal victim systems to support lateral movement using inherent file sharing protocols such as file sharing over [SMB/Windows Admin Shares](https://attack.mitre.org/techniques/T1021/002) to connected network shares or with authenticated connections via [Remote Desktop Protocol](https://attack.mitre.org/techniques/T1021/001).(Citation: Unit42 LockerGoga 2019)  Files can also be transferred using native or otherwise present tools on the victim system, such as scp, rsync, curl, sftp, and [ftp](https://attack.mitre.org/software/S0095). In some cases, adversaries may be able to leverage [Web Service](https://attack.mitre.org/techniques/T1102)s such as Dropbox or OneDrive to copy files from one machine to another via shared, automatically synced folders.(Citation: Dropbox Malware Sync) |
-| `T1563` | [Remote Service Session Hijacking](https://attack.mitre.org/techniques/T1563) | Adversaries may take control of preexisting sessions with remote services to move laterally in an environment. Users may use valid credentials to log into a service specifically designed to accept remote connections, such as telnet, SSH, and RDP. When a user logs into a service, a session will be established that will allow them to maintain a continuous interaction with that service.  Adversaries may commandeer these sessions to carry out actions on remote systems. [Remote Service Session Hijacking](https://attack.mitre.org/techniques/T1563) differs from use of [Remote Services](https://attack.mitre.org/techniques/T1021) because it hijacks an existing session rather than creating a new session using [Valid Accounts](https://attack.mitre.org/techniques/T1078).(Citation: RDP Hijacking Medium)(Citation: Breach Post-mortem SSH Hijack) |
-| `T1550` | [Use Alternate Authentication Material](https://attack.mitre.org/techniques/T1550) | Adversaries may use alternate authentication material, such as password hashes, Kerberos tickets, and application access tokens, in order to move laterally within an environment and bypass normal system access controls.   Authentication processes generally require a valid identity (e.g., username) along with one or more authentication factors (e.g., password, pin, physical smart card, token generator, etc.). Alternate authentication material is legitimately generated by systems after a user or application successfully authenticates by providing a valid identity and the required authentication factor(s). Alternate authentication material may also be generated during the identity creation process.(Citation: NIST Authentication)(Citation: NIST MFA)  Caching alternate authentication material allows the system to verify an identity has successfully authenticated without asking the user to reenter authentication factor(s). Because the alternate authentication must be maintained by the system—either in memory or on disk—it may be at risk of being stolen through [Credential Access](https://attack.mitre.org/tactics/TA0006) techniques. By stealing alternate authentication material, adversaries are able to bypass system access controls and authenticate to systems without knowing the plaintext password or any additional authentication factors. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Microsoft::Teams | Microsoft Teams communication and collaboration platform |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| File Sharing | Cloud file sharing and storage services |
+| Remote Access | Remote access solutions (non-VPN) |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1210`](https://attack.mitre.org/techniques/T1210) | Exploitation of Remote Services | Lateral Movement | *No rule* | Adversaries may exploit remote services to gain unauthorized access to internal systems once inside of a network. |
+| [`T1534`](https://attack.mitre.org/techniques/T1534) | Internal Spearphishing | Lateral Movement | *No rule* | After they already have access to accounts or systems within the environment, adversaries may use internal spearphishing to gain access to additional information or compromise other users within the same organization. |
+| [`T1550`](https://attack.mitre.org/techniques/T1550) | Use Alternate Authentication Material | Lateral Movement | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may use alternate authentication material, such as password hashes, Kerberos tickets, and application access tokens, in order to move laterally within an environment and bypass normal system access controls. |
+| [`T1563`](https://attack.mitre.org/techniques/T1563) | Remote Service Session Hijacking | Lateral Movement | *No rule* | Adversaries may take control of preexisting sessions with remote services to move laterally in an environment. |
+| [`T1570`](https://attack.mitre.org/techniques/T1570) | Lateral Tool Transfer | Lateral Movement | *No rule* | Adversaries may transfer tools or other files between systems in a compromised environment. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Lateral Movement"
-cc9003f7_a9e3_4407_a1ca_d514af469787{{"Lateral movement via a<br>compromised Teams<br>account"}}
-end
-subgraph "Delivery"
-06c60af1_5fa8_493c_bf9b_6b2e215819f1{{"Social engineering<br>attack using Microsoft<br>Teams"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-subgraph "Execution"
-b663b684_a80f_4570_89b6_2f7faa16fece{{"Abuse of Microsoft<br>Office Applications"}}
-end
-cc9003f7_a9e3_4407_a1ca_d514af469787 -->|succeeds| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-cc9003f7_a9e3_4407_a1ca_d514af469787 -->|enabling| b663b684_a80f_4570_89b6_2f7faa16fece
-b663b684_a80f_4570_89b6_2f7faa16fece -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Lateral movement via a compromised Teams account
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Delivery"]
+        thr2{{"Social engineering attack<br>using Microsoft Teams"}}
+        thr4{{"Spearphishing Attachment"}}
+    end
+    subgraph lane2["Execution"]
+        thr3{{"Abuse of Microsoft Office<br>Applications"}}
+    end
+    subgraph lane3["Lateral Movement"]
+        thr1{{"Lateral movement via a<br>compromised Teams account"}}
+    end
+    thr2 -->|"precedes"| thr1
+    thr3 -.->|"enabled"| thr1
+    thr4 -->|"precedes"| thr3
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### succeeds -> [Social engineering attack using Microsoft Teams](social-engineering-attack-using-microsoft-teams.md) (`06c60af1-5fa8-493c-bf9b-6b2e215819f1`) (`sequence::succeeds`)
-Adversaries are using compromised Microsoft 365 tenants to create technical
-support-themed domains and send tech support lures via Microsoft Teams,
-attempting to trick users of the targeted organizations using social engineering.
 
-- **Target UUID**: `06c60af1-5fa8-493c-bf9b-6b2e215819f1`
-#### enabling -> [Abuse of Microsoft Office Applications](abuse-of-microsoft-office-applications.md) (`b663b684-a80f-4570-89b6-2f7faa16fece`) (`support::enabling`)
-Can be a factor that allows attackers to use credential theft and lateral mobility 
-techniques, as Microsoft Office applications can be used to share malicious files 
-and gain access to Teams accounts.
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; dotted line = support.
 
-- **Target UUID**: `b663b684-a80f-4570-89b6-2f7faa16fece`
+### Chaining relations
+
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `succeeds` | [Social engineering attack using Microsoft Teams](social-engineering-attack-using-microsoft-teams.md) | sequence | Adversaries are using compromised Microsoft 365 tenants to create technical support-themed domains and send tech support lures via Microsoft Teams, attempting to trick users of the targeted organizations using social engineering. |
+| `enabling` | [Abuse of Microsoft Office Applications](abuse-of-microsoft-office-applications.md) | support | Can be a factor that allows attackers to use credential theft and lateral mobility techniques, as Microsoft Office applications can be used to share malicious files and gain access to Teams accounts. |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.csoonline.com/article/575349/researchers-show-ways-to-abuse-microsoft-teams-accounts-for-lateral-movement.html](https://www.csoonline.com/article/575349/researchers-show-ways-to-abuse-microsoft-teams-accounts-for-lateral-movement.html) |
+| Public | 2 | [https://learn.microsoft.com/en-us/defender-for-identity/understand-lateral-movement-paths](https://learn.microsoft.com/en-us/defender-for-identity/understand-lateral-movement-paths) |
+| Public | 3 | [https://www.linkedin.com/pulse/attackers-leveraging-microsoft-teams-defaults-quick-assist-p1u5c](https://www.linkedin.com/pulse/attackers-leveraging-microsoft-teams-defaults-quick-assist-p1u5c) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `cc9003f7-a9e3-4407-a1ca-d514af469787` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-04-01` |
+| Modified | `2025-04-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

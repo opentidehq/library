@@ -1,24 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Host information gathering in Linux systems
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `4f0f3e9c-8d61-422c-9c13-809aa75cab59` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-08-06` |
-| Modified | `2025-08-07` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-08-07 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.geeksforgeeks.org/linux-unix/kali-linux-information-gathering-tools](https://www.geeksforgeeks.org/linux-unix/kali-linux-information-gathering-tools)
-- **2**: [https://www.redhat.com/en/blog/linux-system-info-commands](https://www.redhat.com/en/blog/linux-system-info-commands)
-- **3**: [https://medium.com/@velmuruganofficial/top-15-advanced-and-best-information-gathering-tools-67f07550e502](https://medium.com/@velmuruganofficial/top-15-advanced-and-best-information-gathering-tools-67f07550e502)
-- **4**: [https://www.geeksforgeeks.org/linux-unix/sparta-tool-in-kali-linux](https://www.geeksforgeeks.org/linux-unix/sparta-tool-in-kali-linux)
-
-## Description
 Host information gathering in Linux can be a part of a reconnaissance
 process, allowing threat actors to understand the target system details and
 configuration, collect valuable information and identify potential
@@ -50,7 +35,7 @@ vulnerabilities on the host.
   to retrieve information about memory and disk usage. With other commands
   like `df`, `fdisk`, or `mount` they can check the system storage and to
   find the disks attached to the system ref [2], [3].  
-- Whois lookup: a threat actor can perform the command `whois` <domain_name>
+- Whois lookup: a threat actor can perform the command `whois` &lt;domain_name>
   to retrieve which are the registered domains in the database record on
   the host.
 - Name server lookup: a threat actor can use `nslookup` on Linux to get the
@@ -82,29 +67,128 @@ vulnerabilities on the host.
   collection of information, for example scan of IP ranges, network and
   domain names ref [4].
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Reconnaissance |
+| Surface | Linux, Windows::Desktop |
+| ATT&CK | [`T1082`](https://attack.mitre.org/techniques/T1082) System Information Discovery |
+| Detection coverage | None |
 
-## Terrain
-A threat actor needs an initial access to a Linux system.
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Linux**
-> Linux-based operating systems (all distributions)
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [References](#references) · [Metadata](#metadata)
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+## Assessment
 
-## Threat Assessment
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** A threat actor needs an initial access to a Linux system.
+
+**Kill chain** (phase 1 of 18, stage Initial Foothold): **Reconnaissance** → Weaponization → Delivery …
+
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>this threat"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc1 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc1 current
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector.
+
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Data Breach<br>Identity Theft | Non-public information has been accessed from the outside, and successfully extracted.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships. |
 | Leverage | Information Disclosure | Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Reconnaissance | Researching, identifying and selecting targets using active or passive reconnaissance. |
+| Kill chain | Reconnaissance | Researching, identifying and selecting targets using active or passive reconnaissance. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Linux | Linux-based operating systems (all distributions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1082`](https://attack.mitre.org/techniques/T1082) | System Information Discovery | Discovery | *No rule* | An adversary may attempt to get detailed information about the operating system and hardware, including version, patches, hotfixes, service packs, and architecture. |
+
+## References
+
+| Kind | Key | Reference |
 | --- | --- | --- |
-| `T1082` | [System Information Discovery](https://attack.mitre.org/techniques/T1082) | An adversary may attempt to get detailed information about the operating system and hardware, including version, patches, hotfixes, service packs, and architecture. Adversaries may use this information to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions. This behavior is distinct from [Local Storage Discovery](https://attack.mitre.org/techniques/T1680) which is an adversary's discovery of local drive, disks and/or volumes.  Tools such as [Systeminfo](https://attack.mitre.org/software/S0096) can be used to gather detailed system information. If running with privileged access, a breakdown of system data can be gathered through the <code>systemsetup</code> configuration tool on macOS. Adversaries may leverage a [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) on network devices to gather detailed system information (e.g. <code>show version</code>).(Citation: US-CERT-TA18-106A) On ESXi servers, threat actors may gather system information from various esxcli utilities, such as `system hostname get` and `system version get`.(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)(Citation: Varonis)  Infrastructure as a Service (IaaS) cloud providers such as AWS, GCP, and Azure allow access to instance and virtual machine information via APIs. Successful authenticated API calls can return data such as the operating system platform and status of a particular instance or the model view of a virtual machine.(Citation: Amazon Describe Instance)(Citation: Google Instances Resource)(Citation: Microsoft Virutal Machine API)  [System Information Discovery](https://attack.mitre.org/techniques/T1082) combined with information gathered from other forms of discovery and reconnaissance can drive payload development and concealment.(Citation: OSX.FairyTale)(Citation: 20 macOS Common Tools and Techniques) |
+| Public | 1 | [https://www.geeksforgeeks.org/linux-unix/kali-linux-information-gathering-tools](https://www.geeksforgeeks.org/linux-unix/kali-linux-information-gathering-tools) |
+| Public | 2 | [https://www.redhat.com/en/blog/linux-system-info-commands](https://www.redhat.com/en/blog/linux-system-info-commands) |
+| Public | 3 | [https://medium.com/@velmuruganofficial/top-15-advanced-and-best-information-gathering-tools-67f07550e502](https://medium.com/@velmuruganofficial/top-15-advanced-and-best-information-gathering-tools-67f07550e502) |
+| Public | 4 | [https://www.geeksforgeeks.org/linux-unix/sparta-tool-in-kali-linux](https://www.geeksforgeeks.org/linux-unix/sparta-tool-in-kali-linux) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `4f0f3e9c-8d61-422c-9c13-809aa75cab59` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-08-06` |
+| Modified | `2025-08-07` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->
