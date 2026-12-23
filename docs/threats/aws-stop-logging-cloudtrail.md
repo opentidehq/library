@@ -1,22 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # AWS Stop Logging CloudTrail
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `d370aaea-c3e5-4d58-a6c9-3d1a7ffe50e3` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2024-10-31` |
-| Modified | `2024-10-31` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2024-10-31 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://securitylabs.datadoghq.com/cloud-security-atlas/attacks/stopping-cloudtrail-trail/](https://securitylabs.datadoghq.com/cloud-security-atlas/attacks/stopping-cloudtrail-trail/)
-- **2**: [https://research.splunk.com/cloud/0b78a8f9-1d31-4d23-85c8-56ad13d5b4c1/](https://research.splunk.com/cloud/0b78a8f9-1d31-4d23-85c8-56ad13d5b4c1/)
-
-## Description
 ### AWS Stop Logging CloudTrail Threat
 
 The "AWS Stop Logging CloudTrail" threat is a malicious action where an attacker 
@@ -74,30 +61,127 @@ allowing malicious activities to proceed without observation. The impact of this
 evasion tactic is significant, as it can severely hamper incident response and forensic 
 investigations by obscuring the attacker's actions.
 
-## Criticality
-**Low** - A Low priority incident is unlikely to affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Low |
+| Severity | Moderate incident |
+| Kill chain | Defense Evasion |
+| Surface | AWS, AWS::Compute::EC2 |
+| ATT&CK | [`T1562.008`](https://attack.mitre.org/techniques/T1562/008) Impair Defenses: Disable or Modify Cloud Logs |
+| Detection coverage | None |
 
-## Terrain
-A threat actor requires authenticated access with permissions 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Low**. A Low priority incident is unlikely to affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** A threat actor requires authenticated access with permissions 
 cloudtrail:StopLogging to execute the StopLogging API call.
 
-## Surface
-> **AWS**
-> Amazon Web Services cloud platform
+**Kill chain** (phase 7 of 18, stage Initial Foothold): … Exploitation → Persistence → **Defense Evasion** → Command & Control → Pivoting …
 
-> **AWS::Compute::EC2**
-> Amazon Elastic Compute Cloud (virtual servers)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>this threat"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc7 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc7 current
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-## Threat Assessment
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector.
+
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Impairement<br>Lose Capabilities | Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss. |
 | Leverage | Log tampering<br>Modify configuration<br>Repudiation | Log tampering or modification<br>Modify configuration or services<br>Threat action aimed at performing prohibited operations in a system that lacks the ability to trace the operations. |
 | Viability | Unlikely | Improbable (improbably) - 20-45% |
-| Kill Chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
+| Kill chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| AWS | Amazon Web Services cloud platform |
+| AWS::Compute::EC2 | Amazon Elastic Compute Cloud (virtual servers) |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1562.008`](https://attack.mitre.org/techniques/T1562/008) | Impair Defenses: Disable or Modify Cloud Logs | Defense Evasion | *No rule* | An adversary may disable or modify cloud logging capabilities and integrations to limit what data is collected on their activities and avoid detection. |
+
+## References
+
+| Kind | Key | Reference |
 | --- | --- | --- |
-| `T1562.008` | [Impair Defenses: Disable or Modify Cloud Logs](https://attack.mitre.org/techniques/T1562/008) | An adversary may disable or modify cloud logging capabilities and integrations to limit what data is collected on their activities and avoid detection. Cloud environments allow for collection and analysis of audit and application logs that provide insight into what activities a user does within the environment. If an adversary has sufficient permissions, they can disable or modify logging to avoid detection of their activities.  For example, in AWS an adversary may disable CloudWatch/CloudTrail integrations prior to conducting further malicious activity.(Citation: Following the CloudTrail: Generating strong AWS security signals with Sumo Logic) They may alternatively tamper with logging functionality – for example, by removing any associated SNS topics, disabling multi-region logging, or disabling settings that validate and/or encrypt log files.(Citation: AWS Update Trail)(Citation: Pacu Detection Disruption Module) In Office 365, an adversary may disable logging on mail collection activities for specific users by using the `Set-MailboxAuditBypassAssociation` cmdlet, by disabling M365 Advanced Auditing for the user, or by downgrading the user’s license from an Enterprise E5 to an Enterprise E3 license.(Citation: Dark Reading Microsoft 365 Attacks 2021) |
+| Public | 1 | [https://securitylabs.datadoghq.com/cloud-security-atlas/attacks/stopping-cloudtrail-trail/](https://securitylabs.datadoghq.com/cloud-security-atlas/attacks/stopping-cloudtrail-trail/) |
+| Public | 2 | [https://research.splunk.com/cloud/0b78a8f9-1d31-4d23-85c8-56ad13d5b4c1/](https://research.splunk.com/cloud/0b78a8f9-1d31-4d23-85c8-56ad13d5b4c1/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `d370aaea-c3e5-4d58-a6c9-3d1a7ffe50e3` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2024-10-31` |
+| Modified | `2024-10-31` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

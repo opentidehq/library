@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Detection rules](README.md)
+
 # RBA_RR - WIN base64 encoded powershell payload
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `0be66eea-4ae4-4544-811b-52651e20d744` |
-| Schema | `rule::1.0` |
-| Version | `6` |
-| Created | `2024-05-16` |
-| Modified | `2026-06-22` |
-| TLP | clear (`TLP:CLEAR`) |
-| Author | ec-digit-catch@ec.europa.eu |
+*Detection rule · `rule::1.0` · version 6 · modified 2026-06-22 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules/blob/main/Defender%20For%20Endpoint/PowerShellEncodedReconActivities.md](https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules/blob/main/Defender%20For%20Endpoint/PowerShellEncodedReconActivities.md)
-- **2**: [https://kqlquery.com/posts/hunting-encoded-powershell/](https://kqlquery.com/posts/hunting-encoded-powershell/)
-- **3**: [https://github.com/Javelinblog/PowerShell-Encoded-Commands-Tool/tree/main?tab=readme-ov-file](https://github.com/Javelinblog/PowerShell-Encoded-Commands-Tool/tree/main?tab=readme-ov-file)
-
-## Description
 Detect base64 encoded PowerShell payload that could be used to launch 
 a process or a script.
 The detection applies up to 2 levels of encoded payload (a first payload 
@@ -48,30 +34,66 @@ CATCH uses SOC_LT_289_WIN_reviewed_base64_encoded_payload-exclude.csv
 to filter legitimate or benign base64 encoded payloads used by PowerShell 
 on EC Windows devices.
 
-## Status
-| Field | Value |
+| Property | Value |
 | --- | --- |
-| Status (sentinel) | `PRODUCTION` |
-| Status (splunk) | `PRODUCTION` |
-| Severity | `High` |
+| Severity | High |
+| Detection model | [Powershell encoded payload to start new process](../objectives/powershell-encoded-payload-to-start-new-process.md) |
+| ATT&CK | [`T1027.010`](https://attack.mitre.org/techniques/T1027/010) Obfuscated Files or Information: Command Obfuscation (inherited)<br>[`T1059`](https://attack.mitre.org/techniques/T1059) Command and Scripting Interpreter (inherited)<br>[`T1059.001`](https://attack.mitre.org/techniques/T1059/001) Command and Scripting Interpreter: PowerShell (inherited)<br>[`T1140`](https://attack.mitre.org/techniques/T1140) Deobfuscate/Decode Files or Information (inherited)<br>[`T1068`](https://attack.mitre.org/techniques/T1068) Exploitation for Privilege Escalation (inherited) |
+| Platforms | Microsoft Sentinel: `PRODUCTION` (never deployed: platform not enabled)<br>Splunk Enterprise Security: `PRODUCTION` (never deployed: platform not enabled) |
 
-## Detection model
-- **Objective**: [Powershell encoded payload to start new process](../objectives/powershell-encoded-payload-to-start-new-process.md) (`bfeb24bf-8a17-4ccc-8aec-91721743153d`)
+**On this page:** [Deployment](#deployment) · [Platform configuration](#platform-configuration) · [Response](#response) · [ATT&CK techniques](#attck-techniques) · [Detection coverage](#detection-coverage) · [References](#references) · [Metadata](#metadata)
 
-## Response
+## Deployment
 
-- **Alert severity**: High
+What `opentide deploy` does with this rule: each platform block's status, the runs that act on it, and the tenants they reach.
 
-## Platform configurations
-<details><summary>sentinel</summary>
+| Platform | Status | Deployed by | Tenants | Block enabled |
+| --- | --- | --- | --- | --- |
+| Microsoft Sentinel | `PRODUCTION` | never deployed: platform not enabled | no tenant configured | yes |
+| Splunk Enterprise Security | `PRODUCTION` | never deployed: platform not enabled | no tenant configured | yes |
 
-- **Enabled**: `True`
-- **Status**: `PRODUCTION`
-- **Entity mapping**: Process: CommandLine -> command_line
-- **Entity mapping**: Host: HostName -> src_host, DnsDomain -> src_nt_domain
-- **Entity mapping**: Account: Name -> src_user
+- `PRODUCTION` (strategy `RELEASE`): Deployed in active production environment, potentially raising alerts
 
-```sql
+> [!WARNING]
+> Microsoft Sentinel is not enabled in this workspace: no run deploys this block.
+
+> [!WARNING]
+> Splunk Enterprise Security is not enabled in this workspace: no run deploys this block.
+
+```mermaid
+flowchart LR
+    accTitle: Deployment map of RBA_RR - WIN base64 encoded powershell payload
+    accDescr: The platforms the rule deploys to, at their status, and the tenants each run reaches.
+    subgraph lane1["Detection rule"]
+        rul1["RBA_RR - WIN base64<br>encoded powershell payload"]
+    end
+    subgraph lane2["Platforms"]
+        plt1[("Microsoft Sentinel<br>PRODUCTION")]
+        plt2[("Splunk Enterprise Security<br>PRODUCTION")]
+    end
+    rul1 -.-> plt1
+    rul1 -.-> plt2
+    classDef rule fill:#e9f7ef,stroke:#067647,color:#053321
+    classDef platform fill:#f2f4f7,stroke:#475467,color:#101828
+    classDef focus stroke-width:3px
+    class rul1 rule
+    class plt1,plt2 platform
+    class rul1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* rectangle = detection rule; cylinder = platform; bold outline = this page. *Lines:* dotted line = not deployed: no run takes this status or tenant.
+
+## Platform configuration
+
+### Microsoft Sentinel
+
+Status `PRODUCTION` · never deployed: platform not enabled · tenants: no tenant configured
+
+**`query`** (KQL)
+
+```kql
 let Base64EncodedPS = (
 _GetWatchlist('CSIRC_WL_005')
 | project command_line);
@@ -110,15 +132,48 @@ SecurityEvent
 | extend description = strcat("command_line=\"",command_line,"\" src_host=\"",src_host,"\" src_user=\"",src_user,"\" user_type=\"",user_type,"\" signature=\"",signature,"\" src_nt_domain=\"",src_nt_domain,"\" process=\"",process,"\" parent_process=\"",parent_process,"\" alert_description=\" suspicious bases64 encoded PowerShell Payload launched by ",src_user," from ",src_host,"\"")
 ```
 
+| Setting | Value | Description |
+| --- | --- | --- |
+| `name` | RBA_RR - WIN base64 encoded powershell payload | Platform-specific rule name. |
+| `scheduling.frequency` | `1h` | Duration: ISO 8601, or shorthand converted to ISO 8601. |
+| `scheduling.lookback` | `1h` | Duration: ISO 8601, or shorthand converted to ISO 8601. |
+| `alert.description` | `{{description}}` | Alert description format. |
+| `alert.suppression` | `false` | `false` disables suppression and sends a one-hour duration. |
+| `alert.create_incident` | `true` | Whether a firing alert opens an incident. |
+| `trigger.operator` | `GreaterThan` | Sentinel trigger operator. |
+| `trigger.threshold` | `1` | Sentinel trigger threshold. |
+| `grouping.event` | `AlertPerResult` | Sentinel `aggregationKind`. `SingleAlert` groups events into one alert. `AlertPerResult` emits one alert per row. |
+| `grouping.alert.enabled` | `false` | Group alerts into one incident. |
+| `entities[0].entity` | `Process` | Sentinel entity type (`Account`, `Host`, `IP`, `URL`, …). |
+| `entities[1].entity` | `Host` | Sentinel entity type (`Account`, `Host`, `IP`, `URL`, …). |
+| `entities[2].entity` | `Account` | Sentinel entity type (`Account`, `Host`, `IP`, `URL`, …). |
 
-</details>
+**`entities[0].mappings`**: Column bindings for that entity.
 
-<details><summary>splunk</summary>
+| `identifier` | `column` |
+| --- | --- |
+| `CommandLine` | `command_line` |
 
-- **Enabled**: `True`
-- **Status**: `PRODUCTION`
+**`entities[1].mappings`**: Column bindings for that entity.
 
-```sql
+| `identifier` | `column` |
+| --- | --- |
+| `HostName` | `src_host` |
+| `DnsDomain` | `src_nt_domain` |
+
+**`entities[2].mappings`**: Column bindings for that entity.
+
+| `identifier` | `column` |
+| --- | --- |
+| `Name` | `src_user` |
+
+### Splunk Enterprise Security
+
+Status `PRODUCTION` · never deployed: platform not enabled · tenants: no tenant configured
+
+**`query`** (SPL): The search the rule runs, in SPL.
+
+```spl
 `win_security_logs` 
     AND TERM(EventID=4688)
     AND NewProcessName IN ("C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe")
@@ -151,28 +206,108 @@ SecurityEvent
 | `soc_macro_ctime_utc(lt)`
 ```
 
+| Setting | Value | Description |
+| --- | --- | --- |
+| `name` | RBA_RR - WIN base64 encoded powershell payload | Platform-specific rule name. |
+| `scheduling.schedule.frequency` | `15m` | `Nm`, `Nh`, or `Nd` (`5m`, `1h`, `1d`). |
+| `scheduling.timerange.lookback` | `15m` | `Nm`, `Nh`, or `Nd`. |
+| `trigger.throttling.fields` | `host`, `src_user`, `CommandLine` | `alert.suppress.fields`, joined with commas. |
+| `trigger.throttling.duration` | `2h` | `alert.suppress.period`. |
+| `actions.risk.message` | `Suspicious PowerShell Encoded Payload ($matching_pattern$) launched by $src_user$ on $orig_host$` | `action.risk.param._risk_message`. |
 
-</details>
+**`actions.risk.risk_objects`**: Each item requires `field` (string), `type` (string), and `score` (int).
 
-## Coverage
-```mermaid
-flowchart TB
-subgraph "Objectives"
-bfeb24bf_8a17_4ccc_8aec_91721743153d(["Powershell encoded<br>payload to start new<br>process"])
-end
-subgraph "Threats"
-bdc58fee_8da6_4fc9_8fbd_30f8fd156bc7{{"Powershell with encoded<br>payload passed to<br>cmdline"}}
-end
-subgraph "Signals"
-cf9c69a2_9317_4f0f_9506_fbeeb1c73ff0(("Powershell encoded<br>payload to start new<br>process"))
-end
-0be66eea_4ae4_4544_811b_52651e20d744["RBA_RR - WIN base64<br>encoded powershell<br>payload"]
-bdc58fee_8da6_4fc9_8fbd_30f8fd156bc7 -->|covers| bfeb24bf_8a17_4ccc_8aec_91721743153d
-bfeb24bf_8a17_4ccc_8aec_91721743153d --> cf9c69a2_9317_4f0f_9506_fbeeb1c73ff0
-bfeb24bf_8a17_4ccc_8aec_91721743153d -->|implements| 0be66eea_4ae4_4544_811b_52651e20d744
-```
-## Related objects
-| Type | Name | Direction | Relation |
+| `field` | `type` | `score` |
+| --- | --- | --- |
+| `src_user` | `user` | `10` |
+| `host` | `system` | `10` |
+
+**`actions.risk.threat_objects`**: Each item requires `field` (string) and `type` (string).
+
+| `field` | `type` |
+| --- | --- |
+| `CommandLine` | `command` |
+
+## Response
+
+| Property | Value |
+| --- | --- |
+| Alert severity | High |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Summary |
 | --- | --- | --- | --- |
-| Objective | [Powershell encoded payload to start new process](../objectives/powershell-encoded-payload-to-start-new-process.md) (`bfeb24bf-8a17-4ccc-8aec-91721743153d`) | Upstream | objective |
-| Threat | [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) (`bdc58fee-8da6-4fc9-8fbd-30f8fd156bc7`) | Upstream | threat |
+| [`T1059`](https://attack.mitre.org/techniques/T1059) | Command and Scripting Interpreter *(inherited)* | Execution | Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. |
+| [`T1059.001`](https://attack.mitre.org/techniques/T1059/001) | Command and Scripting Interpreter: PowerShell *(inherited)* | Execution | Adversaries may abuse PowerShell commands and scripts for execution. |
+| [`T1068`](https://attack.mitre.org/techniques/T1068) | Exploitation for Privilege Escalation *(inherited)* | Privilege Escalation | Adversaries may exploit software vulnerabilities in an attempt to elevate privileges. |
+| [`T1027.010`](https://attack.mitre.org/techniques/T1027/010) | Obfuscated Files or Information: Command Obfuscation *(inherited)* | Stealth | Adversaries may obfuscate content during command execution to impede detection. |
+| [`T1140`](https://attack.mitre.org/techniques/T1140) | Deobfuscate/Decode Files or Information *(inherited)* | Stealth | Adversaries may use [Obfuscated Files or Information](https://attack.mitre.org/techniques/T1027) to hide artifacts of an intrusion from analysis. |
+
+## Detection coverage
+
+```mermaid
+flowchart LR
+    accTitle: Detection coverage of RBA_RR - WIN base64 encoded powershell payload
+    accDescr: Threat vectors on the left are detected by the objectives, signals and rules to their right.
+    subgraph lane1["Threat vectors"]
+        thr1{{"Powershell with encoded<br>payload passed to cmdline"}}
+    end
+    subgraph lane2["Detection objectives"]
+        obj1(["Powershell encoded payload<br>to start new process"])
+    end
+    subgraph lane3["Signals"]
+        sig1(("Powershell encoded payload<br>to start new process"))
+    end
+    subgraph lane4["Detection rules"]
+        rul1["RBA_RR - WIN base64<br>encoded powershell payload"]
+    end
+    thr1 --> obj1
+    obj1 --> sig1
+    sig1 --> rul1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef objective fill:#fff4e5,stroke:#b54708,color:#3d1d02
+    classDef signal fill:#eaf2fd,stroke:#1d4ed8,color:#0b1f4d
+    classDef rule fill:#e9f7ef,stroke:#067647,color:#053321
+    classDef focus stroke-width:3px
+    class thr1 threat
+    class obj1 objective
+    class sig1 signal
+    class rul1 rule
+    class rul1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* hexagon = threat vector; stadium = detection objective; circle = detection signal; rectangle = detection rule; bold outline = this page.
+
+### Related objects
+
+| Type | Object | Direction |
+| --- | --- | --- |
+| Threat | [Powershell with encoded payload passed to cmdline](../threats/powershell-with-encoded-payload-passed-to-cmdline.md) | Upstream |
+| Objective | [Powershell encoded payload to start new process](../objectives/powershell-encoded-payload-to-start-new-process.md) | Upstream |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules/blob/main/Defender%20For%20Endpoint/PowerShellEncodedReconActivities.md](https://github.com/Bert-JanP/Hunting-Queries-Detection-Rules/blob/main/Defender%20For%20Endpoint/PowerShellEncodedReconActivities.md) |
+| Public | 2 | [https://kqlquery.com/posts/hunting-encoded-powershell/](https://kqlquery.com/posts/hunting-encoded-powershell/) |
+| Public | 3 | [https://github.com/Javelinblog/PowerShell-Encoded-Commands-Tool/tree/main?tab=readme-ov-file](https://github.com/Javelinblog/PowerShell-Encoded-Commands-Tool/tree/main?tab=readme-ov-file) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `0be66eea-4ae4-4544-811b-52651e20d744` |
+| Schema | `rule::1.0` |
+| Version | `6` |
+| Created | `2024-05-16` |
+| Modified | `2026-06-22` |
+| TLP | clear (`TLP:CLEAR`) |
+| Author | ec-digit-catch@ec.europa.eu |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

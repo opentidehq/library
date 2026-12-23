@@ -1,6 +1,277 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Azure - Modify federation trust to accept externally signed tokens
 
+*Threat vector · `threat::1.0` · version 4 · modified 2025-01-01 · TLP:CLEAR*
+
+Once they acquired sufficient priviledges,attackers add their own certificate as 
+a trusted entity in the domain either by adding a new federation trust to 
+an existing tenant or modifying the properties of an existing federation 
+trust. As a result, any SAML token they create and sign will be valid for 
+the identity of their choosing. This attack may be performed as an alternative
+to the Golden SAML attack to gain persistent access without having to sign 
+the SAML response at each access request, while needing the same amount of control 
+over the ADFS server.
+
+| Property | Value |
+| --- | --- |
+| Criticality | Emergency |
+| Severity | National cyber emergency |
+| Kill chain | Lateral Movement |
+| Surface | Azure::Security::Entra ID, Active Directory::Federation Services, AWS::Security::IAM, Entra ID, Security::SAML |
+| Actors | [Enterprise] APT29, UNC2452 |
+| ATT&CK | [`T1484.002`](https://attack.mitre.org/techniques/T1484/002) Domain or Tenant Policy Modification: Trust Modification |
+| Detection coverage | None |
+
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: Emergency**. An Emergency priority incident poses an imminent threat to the provision of wide-scale critical infrastructure services, national government stability, or human lives.
+
+**Terrain:** Attackers need to have gained administrative Azure Active Directory
+(Azure AD) privileges using compromised credentials
+
+**Kill chain** (phase 14 of 18, stage Network Propagation): … Execution → Credential Access → **Lateral Movement** → Collection → Exfiltration …
+
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound<br>+5"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Link +3"])
+        kc4(["Social Engineering<br>Social engineering without<br>attachment or URL"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Azure - External Entity<br>Access +4"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control<br>Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>Azure - Elevated Access<br>Toggle +4"])
+        kc12(["Execution<br>Changes to Azure<br>infrastructure deployed<br>through Azure CLI +1"])
+        kc13(["Credential Access<br>Azure - Valid Credentials<br>+4"])
+        kc14(["Lateral Movement<br>this threat"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Azure - Hijack Entra ID<br>Applications +1"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc14 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc14 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc3,kc4,kc6,kc8,kc11,kc12,kc13,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
+
+| Dimension | Assessment | Description |
+| --- | --- | --- |
+| Severity | National cyber emergency | A cyber attack which causes sustained disruption of (inter)national essential services or affects (inter)national national security, leading to severe economic or social consequences or to loss of life. |
+| Impact | Data Breach | Non-public information has been accessed from the outside, and successfully extracted. |
+| Leverage | Elevation of privilege<br>Spoofing | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action aimed at accessing and use of another user’s credentials, such as username and password. |
+| Viability | Almost certain | Nearly certain - 95-99% |
+| Kill chain | Lateral Movement | Techniques that enable an adversary to horizontally access and control other remote systems. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| Active Directory::Federation Services | Active Directory Federation Services (AD FS) |
+| AWS::Security::IAM | AWS Identity and Access Management |
+| Entra ID | Microsoft Entra ID (formerly Azure Active Directory) |
+| Security::SAML | Security Assertion Markup Language protocol |
+
+## Actors
+
+| Actor | ID | Source | Description |
+| --- | --- | --- | --- |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1484.002`](https://attack.mitre.org/techniques/T1484/002) | Domain or Tenant Policy Modification: Trust Modification | Privilege Escalation, Defense Impairment | *No rule* | Adversaries may add new domain trusts, modify the properties of existing domain trusts, or otherwise change the configuration of trust relationships between domains and tenants to evade defenses and/or elevate privileges.Trust details… |
+
+## Chaining
+
+```mermaid
+flowchart LR
+    accTitle: Threat chaining of Azure - Modify federation trust to accept externally signed tokens
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr4{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound"}}
+        thr6{{"Azure - Gather Victim Data"}}
+        thr7{{"Azure - Gather User<br>Information"}}
+        thr9{{"Azure - Gather Resource<br>Data"}}
+        thr31{{"Azure - Gather Application<br>Information"}}
+        thr32{{"Azure - Gather Role<br>Information"}}
+    end
+    subgraph lane2["Delivery"]
+        thr11{{"Spearphishing Link"}}
+        thr12{{"Spearphishing Attachment"}}
+        thr15{{"Spearphishing with an<br>attachment extension .rdp"}}
+        thr17{{"Social engineering attack<br>using Microsoft Teams"}}
+    end
+    subgraph lane3["Social Engineering"]
+        thr16{{"Social engineering without<br>attachment or URL"}}
+    end
+    subgraph lane4["Persistence"]
+        thr2{{"Azure - External Entity<br>Access"}}
+        thr13{{"Azure - App registration<br>persistence"}}
+        thr14{{"Azure - Key Vault<br>persistence"}}
+        thr27{{"Persistence through<br>automation runbooks in<br>Azure"}}
+        thr28{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
+    end
+    subgraph lane5["Command & Control"]
+        thr3{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
+    end
+    subgraph lane6["Privilege Escalation"]
+        thr5{{"Azure - Elevated Access<br>Toggle"}}
+        thr21{{"Azure AD Connect abuse"}}
+        thr29{{"Azure app registration -<br>privilege escalation"}}
+        thr30{{"Azure - Principal<br>Impersonation"}}
+        thr35{{"Cloud IAM role assumption"}}
+    end
+    subgraph lane7["Execution"]
+        thr22{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+        thr34{{"Code execution via custom<br>script extensions in Azure"}}
+    end
+    subgraph lane8["Credential Access"]
+        thr8{{"Azure - Valid Credentials"}}
+        thr10{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr18{{"SIM-card swapping"}}
+        thr19{{"MFA Bypass Techniques"}}
+        thr23{{"Ghost logins attempts"}}
+    end
+    subgraph lane9["Lateral Movement"]
+        thr1{{"Azure - Modify federation<br>trust to accept externally<br>signed tokens"}}
+        thr20{{"Addition of credentials to<br>OAuth applications and<br>service principals"}}
+        thr33{{"Externally controlled<br>Azure credentials added to<br>an Enterprise app or its<br>SPN"}}
+    end
+    subgraph lane10["Collection"]
+        thr24{{"Azure - Hijack Entra ID<br>Applications"}}
+        thr26{{"Perform Microsoft Entra ID<br>connectors MITM attack"}}
+    end
+    thr25{{"MS 365 admin compromised<br>account"}}
+    thr2 <-.->|"synergize"| thr1
+    thr2 <-.->|"synergize"| thr3
+    thr2 -.->|"enabled"| thr4
+    thr2 -.->|"enabled"| thr5
+    thr2 -.->|"enabled"| thr6
+    thr2 -.->|"enabled"| thr7
+    thr2 ==>|"implemented"| thr8
+    thr2 ==>|"implemented"| thr6
+    thr1 -->|"precedes"| thr9
+    thr10 -->|"precedes"| thr9
+    thr11 -->|"precedes"| thr4
+    thr12 -->|"precedes"| thr4
+    thr7 -->|"precedes"| thr5
+    thr8 -->|"precedes"| thr5
+    thr5 -->|"precedes"| thr13
+    thr5 -->|"precedes"| thr14
+    thr15 -->|"precedes"| thr7
+    thr16 -->|"precedes"| thr7
+    thr17 -->|"precedes"| thr7
+    thr12 ==>|"implemented"| thr15
+    thr16 -->|"precedes"| thr11
+    thr16 -->|"precedes"| thr12
+    thr16 -->|"precedes"| thr18
+    thr19 ==>|"implemented"| thr18
+    thr8 -->|"precedes"| thr20
+    thr8 -->|"precedes"| thr10
+    thr8 -->|"precedes"| thr21
+    thr8 -->|"precedes"| thr13
+    thr8 -->|"precedes"| thr22
+    thr8 -->|"precedes"| thr23
+    thr8 -->|"precedes"| thr24
+    thr8 -->|"precedes"| thr3
+    thr8 -->|"precedes"| thr25
+    thr8 -->|"precedes"| thr26
+    thr8 -->|"precedes"| thr27
+    thr8 -->|"precedes"| thr28
+    thr19 ==>|"implemented"| thr10
+    thr21 -.->|"enabled"| thr8
+    thr29 -->|"precedes"| thr13
+    thr29 -.->|"enabled"| thr30
+    thr29 -.->|"enabled"| thr8
+    thr29 -.->|"enabled"| thr31
+    thr30 -->|"precedes"| thr8
+    thr30 -->|"precedes"| thr31
+    thr19 ==>|"implemented"| thr23
+    thr31 -.->|"enabled"| thr32
+    thr31 -.->|"enabled"| thr4
+    thr33 -.->|"enabled"| thr31
+    thr32 -->|"precedes"| thr20
+    thr32 -->|"precedes"| thr34
+    thr32 -->|"precedes"| thr35
+    thr34 -.->|"enabled"| thr32
+    thr34 -.->|"enabled"| thr8
+    thr6 -->|"precedes"| thr12
+    thr6 -->|"precedes"| thr11
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11,thr12,thr13,thr14,thr15,thr16,thr17,thr18,thr19,thr20,thr21,thr22,thr23,thr24,thr25,thr26,thr27,thr28,thr29,thr30,thr31,thr32,thr33,thr34,thr35 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane7 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane8 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane9 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane10 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.microsoft.com/security/blog/2020/12/28/using-microsoft-365-defender-to-coordinate-protection-against-solorigate/](https://www.microsoft.com/security/blog/2020/12/28/using-microsoft-365-defender-to-coordinate-protection-against-solorigate/) |
+
 ## Metadata
+
 | Field | Value |
 | --- | --- |
 | UUID | `9bb31c65-8abd-48fc-afe3-8aca76109737` |
@@ -11,175 +282,4 @@
 | TLP | clear (`TLP:CLEAR`) |
 | Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
 
-## References
-### Public
-- **1**: [https://www.microsoft.com/security/blog/2020/12/28/using-microsoft-365-defender-to-coordinate-protection-against-solorigate/](https://www.microsoft.com/security/blog/2020/12/28/using-microsoft-365-defender-to-coordinate-protection-against-solorigate/)
-
-## Description
-Once they acquired sufficient priviledges,attackers add their own certificate as 
-a trusted entity in the domain either by adding a new federation trust to 
-an existing tenant or modifying the properties of an existing federation 
-trust. As a result, any SAML token they create and sign will be valid for 
-the identity of their choosing. This attack may be performed as an alternative
-to the Golden SAML attack to gain persistent access without having to sign 
-the SAML response at each access request, while needing the same amount of control 
-over the ADFS server.
-
-## Criticality
-**Emergency** - An Emergency priority incident poses an imminent threat to the provision of wide-scale critical infrastructure services, national government stability, or human lives.
-
-## Terrain
-Attackers need to have gained administrative Azure Active Directory
-(Azure AD) privileges using compromised credentials
-
-## Surface
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
-
-> **Active Directory::Federation Services**
-> Active Directory Federation Services (AD FS)
-
-> **AWS::Security::IAM**
-> AWS Identity and Access Management
-
-> **Entra ID**
-> Microsoft Entra ID (formerly Azure Active Directory)
-
-> **Security::SAML**
-> Security Assertion Markup Language protocol
-
-## Threat Assessment
-| Dimension | Assessment | Description |
-| --- | --- | --- |
-| Severity | National cyber emergency | A cyber attack which causes sustained disruption of (inter)national essential services or affects (inter)national national security, leading to severe economic or social consequences or to loss of life. |
-| Impact | Data Breach | Non-public information has been accessed from the outside, and successfully extracted. |
-| Leverage | Elevation of privilege<br>Spoofing | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action aimed at accessing and use of another user’s credentials, such as username and password. |
-| Viability | Almost certain | Nearly certain - 95-99% |
-| Kill Chain | Lateral Movement | Techniques that enable an adversary to horizontally access and control other remote systems. |
-
-## Actors
-| Actor | ID | Source | Description |
-| --- | --- | --- | --- |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. A significant amount of press reporting has focused on the identification of the actor(s) involved, victim organizations, possible campaign timeline, and potential impact. The US Government and cyber community have also provided detailed information on how the campaign was likely conducted and some of the malware used.  MITRE’s ATT&CK team — with the assistance of contributors — has been mapping techniques used by the actor group, referred to as UNC2452/Dark Halo by FireEye and Volexity respectively, as well as SUNBURST and TEARDROP malware. |
-
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1484.002` | [Domain or Tenant Policy Modification: Trust Modification](https://attack.mitre.org/techniques/T1484/002) | Adversaries may add new domain trusts, modify the properties of existing domain trusts, or otherwise change the configuration of trust relationships between domains and tenants to evade defenses and/or elevate privileges.Trust details, such as whether or not user identities are federated, allow authentication and authorization properties to apply between domains or tenants for the purpose of accessing shared resources.(Citation: Microsoft - Azure AD Federation) These trust objects may include accounts, credentials, and other authentication material applied to servers, tokens, and domains.  Manipulating these trusts may allow an adversary to escalate privileges and/or evade defenses by modifying settings to add objects which they control. For example, in Microsoft Active Directory (AD) environments, this may be used to forge [SAML Tokens](https://attack.mitre.org/techniques/T1606/002) without the need to compromise the signing certificate to forge new credentials. Instead, an adversary can manipulate domain trusts to add their own signing certificate. An adversary may also convert an AD domain to a federated domain using Active Directory Federation Services (AD FS), which may enable malicious trust modifications such as altering the claim issuance rules to log in any valid set of credentials as a specified user.(Citation: AADInternals zure AD Federated Domain)   An adversary may also add a new federated identity provider to an identity tenant such as Okta or AWS IAM Identity Center, which may enable the adversary to authenticate as any user of the tenant.(Citation: Okta Cross-Tenant Impersonation 2023) This may enable the threat actor to gain broad access into a variety of cloud-based services that leverage the identity tenant. For example, in AWS environments, an adversary that creates a new identity provider for an AWS Organization will be able to federate into all of the AWS Organization member accounts without creating identities for each of the member accounts.(Citation: AWS re Inforce Trust Mod) |
-
-## Chaining
-```mermaid
-flowchart LR
-subgraph "Lateral Movement"
-9bb31c65_8abd_48fc_afe3_8aca76109737{{"Azure - Modify<br>federation trust to<br>accept externally signed<br>tokens"}}
-a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b{{"Addition of credentials<br>to OAuth applications<br>and service principals"}}
-ca2751c7_8641_4fb0_a90b_30c5987015dc{{"Externally controlled<br>Azure credentials added<br>to an Enterprise app or<br>its SPN"}}
-end
-subgraph "Persistence"
-31e7f292_8370_4255_861d_edd68ed8b7b0{{"Azure - External Entity<br>Access"}}
-5d43ef75_4637_4a75_b1ed_6716052cff0e{{"Azure - App registration<br>persistence"}}
-bcf3bb96_ed97_4853_98ab_937c2d214f4e{{"Azure - Key Vault<br>persistence"}}
-50c7e353_ac1c_48a7_8c98_2515b45f31f4{{"Persistence through<br>automation runbooks in<br>Azure"}}
-23f6a192_a25d_48b8_a235_7bb55e483682{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
-end
-subgraph "Command & Control"
-2fd1cddb_c66d_4a99_9779_31e32b67495e{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
-end
-subgraph "Reconnaissance"
-53063205_4404_4e6d_a2f5_d566c6085d96{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and<br>Azurehound"}}
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088{{"Azure - Gather Victim<br>Data"}}
-2900d389_3098_49d3_8166_5b2612d03576{{"Azure - Gather User<br>Information"}}
-b1593e0b_1b3b_462d_9ab6_21d1c136469d{{"Azure - Gather Resource<br>Data"}}
-fe6827f2_efb4_43b3_9ca3_b7d417111b32{{"Azure - Gather<br>Application Information"}}
-140907eb_c9fb_4330_9d71_656422388b2b{{"Azure - Gather Role<br>Information"}}
-end
-subgraph "Privilege Escalation"
-10a89280_d42e_446d_9f8d_840b1218f532{{"Azure - Elevated Access<br>Toggle"}}
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3{{"Azure AD Connect abuse"}}
-c7e260d8_d391_41eb_be1a_7f276c99b383{{"Azure app registration -<br>privilege escalation"}}
-bb2501d5_99c7_44a6_ac5a_9510102d6611{{"Azure - Principal<br>Impersonation"}}
-f1dc4341_eb45_4d07_8075_b1a6b227cc76{{"Cloud IAM role<br>assumption"}}
-end
-subgraph "Credential Access"
-2743bf18_3b86_4721_bf3e_153dcda0b149{{"Azure - Valid<br>Credentials"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-6a7a493a_511a_4c9d_aa9c_4427c832a322{{"SIM-card swapping"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-6e988fa7_69c9_4aef_897c_a34fa5066dac{{"Ghost logins attempts"}}
-end
-subgraph "Delivery"
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-58b98d75_fc63_4662_8908_a2a7f4200902{{"Spearphishing with an<br>attachment extension<br>.rdp"}}
-06c60af1_5fa8_493c_bf9b_6b2e215819f1{{"Social engineering<br>attack using Microsoft<br>Teams"}}
-end
-subgraph "Social Engineering"
-0cdaee96_8595_4f3f_ba07_758b8be9d359{{"Social engineering<br>without attachment or<br>URL"}}
-end
-subgraph "Execution"
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-61ddc240_e5a6_4ca8_ae77_6b471b498913{{"Code execution via<br>custom script extensions<br>in Azure"}}
-end
-subgraph "Collection"
-78d5e363_14db_40c0_a1c4_4ba02a3e60d4{{"Azure - Hijack Entra ID<br>Applications"}}
-f18be76e_f2b3_410a_80c5_d67e7b8e7b03{{"Perform Microsoft Entra<br>ID connectors MITM<br>attack"}}
-end
-20bd3620_b13b_4895_b291_b1a26bd9aef3{{"MS 365 admin compromised<br>account"}}
-31e7f292_8370_4255_861d_edd68ed8b7b0 <-->|synergize| 9bb31c65_8abd_48fc_afe3_8aca76109737
-31e7f292_8370_4255_861d_edd68ed8b7b0 <-->|synergize| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 10a89280_d42e_446d_9f8d_840b1218f532
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 4e7eae8e_6615_41f2_bfe1_21a04f7a6088
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|enabled| 2900d389_3098_49d3_8166_5b2612d03576
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|implemented| 2743bf18_3b86_4721_bf3e_153dcda0b149
-31e7f292_8370_4255_861d_edd68ed8b7b0 -->|implemented| 4e7eae8e_6615_41f2_bfe1_21a04f7a6088
-b1593e0b_1b3b_462d_9ab6_21d1c136469d -->|succeeds| 9bb31c65_8abd_48fc_afe3_8aca76109737
-b1593e0b_1b3b_462d_9ab6_21d1c136469d -->|succeeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-10a89280_d42e_446d_9f8d_840b1218f532 -->|succeeds| 2900d389_3098_49d3_8166_5b2612d03576
-10a89280_d42e_446d_9f8d_840b1218f532 -->|succeeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-10a89280_d42e_446d_9f8d_840b1218f532 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-10a89280_d42e_446d_9f8d_840b1218f532 -->|preceeds| bcf3bb96_ed97_4853_98ab_937c2d214f4e
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 58b98d75_fc63_4662_8908_a2a7f4200902
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 0cdaee96_8595_4f3f_ba07_758b8be9d359
-2900d389_3098_49d3_8166_5b2612d03576 -->|succeeds| 06c60af1_5fa8_493c_bf9b_6b2e215819f1
-58b98d75_fc63_4662_8908_a2a7f4200902 -->|implements| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-0cdaee96_8595_4f3f_ba07_758b8be9d359 -->|preceeds| 6a7a493a_511a_4c9d_aa9c_4427c832a322
-6a7a493a_511a_4c9d_aa9c_4427c832a322 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| c698fc79_3ed6_44a7_a9d7_bc447600e4c3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 6e988fa7_69c9_4aef_897c_a34fa5066dac
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 78d5e363_14db_40c0_a1c4_4ba02a3e60d4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 20bd3620_b13b_4895_b291_b1a26bd9aef3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| f18be76e_f2b3_410a_80c5_d67e7b8e7b03
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 50c7e353_ac1c_48a7_8c98_2515b45f31f4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 23f6a192_a25d_48b8_a235_7bb55e483682
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-5d43ef75_4637_4a75_b1ed_6716052cff0e -->|succeeds| c7e260d8_d391_41eb_be1a_7f276c99b383
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| bb2501d5_99c7_44a6_ac5a_9510102d6611
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-6e988fa7_69c9_4aef_897c_a34fa5066dac -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| ca2751c7_8641_4fb0_a90b_30c5987015dc
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| c7e260d8_d391_41eb_be1a_7f276c99b383
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| 61ddc240_e5a6_4ca8_ae77_6b471b498913
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| f1dc4341_eb45_4d07_8075_b1a6b227cc76
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-4e7eae8e_6615_41f2_bfe1_21a04f7a6088 -->|preceeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-```
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

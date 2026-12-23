@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Azure - Policy with DeployIfNotExists definition
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `37f24c48-4a38-4682-aa76-5845ed2d6890` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-09-29` |
-| Modified | `2025-09-29` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.1` · version 1 · modified 2025-09-29 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://cloudbrothers.info/azure-persistence-azure-policy-guest-configuration/](https://cloudbrothers.info/azure-persistence-azure-policy-guest-configuration/)
-- **2**: [https://securitylabs.datadoghq.com/articles/azure-policy-privilege-escalation/](https://securitylabs.datadoghq.com/articles/azure-policy-privilege-escalation/)
-- **3**: [https://microsoft.github.io/Azure-Threat-Research-Matrix/Persistence/Persistence/](https://microsoft.github.io/Azure-Threat-Research-Matrix/Persistence/Persistence/)
-
-## Description
 The following threat vector, let attackers maintain long-term access or
 facilitate further exploitation. 
 
@@ -71,176 +57,258 @@ persistence and stealth.
 - **Evading Detection**: The attacker may also configure policies to weaken monitoring, 
 disable security logging, or only target specific assets to avoid suspicion and discovery.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Persistence |
+| Surface | Azure, Azure::Security::Entra ID, AWS::Storage, Orchestration::Kubernetes, Azure::Compute::Virtual Machines, Serverless |
+| ATT&CK | [`T1098`](https://attack.mitre.org/techniques/T1098) Account Manipulation<br>[`T1078.004`](https://attack.mitre.org/techniques/T1078/004) Valid Accounts: Cloud Accounts<br>[`T1578`](https://attack.mitre.org/techniques/T1578) Modify Cloud Compute Infrastructure |
+| Detection coverage | None |
 
-## Terrain
-Adversaries identifies existing policy and permissions landscape,
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversaries identifies existing policy and permissions landscape,
 acquiring sufficient privileges over Azure Policy management and
 remediation.
 
-## Surface
-> **Azure**
-> Microsoft Azure cloud platform
+**Kill chain** (phase 6 of 18, stage Initial Foothold): … Social Engineering → Exploitation → **Persistence** → Defense Evasion → Command & Control …
 
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>Azure - Gather Application<br>Information +3"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Link +1"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>this threat"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control<br>Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>Azure AD Connect abuse +3"])
+        kc12(["Execution<br>Code execution via custom<br>script extensions in Azure<br>+1"])
+        kc13(["Credential Access<br>Azure - Valid Credentials<br>+3"])
+        kc14(["Lateral Movement<br>Addition of credentials to<br>OAuth applications and<br>service principals +2"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Azure - Hijack Entra ID<br>Applications +1"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc6 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc6 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc3,kc8,kc11,kc12,kc13,kc14,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **AWS::Storage**
-> AWS storage services
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Orchestration::Kubernetes**
-> Kubernetes container orchestration platform
-
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
-
-> **Serverless**
-> Cloud-agnostic serverless compute (when not provider-specific)
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>IP Loss<br>Reputational Damages<br>Identity Theft | Non-public information has been accessed from the outside, and successfully extracted.<br>Particular, key data, information and blueprint conducive to the organization capability to gain and retain a commercial or geopolitical advantage has been accessed, and their content potentially used by competitors or other adversaries.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships. |
 | Leverage | Spoofing<br>Tampering<br>Repudiation<br>Information Disclosure<br>Elevation of privilege<br>Modify configuration | Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Threat action aimed at performing prohibited operations in a system that lacks the ability to trace the operations.<br>Threat action intending to read a file that one was not granted access to, or to read data in transit.<br>Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Modify configuration or services |
 | Viability | Very Likely | Highly probable - 80-95% |
-| Kill Chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
+| Kill chain | Persistence | Any access, action or change to a system that gives an attacker persistent presence on the system. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1098` | [Account Manipulation](https://attack.mitre.org/techniques/T1098) | Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. Account manipulation may consist of any action that preserves or modifies adversary access to a compromised account, such as modifying credentials or permission groups.(Citation: FireEye SMOKEDHAM June 2021) These actions could also include account activity designed to subvert security policies, such as performing iterative password updates to bypass password duration policies and preserve the life of compromised credentials.   In order to create or manipulate accounts, the adversary must already have sufficient permissions on systems or the domain. However, account manipulation may also lead to privilege escalation where modifications grant access to additional roles, permissions, or higher-privileged [Valid Accounts](https://attack.mitre.org/techniques/T1078). |
-| `T1078.004` | [Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004) | Valid accounts in cloud environments may allow adversaries to perform actions to achieve Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Cloud accounts are those created and configured by an organization for use by users, remote support, services, or for administration of resources within a cloud service provider or SaaS application. Cloud Accounts can exist solely in the cloud; alternatively, they may be hybrid-joined between on-premises systems and the cloud through syncing or federation with other identity sources such as Windows Active Directory.(Citation: AWS Identity Federation)(Citation: Google Federating GC)(Citation: Microsoft Deploying AD Federation)  Service or user accounts may be targeted by adversaries through [Brute Force](https://attack.mitre.org/techniques/T1110), [Phishing](https://attack.mitre.org/techniques/T1566), or various other means to gain access to the environment. Federated or synced accounts may be a pathway for the adversary to affect both on-premises systems and cloud environments - for example, by leveraging shared credentials to log onto [Remote Services](https://attack.mitre.org/techniques/T1021). High privileged cloud accounts, whether federated, synced, or cloud-only, may also allow pivoting to on-premises environments by leveraging SaaS-based [Software Deployment Tools](https://attack.mitre.org/techniques/T1072) to run commands on hybrid-joined devices.  An adversary may create long lasting [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) on a compromised cloud account to maintain persistence in the environment. Such credentials may also be used to bypass security controls such as multi-factor authentication.   Cloud accounts may also be able to assume [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005) or other privileges through various means within the environment. Misconfigurations in role assignments or role assumption policies may allow an adversary to use these mechanisms to leverage permissions outside the intended scope of the account. Such over privileged accounts may be used to harvest sensitive data from online storage accounts and databases through [Cloud API](https://attack.mitre.org/techniques/T1059/009) or other methods. For example, in Azure environments, adversaries may target Azure Managed Identities, which allow associated Azure resources to request access tokens. By compromising a resource with an attached Managed Identity, such as an Azure VM, adversaries may be able to [Steal Application Access Token](https://attack.mitre.org/techniques/T1528)s to move laterally across the cloud environment.(Citation: SpecterOps Managed Identity 2022) |
-| `T1578` | [Modify Cloud Compute Infrastructure](https://attack.mitre.org/techniques/T1578) | An adversary may attempt to modify a cloud account's compute service infrastructure to evade defenses. A modification to the compute service infrastructure can include the creation, deletion, or modification of one or more components such as compute instances, virtual machines, and snapshots.  Permissions gained from the modification of infrastructure components may bypass restrictions that prevent access to existing infrastructure. Modifying infrastructure components may also allow an adversary to evade detection and remove evidence of their presence.(Citation: Mandiant M-Trends 2020) |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure | Microsoft Azure cloud platform |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| AWS::Storage | AWS storage services |
+| Orchestration::Kubernetes | Kubernetes container orchestration platform |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
+| Serverless | Cloud-agnostic serverless compute (when not provider-specific) |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1078.004`](https://attack.mitre.org/techniques/T1078/004) | Valid Accounts: Cloud Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | *No rule* | Valid accounts in cloud environments may allow adversaries to perform actions to achieve Initial Access, Persistence, Privilege Escalation, or Defense Evasion. |
+| [`T1098`](https://attack.mitre.org/techniques/T1098) | Account Manipulation | Persistence, Privilege Escalation | *No rule* | Adversaries may manipulate accounts to maintain and/or elevate access to victim systems. |
+| [`T1578`](https://attack.mitre.org/techniques/T1578) | Modify Cloud Compute Infrastructure | Defense Impairment | *No rule* | An adversary may attempt to modify a cloud account's compute service infrastructure to evade defenses. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Persistence"
-37f24c48_4a38_4682_aa76_5845ed2d6890{{"Azure - Policy with<br>DeployIfNotExists<br>definition"}}
-23f6a192_a25d_48b8_a235_7bb55e483682{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
-5d43ef75_4637_4a75_b1ed_6716052cff0e{{"Azure - App registration<br>persistence"}}
-50c7e353_ac1c_48a7_8c98_2515b45f31f4{{"Persistence through<br>automation runbooks in<br>Azure"}}
-end
-subgraph "Credential Access"
-2743bf18_3b86_4721_bf3e_153dcda0b149{{"Azure - Valid<br>Credentials"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-6e988fa7_69c9_4aef_897c_a34fa5066dac{{"Ghost logins attempts"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-subgraph "Execution"
-61ddc240_e5a6_4ca8_ae77_6b471b498913{{"Code execution via<br>custom script extensions<br>in Azure"}}
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-end
-subgraph "Reconnaissance"
-fe6827f2_efb4_43b3_9ca3_b7d417111b32{{"Azure - Gather<br>Application Information"}}
-b1593e0b_1b3b_462d_9ab6_21d1c136469d{{"Azure - Gather Resource<br>Data"}}
-53063205_4404_4e6d_a2f5_d566c6085d96{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and<br>Azurehound"}}
-140907eb_c9fb_4330_9d71_656422388b2b{{"Azure - Gather Role<br>Information"}}
-end
-subgraph "Lateral Movement"
-a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b{{"Addition of credentials<br>to OAuth applications<br>and service principals"}}
-ca2751c7_8641_4fb0_a90b_30c5987015dc{{"Externally controlled<br>Azure credentials added<br>to an Enterprise app or<br>its SPN"}}
-9bb31c65_8abd_48fc_afe3_8aca76109737{{"Azure - Modify<br>federation trust to<br>accept externally signed<br>tokens"}}
-end
-subgraph "Privilege Escalation"
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3{{"Azure AD Connect abuse"}}
-c7e260d8_d391_41eb_be1a_7f276c99b383{{"Azure app registration -<br>privilege escalation"}}
-bb2501d5_99c7_44a6_ac5a_9510102d6611{{"Azure - Principal<br>Impersonation"}}
-f1dc4341_eb45_4d07_8075_b1a6b227cc76{{"Cloud IAM role<br>assumption"}}
-end
-subgraph "Collection"
-78d5e363_14db_40c0_a1c4_4ba02a3e60d4{{"Azure - Hijack Entra ID<br>Applications"}}
-f18be76e_f2b3_410a_80c5_d67e7b8e7b03{{"Perform Microsoft Entra<br>ID connectors MITM<br>attack"}}
-end
-subgraph "Command & Control"
-2fd1cddb_c66d_4a99_9779_31e32b67495e{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
-end
-subgraph "Delivery"
-1a68b5eb_0112_424d_a21f_88dda0b6b8df{{"Spearphishing Link"}}
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-b954303c_0ad0_4dc0_b5ca_492c3de9cd53{{"Collecting sensitive<br>information via custom<br>script extensions"}}
-20bd3620_b13b_4895_b291_b1a26bd9aef3{{"MS 365 admin compromised<br>account"}}
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|preceeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|preceeds| 61ddc240_e5a6_4ca8_ae77_6b471b498913
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|preceeds| 23f6a192_a25d_48b8_a235_7bb55e483682
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|preceeds| b954303c_0ad0_4dc0_b5ca_492c3de9cd53
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|enabled| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|enabled| b1593e0b_1b3b_462d_9ab6_21d1c136469d
-37f24c48_4a38_4682_aa76_5845ed2d6890 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| c698fc79_3ed6_44a7_a9d7_bc447600e4c3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 5d43ef75_4637_4a75_b1ed_6716052cff0e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 6e988fa7_69c9_4aef_897c_a34fa5066dac
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 78d5e363_14db_40c0_a1c4_4ba02a3e60d4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 2fd1cddb_c66d_4a99_9779_31e32b67495e
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 20bd3620_b13b_4895_b291_b1a26bd9aef3
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| f18be76e_f2b3_410a_80c5_d67e7b8e7b03
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 50c7e353_ac1c_48a7_8c98_2515b45f31f4
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|preceeds| 23f6a192_a25d_48b8_a235_7bb55e483682
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-c698fc79_3ed6_44a7_a9d7_bc447600e4c3 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-5d43ef75_4637_4a75_b1ed_6716052cff0e -->|succeeds| c7e260d8_d391_41eb_be1a_7f276c99b383
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| bb2501d5_99c7_44a6_ac5a_9510102d6611
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-c7e260d8_d391_41eb_be1a_7f276c99b383 -->|enabled| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| 2743bf18_3b86_4721_bf3e_153dcda0b149
-bb2501d5_99c7_44a6_ac5a_9510102d6611 -->|preceeds| fe6827f2_efb4_43b3_9ca3_b7d417111b32
-6e988fa7_69c9_4aef_897c_a34fa5066dac -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabled| 53063205_4404_4e6d_a2f5_d566c6085d96
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| ca2751c7_8641_4fb0_a90b_30c5987015dc
-fe6827f2_efb4_43b3_9ca3_b7d417111b32 -->|enabling| c7e260d8_d391_41eb_be1a_7f276c99b383
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| a8c7b250_a2d4_4a0d_82f8_23dc99c77d7b
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| 61ddc240_e5a6_4ca8_ae77_6b471b498913
-140907eb_c9fb_4330_9d71_656422388b2b -->|preceeds| f1dc4341_eb45_4d07_8075_b1a6b227cc76
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 140907eb_c9fb_4330_9d71_656422388b2b
-61ddc240_e5a6_4ca8_ae77_6b471b498913 -->|enabled| 2743bf18_3b86_4721_bf3e_153dcda0b149
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| 1a68b5eb_0112_424d_a21f_88dda0b6b8df
-53063205_4404_4e6d_a2f5_d566c6085d96 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
-b1593e0b_1b3b_462d_9ab6_21d1c136469d -->|succeeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-b1593e0b_1b3b_462d_9ab6_21d1c136469d -->|succeeds| 9bb31c65_8abd_48fc_afe3_8aca76109737
+    accTitle: Threat chaining of Azure - Policy with DeployIfNotExists definition
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr6{{"Azure - Gather Application<br>Information"}}
+        thr7{{"Azure - Gather Resource<br>Data"}}
+        thr8{{"Data collection using<br>SharpHound, SoapHound,<br>Bloodhound and Azurehound"}}
+        thr23{{"Azure - Gather Role<br>Information"}}
+    end
+    subgraph lane2["Delivery"]
+        thr26{{"Spearphishing Link"}}
+        thr27{{"Spearphishing Attachment"}}
+    end
+    subgraph lane3["Persistence"]
+        thr1{{"Azure - Policy with<br>DeployIfNotExists<br>definition"}}
+        thr4{{"Persistence with Azure<br>Automanage Machine<br>Configuration"}}
+        thr12{{"Azure - App registration<br>persistence"}}
+        thr19{{"Persistence through<br>automation runbooks in<br>Azure"}}
+    end
+    subgraph lane4["Command & Control"]
+        thr16{{"Azure - Lateral movement<br>abusing Cross-Tenant<br>Synchronization"}}
+    end
+    subgraph lane5["Privilege Escalation"]
+        thr11{{"Azure AD Connect abuse"}}
+        thr21{{"Azure app registration -<br>privilege escalation"}}
+        thr22{{"Azure - Principal<br>Impersonation"}}
+        thr25{{"Cloud IAM role assumption"}}
+    end
+    subgraph lane6["Execution"]
+        thr3{{"Code execution via custom<br>script extensions in Azure"}}
+        thr13{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+    end
+    subgraph lane7["Credential Access"]
+        thr2{{"Azure - Valid Credentials"}}
+        thr10{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr14{{"Ghost logins attempts"}}
+        thr20{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane8["Lateral Movement"]
+        thr9{{"Addition of credentials to<br>OAuth applications and<br>service principals"}}
+        thr24{{"Externally controlled<br>Azure credentials added to<br>an Enterprise app or its<br>SPN"}}
+        thr28{{"Azure - Modify federation<br>trust to accept externally<br>signed tokens"}}
+    end
+    subgraph lane9["Collection"]
+        thr15{{"Azure - Hijack Entra ID<br>Applications"}}
+        thr18{{"Perform Microsoft Entra ID<br>connectors MITM attack"}}
+    end
+    thr5{{"Collecting sensitive<br>information via custom<br>script extensions"}}
+    thr17{{"MS 365 admin compromised<br>account"}}
+    thr1 -->|"precedes"| thr2
+    thr1 -->|"precedes"| thr3
+    thr1 -->|"precedes"| thr4
+    thr1 -->|"precedes"| thr5
+    thr1 -.->|"enabled"| thr6
+    thr1 -.->|"enabled"| thr7
+    thr1 -.->|"enabled"| thr8
+    thr2 -->|"precedes"| thr9
+    thr2 -->|"precedes"| thr10
+    thr2 -->|"precedes"| thr11
+    thr2 -->|"precedes"| thr12
+    thr2 -->|"precedes"| thr13
+    thr2 -->|"precedes"| thr14
+    thr2 -->|"precedes"| thr15
+    thr2 -->|"precedes"| thr16
+    thr2 -->|"precedes"| thr17
+    thr2 -->|"precedes"| thr18
+    thr2 -->|"precedes"| thr19
+    thr2 -->|"precedes"| thr4
+    thr20 ==>|"implemented"| thr10
+    thr11 -.->|"enabled"| thr2
+    thr21 -->|"precedes"| thr12
+    thr21 -.->|"enabled"| thr22
+    thr21 -.->|"enabled"| thr2
+    thr21 -.->|"enabled"| thr6
+    thr22 -->|"precedes"| thr2
+    thr22 -->|"precedes"| thr6
+    thr20 ==>|"implemented"| thr14
+    thr6 -.->|"enabled"| thr23
+    thr6 -.->|"enabled"| thr8
+    thr24 -.->|"enabled"| thr6
+    thr23 -->|"precedes"| thr9
+    thr23 -->|"precedes"| thr3
+    thr23 -->|"precedes"| thr25
+    thr3 -.->|"enabled"| thr23
+    thr3 -.->|"enabled"| thr2
+    thr26 -->|"precedes"| thr8
+    thr27 -->|"precedes"| thr8
+    thr10 -->|"precedes"| thr7
+    thr28 -->|"precedes"| thr7
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9,thr10,thr11,thr12,thr13,thr14,thr15,thr16,thr17,thr18,thr19,thr20,thr21,thr22,thr23,thr24,thr25,thr26,thr27,thr28 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane7 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane8 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane9 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### preceeds -> [Azure - Valid Credentials](azure-valid-credentials.md) (`2743bf18-3b86-4721-bf3e-153dcda0b149`) (`sequence::preceeds`)
-Adversaries obtain the username and password of an AzureAD user either through phishing, 
-password spraying, brute-force attacks, or credentials leaked online.
 
-- **Target UUID**: `2743bf18-3b86-4721-bf3e-153dcda0b149`
-#### enabled -> [Azure - Gather Application Information](azure-gather-application-information.md) (`fe6827f2-efb4-43b3-9ca3-b7d417111b32`) (`support::enabled`)
-Adversaries obtain minimal access (often as a standard user or via an external account) 
-in the target Azure AD tenant, then utilizes API endpoints and tools, such as Azure CLI, 
-PowerShell modules (e.g., MSOnline, Microsoft.Graph), or custom scripts, to list 
-all registered applications.
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
 
-- **Target UUID**: `fe6827f2-efb4-43b3-9ca3-b7d417111b32`
-#### preceeds -> [Code execution via custom script extensions in Azure](code-execution-via-custom-script-extensions-in-azure.md) (`61ddc240-e5a6-4ca8-ae77-6b471b498913`) (`sequence::preceeds`)
-Adversaries must have an Azure role that grants the ability to write or deploy 
-custom script extensions on virtual machines.
+### Chaining relations
 
-- **Target UUID**: `61ddc240-e5a6-4ca8-ae77-6b471b498913`
-#### preceeds -> [Persistence with Azure Automanage Machine Configuration](persistence-with-azure-automanage-machine-configuration.md) (`23f6a192-a25d-48b8-a235-7bb55e483682`) (`sequence::preceeds`)
-The adversary needs the owner access role on the targeted Azure subscription to apply
-the Azure Policy and grant permissions for the system-managed identities.
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `precedes` | [Azure - Valid Credentials](azure-valid-credentials.md) | sequence | Adversaries obtain the username and password of an AzureAD user either through phishing, password spraying, brute-force attacks, or credentials leaked online. |
+| `enabled` | [Azure - Gather Application Information](azure-gather-application-information.md) | support | Adversaries obtain minimal access (often as a standard user or via an external account) in the target Azure AD tenant, then utilizes API endpoints and tools, such as Azure CLI, PowerShell modules (e.g., MSOnline, Microsoft.Graph), or custom scripts, to list all registered applications. |
+| `precedes` | [Code execution via custom script extensions in Azure](code-execution-via-custom-script-extensions-in-azure.md) | sequence | Adversaries must have an Azure role that grants the ability to write or deploy custom script extensions on virtual machines. |
+| `precedes` | [Persistence with Azure Automanage Machine Configuration](persistence-with-azure-automanage-machine-configuration.md) | sequence | The adversary needs the owner access role on the targeted Azure subscription to apply the Azure Policy and grant permissions for the system-managed identities. |
+| `precedes` | [Collecting sensitive information via custom script extensions](collecting-sensitive-information-via-custom-script-extensions.md) | sequence | Attackers need to gain access to an Azure account with the Virtual Machine Contributor role (or equivalent) can use custom script extensions to execute arbitrary code as SYSTEM or root on VMs. |
+| `enabled` | [Azure - Gather Resource Data](azure-gather-resource-data.md) | support | The attacker obtains credentials (via phishing, password spray, leaked keys) granting at least Reader access to the target Azure tenant. |
+| `enabled` | [Data collection using SharpHound, SoapHound, Bloodhound and Azurehound](data-collection-using-sharphound-soaphound-bloodhound-and-azurehound.md) | support | Attackers need to establish an initial presence within the target environment, in order to gather sufficient permissions to execute the data collection tools. |
 
-- **Target UUID**: `23f6a192-a25d-48b8-a235-7bb55e483682`
-#### preceeds -> [Collecting sensitive information via custom script extensions](collecting-sensitive-information-via-custom-script-extensions.md) (`b954303c-0ad0-4dc0-b5ca-492c3de9cd53`) (`sequence::preceeds`)
-Attackers need to gain access to an Azure account with the Virtual Machine Contributor 
-role (or equivalent) can use custom script extensions to execute arbitrary code 
-as SYSTEM or root on VMs.
+## References
 
-- **Target UUID**: `b954303c-0ad0-4dc0-b5ca-492c3de9cd53`
-#### enabled -> [Azure - Gather Resource Data](azure-gather-resource-data.md) (`b1593e0b-1b3b-462d-9ab6-21d1c136469d`) (`support::enabled`)
-The attacker obtains credentials (via phishing, password spray, leaked keys) granting 
-at least Reader access to the target Azure tenant.
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://cloudbrothers.info/azure-persistence-azure-policy-guest-configuration/](https://cloudbrothers.info/azure-persistence-azure-policy-guest-configuration/) |
+| Public | 2 | [https://securitylabs.datadoghq.com/articles/azure-policy-privilege-escalation/](https://securitylabs.datadoghq.com/articles/azure-policy-privilege-escalation/) |
+| Public | 3 | [https://microsoft.github.io/Azure-Threat-Research-Matrix/Persistence/Persistence/](https://microsoft.github.io/Azure-Threat-Research-Matrix/Persistence/Persistence/) |
 
-- **Target UUID**: `b1593e0b-1b3b-462d-9ab6-21d1c136469d`
-#### enabled -> [Data collection using SharpHound, SoapHound, Bloodhound and Azurehound](data-collection-using-sharphound-soaphound-bloodhound-and-azurehound.md) (`53063205-4404-4e6d-a2f5-d566c6085d96`) (`support::enabled`)
-Attackers need to establish an initial presence within the target environment, in 
-order to gather sufficient permissions to execute the data collection tools.
+## Metadata
 
-- **Target UUID**: `53063205-4404-4e6d-a2f5-d566c6085d96`
+| Field | Value |
+| --- | --- |
+| UUID | `37f24c48-4a38-4682-aa76-5845ed2d6890` |
+| Schema | `threat::1.1` |
+| Version | `1` |
+| Created | `2025-09-29` |
+| Modified | `2025-09-29` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

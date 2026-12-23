@@ -1,27 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # AppLocker enumerating policy bypass
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `9a1aeae5-912e-492c-b5d4-8bce91a95dae` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-07-11` |
-| Modified | `2025-07-11` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-07-11 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://oddvar.moe/2019/02/01/bypassing-applocker-as-an-admin](https://oddvar.moe/2019/02/01/bypassing-applocker-as-an-admin)
-- **2**: [https://techyrick.com/applocker-bypass-windows-privilege-escalation](https://techyrick.com/applocker-bypass-windows-privilege-escalation)
-- **3**: [https://learn.microsoft.com/en-us/visualstudio/msbuild/walkthrough-using-msbuild?view=vs-2022](https://learn.microsoft.com/en-us/visualstudio/msbuild/walkthrough-using-msbuild?view=vs-2022)
-- **4**: [https://deepwiki.com/peass-ng/PEASS-ng/3-winpeas](https://deepwiki.com/peass-ng/PEASS-ng/3-winpeas)
-- **5**: [https://securitycafe.ro/2023/05/02/bypassing-application-whitelisting](https://securitycafe.ro/2023/05/02/bypassing-application-whitelisting)
-- **6**: [https://mycloudnet.wordpress.com/2015/08/20/verify-applocker-settings-in-the-registry](https://mycloudnet.wordpress.com/2015/08/20/verify-applocker-settings-in-the-registry)
-- **7**: [https://medium.com/@Idabian/abusing-applocker-misconfigurations-powershell-without-powershell-part-2-24d61ce3202f](https://medium.com/@Idabian/abusing-applocker-misconfigurations-powershell-without-powershell-part-2-24d61ce3202f)
-
-## Description
 Enumerating policy bypass in AppLocker refers to the process of identifying
 and exploiting weaknesses or vulnerabilities in AppLocker policies to run
 unauthorised applications.    
@@ -86,11 +68,26 @@ policies.
 Windows security features, including AppLocker policies. For more details
 related to WinPEAS Applocker enumeration usage check ref [2].
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Defense Evasion |
+| Surface | Windows, Windows::Desktop, Customer Support |
+| Actors | [Enterprise] APT29, APT29 |
+| ATT&CK | [`T1218`](https://attack.mitre.org/techniques/T1218) System Binary Proxy Execution |
+| Detection coverage | None |
 
-## Terrain
-A threat actor needs to have sufficient privileges to enumerate AppLocker
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** A threat actor needs to have sufficient privileges to enumerate AppLocker
 policies and initial access to the targeted system. 
 
 Required level of privileges to enumerate SharpAppLocker could be one of
@@ -100,48 +97,148 @@ the listed below:
 - Access to the Windows Management Instrumentation (WMI) or Windows Registry
 - Ability to execute PowerShell scripts or commands
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**Kill chain** (phase 7 of 18, stage Initial Foothold): … Exploitation → Persistence → **Defense Evasion** → Command & Control → Pivoting …
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>this threat"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation<br>AppLocker bypass"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc7 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc7 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc11 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Customer Support**
-> Customer support and helpdesk platforms
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Impairement<br>Data Breach<br>Lose Capabilities | Incapacitation of a particular key system that will cause disruptions in day-to-day operations, and eventually service delivery.<br>Non-public information has been accessed from the outside, and successfully extracted.<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss. |
 | Leverage | Elevation of privilege<br>Infrastructure Compromise<br>Tampering | Capacity to augment leverage over the target system by upgrading the compromised access rights<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
+| Kill chain | Defense Evasion | Techniques an attacker may specifically use for evading detection or avoiding other defenses. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Customer Support | Customer support and helpdesk platforms |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| APT29 | `misp::b2056ff0-00b9-482e-b11c-c771daa5f28a` | misp | A 2015 report by F-Secure describe APT29 as: 'The Dukes are a well-resourced, highly dedicated and organized cyberespionage group that we believe has been working for the Russian Federation since at least 2008 to collect intelligence in support of foreign and security policy decision-making. The Dukes show unusual confidence in their ability to continue successfully compromising their targets, as well as in their ability to operate with impunity. The Dukes primarily target Western governments and related organizations, such as government ministries and agencies, political think tanks, and governmental subcontractors. Their targets have also included the governments of members of the Commonwealth of Independent States;Asian, African, and Middle Eastern governments;organizations associated with Chechen extremism;and Russian speakers engaged in the illicit trade of controlled substances and drugs. The Dukes are known to employ a vast arsenal of malware toolsets, which we identify as MiniDuke, CosmicDuke, OnionDuke, CozyDuke, CloudDuke, SeaDuke, HammerDuke, PinchDuke, and GeminiDuke. In recent years, the Dukes have engaged in apparently biannual large - scale spear - phishing campaigns against hundreds or even thousands of recipients associated with governmental institutions and affiliated organizations. These campaigns utilize a smash - and - grab approach involving a fast but noisy breakin followed by the rapid collection and exfiltration of as much data as possible.If the compromised target is discovered to be of value, the Dukes will quickly switch the toolset used and move to using stealthier tactics focused on persistent compromise and long - term intelligence gathering. This threat actor targets government ministries and agencies in the West, Central Asia, East Africa, and the Middle East; Chechen extremist groups; Russian organized crime; and think tanks. It is suspected to be behind the 2015 compromise of unclassified networks at the White House, Department of State, Pentagon, and the Joint Chiefs of Staff. The threat actor includes all of the Dukes tool sets, including MiniDuke, CosmicDuke, OnionDuke, CozyDuke, SeaDuke, CloudDuke (aka MiniDionis), and HammerDuke (aka Hammertoss). ' |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| APT29 | `misp::b2056ff0-00b9-482e-b11c-c771daa5f28a` | misp | A 2015 report by F-Secure describe APT29 as: 'The Dukes are a well-resourced, highly dedicated and organized cyberespionage group that we believe has been working for the Russian Federation since at least 2008 to collect intelligence in… |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1218` | [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218) | Adversaries may bypass process and/or signature-based defenses by proxying execution of malicious content with signed, or otherwise trusted, binaries. Binaries used in this technique are often Microsoft-signed files, indicating that they have been either downloaded from Microsoft or are already native in the operating system.(Citation: LOLBAS Project) Binaries signed with trusted digital certificates can typically execute on Windows systems protected by digital signature validation. Several Microsoft signed binaries that are default on Windows installations can be used to proxy execution of other files or commands.  Similarly, on Linux systems adversaries may abuse trusted binaries such as <code>split</code> to proxy execution of malicious commands.(Citation: split man page)(Citation: GTFO split) |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1218`](https://attack.mitre.org/techniques/T1218) | System Binary Proxy Execution | Stealth | *No rule* | Adversaries may bypass process and/or signature-based defenses by proxying execution of malicious content with signed, or otherwise trusted, binaries. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Defense Evasion"
-9a1aeae5_912e_492c_b5d4_8bce91a95dae{{"AppLocker enumerating<br>policy bypass"}}
-a73c2506_8584_4c0b_bfdc_52e33c8bd229{{"AppLocker bypass using<br>DLLs"}}
-end
-subgraph "Privilege Escalation"
-197c06c8_7959_4e28_9ede_b3e7b6f13442{{"AppLocker bypass"}}
-end
-ff8c52ac_77d0_4bee_9f6d_e40fc6e0da63{{"AppLocker bypass using<br>writable folders"}}
-197c06c8_7959_4e28_9ede_b3e7b6f13442 -->|implemented| 9a1aeae5_912e_492c_b5d4_8bce91a95dae
-197c06c8_7959_4e28_9ede_b3e7b6f13442 -->|implemented| ff8c52ac_77d0_4bee_9f6d_e40fc6e0da63
-197c06c8_7959_4e28_9ede_b3e7b6f13442 -->|implemented| a73c2506_8584_4c0b_bfdc_52e33c8bd229
+    accTitle: Threat chaining of AppLocker enumerating policy bypass
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Defense Evasion"]
+        thr1{{"AppLocker enumerating<br>policy bypass"}}
+        thr4{{"AppLocker bypass using<br>DLLs"}}
+    end
+    subgraph lane2["Privilege Escalation"]
+        thr2{{"AppLocker bypass"}}
+    end
+    thr3{{"AppLocker bypass using<br>writable folders"}}
+    thr2 ==>|"implemented"| thr1
+    thr2 ==>|"implemented"| thr3
+    thr2 ==>|"implemented"| thr4
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* thick line = composition.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://oddvar.moe/2019/02/01/bypassing-applocker-as-an-admin](https://oddvar.moe/2019/02/01/bypassing-applocker-as-an-admin) |
+| Public | 2 | [https://techyrick.com/applocker-bypass-windows-privilege-escalation](https://techyrick.com/applocker-bypass-windows-privilege-escalation) |
+| Public | 3 | [https://learn.microsoft.com/en-us/visualstudio/msbuild/walkthrough-using-msbuild?view=vs-2022](https://learn.microsoft.com/en-us/visualstudio/msbuild/walkthrough-using-msbuild?view=vs-2022) |
+| Public | 4 | [https://deepwiki.com/peass-ng/PEASS-ng/3-winpeas](https://deepwiki.com/peass-ng/PEASS-ng/3-winpeas) |
+| Public | 5 | [https://securitycafe.ro/2023/05/02/bypassing-application-whitelisting](https://securitycafe.ro/2023/05/02/bypassing-application-whitelisting) |
+| Public | 6 | [https://mycloudnet.wordpress.com/2015/08/20/verify-applocker-settings-in-the-registry](https://mycloudnet.wordpress.com/2015/08/20/verify-applocker-settings-in-the-registry) |
+| Public | 7 | [https://medium.com/@Idabian/abusing-applocker-misconfigurations-powershell-without-powershell-part-2-24d61ce3202f](https://medium.com/@Idabian/abusing-applocker-misconfigurations-powershell-without-powershell-part-2-24d61ce3202f) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `9a1aeae5-912e-492c-b5d4-8bce91a95dae` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-07-11` |
+| Modified | `2025-07-11` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

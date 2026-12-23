@@ -1,24 +1,9 @@
+[Catalogue](../README.md) / [Detection objectives](README.md)
+
 # Detect Abuse of Valid Azure Credentials
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `f4a8b3c2-7e5d-4f1a-bc8e-9d2a6e7c8f0b` |
-| Schema | `objective::1.0` |
-| Version | `1` |
-| Created | `2025-10-15` |
-| Modified | `2025-10-15` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Detection objective · `objective::1.0` · version 1 · modified 2025-10-15 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://cthfm-azure.gitbook.io/azure/mitre-att-and-ck/azure-mitre-frameworks/identity-provider-matrix-entra-id/initial-access-ta0001](https://cthfm-azure.gitbook.io/azure/mitre-att-and-ck/azure-mitre-frameworks/identity-provider-matrix-entra-id/initial-access-ta0001)
-- **2**: [https://attack.mitre.org/techniques/T1078/004/](https://attack.mitre.org/techniques/T1078/004/)
-- **3**: [https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
-- **4**: [https://www.microsoft.com/en-us/security/blog/2023/07/06/the-five-stages-of-a-cloud-identity-compromise/](https://www.microsoft.com/en-us/security/blog/2023/07/06/the-five-stages-of-a-cloud-identity-compromise/)
-
-## Description
 Detect when adversaries abuse valid Azure AD/Entra ID credentials to gain 
 unauthorized access to cloud resources. This detection objective focuses on 
 identifying anomalous authentication patterns, suspicious access behaviors, 
@@ -38,13 +23,27 @@ Key focus areas include:
 - Service principal and application credential abuse
 - Cross-tenant authentication anomalies
 
-## Objective metadata
+| Property | Value |
+| --- | --- |
+| Priority | Critical |
+| Type | Threat |
+| Composition | Risk |
+| Investment | Moderate |
+| Threats addressed | [Azure - Valid Credentials](../threats/azure-valid-credentials.md) |
+| Signals | 4 signals |
+| Detection rules | 0 rules |
+| ATT&CK | [`T1078.004`](https://attack.mitre.org/techniques/T1078/004) Valid Accounts: Cloud Accounts<br>[`T1110`](https://attack.mitre.org/techniques/T1110) Brute Force<br>[`T1555`](https://attack.mitre.org/techniques/T1555) Credentials from Password Stores |
 
-- **Priority**: Critical
-- **Type**: Threat
-- **Investment**: Moderate
-- **Composition**: Risk
-- **Composition rationale**: This detection objective employs a layered correlation strategy combining 
+> [!WARNING]
+> 4 of 4 signals have no implementing rule yet: *Anomalous Azure AD Sign-In Patterns*, *Service Principal Credential Abuse*, *Privilege Escalation After Initial Access*, *Suspicious Resource Enumeration and Access Patterns*.
+
+**On this page:** [Composition](#composition) · [Threats addressed](#threats-addressed) · [Signals](#signals) · [ATT&CK techniques](#attck-techniques) · [Detection coverage](#detection-coverage) · [References](#references) · [Metadata](#metadata)
+
+## Composition
+
+**Risk**: Advanced strategy where signals contribute a risk score over time to entities in a permanent risk store. This allows weak and strong signals to coexist, while response switches from processing alerts to process a bundle of contributing signals around a high risk entity. This is essentially an evolution of the `Entity` and `Threshold` strategy, and adds a layer of risk calculation around entities using repeated signals as risk contributors. Different signals may contribute differentially, and also include decaying factors.
+
+This detection objective employs a layered correlation strategy combining 
 multiple independent signals. Each signal can detect specific aspects of 
 credential abuse, but when correlated, they provide high-fidelity detection 
 of sophisticated attacks. The signals should be evaluated both independently 
@@ -52,8 +51,23 @@ of sophisticated attacks. The signals should be evaluated both independently
 detection). A scoring model that aggregates risk from multiple signals 
 provides the most effective detection posture.
 
+## Threats addressed
+
+| Threat vector | Criticality | Kill chain |
+| --- | --- | --- |
+| [Azure - Valid Credentials](../threats/azure-valid-credentials.md) | High | Credential Access |
+
 ## Signals
+
+| Signal | Severity | Methodology | Effort | Rules | Platforms and status |
+| --- | --- | --- | --- | --- | --- |
+| [Anomalous Azure AD Sign-In Patterns](#anomalous-azure-ad-sign-in-patterns) | High | Anomaly | 3 | *None yet* | - |
+| [Service Principal Credential Abuse](#service-principal-credential-abuse) | High | Pattern Matching | 5 | *None yet* | - |
+| [Privilege Escalation After Initial Access](#privilege-escalation-after-initial-access) | Critical | Behavioural | 6 | *None yet* | - |
+| [Suspicious Resource Enumeration and Access Patterns](#suspicious-resource-enumeration-and-access-patterns) | Medium | Anomaly | 7 | *None yet* | - |
+
 ### Anomalous Azure AD Sign-In Patterns
+
 Detects authentication activities to Azure AD/Entra ID that deviate from 
 established baseline patterns for user accounts. This includes monitoring 
 for impossible travel scenarios, sign-ins from unusual geographic locations, 
@@ -73,32 +87,15 @@ Particular attention should be paid to privileged accounts (Global Administrator
 Security Administrators, Application Administrators) as these represent high-value 
 targets for attackers.
 
-- **Severity**: High
-- **Methodology**: Anomaly
-- **Effort**: 3
-#### Data
+- **Data:** Complete. Requires Azure AD Sign-In Logs with full diagnostic settings enabled, including location data, device information, authentication method details, and risk detection signals. Microsoft Entra ID Protection should be enabled to leverage built-in risk detection capabilities. Logs should include: - Azure AD Sign-in logs (interactive and non-interactive) - Azure AD Audit logs - Entra ID Protection risk detections - Conditional Access policy evaluation results Baseline profiling of user authentication patterns over at least 30 days is required for effective anomaly detection. Integration with IP reputation services and geolocation databases enhances detection accuracy.
+- **Entities:** Account, IP Address, Geolocation, Device Type, Authentication
+- **Implemented by:** *no rule yet*
+- **UUID:** `12fb0e6a-a4e4-42d3-b77b-3c9c96f90f0b`
 
-- **Availability**: Complete
-- **Requirements**: Requires Azure AD Sign-In Logs with full diagnostic settings enabled, 
-including location data, device information, authentication method details, 
-and risk detection signals. Microsoft Entra ID Protection should be enabled 
-to leverage built-in risk detection capabilities. Logs should include:
-- Azure AD Sign-in logs (interactive and non-interactive)
-- Azure AD Audit logs
-- Entra ID Protection risk detections
-- Conditional Access policy evaluation results
+**Examples**
 
-Baseline profiling of user authentication patterns over at least 30 days 
-is required for effective anomaly detection. Integration with IP reputation 
-services and geolocation databases enhances detection accuracy.
-- **Entities**: Account, IP Address, Geolocation, Device Type, Authentication
-#### Examples
+1. Microsoft Sentinel detection rule that identifies sign-ins from new locations combined with impossible travel scenarios. Uses geo-IP lookup and temporal analysis to detect when the same user authenticates from two distant locations within an unrealistic timeframe. ([source](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SigninLogs/SigninAttemptsByIPviaDisabledAccounts.yaml))
 
-1. Microsoft Sentinel detection rule that identifies sign-ins from new locations 
-combined with impossible travel scenarios. Uses geo-IP lookup and temporal 
-analysis to detect when the same user authenticates from two distant locations 
-within an unrealistic timeframe.
-   - **Link**: [https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SigninLogs/SigninAttemptsByIPviaDisabledAccounts.yaml](https://github.com/Azure/Azure-Sentinel/blob/master/Detections/SigninLogs/SigninAttemptsByIPviaDisabledAccounts.yaml)
 ```KQL
 SigninLogs
 | where TimeGenerated > ago(1d)
@@ -110,11 +107,8 @@ SigninLogs
 | where array_length(Countries) > 1
 ```
 
+2. Detection logic for identifying Azure AD sign-ins from anonymous IP addresses, TOR exit nodes, or known proxy services. Correlates with Azure AD Identity Protection risk detections to identify high-risk authentication attempts. ([source](https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in))
 
-2. Detection logic for identifying Azure AD sign-ins from anonymous IP addresses,
-TOR exit nodes, or known proxy services. Correlates with Azure AD Identity 
-Protection risk detections to identify high-risk authentication attempts.
-   - **Link**: [https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in](https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in)
 ```KQL
 let anonymousIPs = externaldata(IPAddress:string)[@"https://feeds.example.com/tor-exit-nodes.txt"];
 SigninLogs
@@ -123,12 +117,10 @@ SigninLogs
 | project TimeGenerated, UserPrincipalName, IPAddress, Location, AppDisplayName
 ```
 
+3. Sigma rule for detecting Azure AD authentications from unfamiliar locations, with special attention to privileged accounts. Can be converted to multiple SIEM platforms. ([source](https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/azure_ad_sign_in_from_risky_ip.yml))
 
-3. Sigma rule for detecting Azure AD authentications from unfamiliar locations,
-with special attention to privileged accounts. Can be converted to multiple 
-SIEM platforms.
-   - **Link**: [https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/azure_ad_sign_in_from_risky_ip.yml](https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/azure_ad_sign_in_from_risky_ip.yml)
 ### Service Principal Credential Abuse
+
 Detects suspicious activities involving Azure service principal credentials 
 (client secrets, certificates). Service principals are non-human identities 
 that applications use to authenticate, making them prime targets for attackers 
@@ -149,27 +141,13 @@ access while evading user-focused security controls like MFA. These credentials
 are often stored in code repositories, configuration files, or automation scripts 
 where they can be harvested.
 
-- **Severity**: High
-- **Methodology**: Pattern Matching
-- **Effort**: 5
-#### Data
+- **Data:** Complete. Requires comprehensive Azure Activity Logs and Azure AD Audit Logs with focus on service principal operations. Monitoring should include: - Azure AD Service Principal sign-in logs - Azure Activity Logs for resource access by service principals - Azure AD Audit logs for credential modifications (secret/certificate additions) - Microsoft Graph API activity logs - Azure Resource Manager (ARM) operation logs Baseline profiling of service principal behavior patterns is essential, including typical resources accessed, API call patterns, and geographic origins of requests. Application configuration management systems (e.g., Azure Key Vault access logs) should also be monitored to detect credential harvesting attempts.
+- **Entities:** Account, IP Address, Resource, API Call
+- **Implemented by:** *no rule yet*
+- **UUID:** `d4d7e42b-3f9b-41c7-8dfb-ee7021ee806f`
 
-- **Availability**: Complete
-- **Requirements**: Requires comprehensive Azure Activity Logs and Azure AD Audit Logs with 
-focus on service principal operations. Monitoring should include:
-- Azure AD Service Principal sign-in logs
-- Azure Activity Logs for resource access by service principals
-- Azure AD Audit logs for credential modifications (secret/certificate additions)
-- Microsoft Graph API activity logs
-- Azure Resource Manager (ARM) operation logs
-
-Baseline profiling of service principal behavior patterns is essential, 
-including typical resources accessed, API call patterns, and geographic 
-origins of requests. Application configuration management systems (e.g., 
-Azure Key Vault access logs) should also be monitored to detect credential 
-harvesting attempts.
-- **Entities**: Account, IP Address, Resource, API Call
 ### Privilege Escalation After Initial Access
+
 Detects attempts to escalate privileges within Azure following successful 
 authentication with valid credentials. This signal identifies when an attacker, 
 after gaining initial access with compromised credentials, attempts to expand 
@@ -194,34 +172,15 @@ to hours of anomalous authentication events represent high-confidence indicators
 of compromise. Attackers often move quickly to escalate privileges before 
 defenders can respond to initial access alerts.
 
-- **Severity**: Critical
-- **Methodology**: Behavioural
-- **Effort**: 6
-#### Data
+- **Data:** Complete. Requires Azure AD Audit Logs with detailed role assignment and permission change tracking. Monitoring dependencies include: - Azure AD Audit logs (role assignments, permission grants, PIM activations) - Azure AD Sign-in logs (for temporal correlation with authentication events) - Azure AD PIM logs (privileged role activation history) - Microsoft Graph API audit logs (application permission modifications) - Azure Activity Logs (RBAC role assignments at subscription/resource level) - Conditional Access policy change logs Requires correlation engine capable of linking sign-in events with subsequent privilege escalation activities within defined time windows (typically 1-24 hours). Baseline understanding of legitimate privilege escalation patterns (e.g., on-call procedures, scheduled administrative tasks) is necessary to reduce false positives.
+- **Entities:** Account, Permissions, Authentication, API Call
+- **Implemented by:** *no rule yet*
+- **UUID:** `11686b3d-5f9d-4c1e-b3a8-4bae83653d24`
 
-- **Availability**: Complete
-- **Requirements**: Requires Azure AD Audit Logs with detailed role assignment and permission 
-change tracking. Monitoring dependencies include:
-- Azure AD Audit logs (role assignments, permission grants, PIM activations)
-- Azure AD Sign-in logs (for temporal correlation with authentication events)
-- Azure AD PIM logs (privileged role activation history)
-- Microsoft Graph API audit logs (application permission modifications)
-- Azure Activity Logs (RBAC role assignments at subscription/resource level)
-- Conditional Access policy change logs
+**Examples**
 
-Requires correlation engine capable of linking sign-in events with subsequent 
-privilege escalation activities within defined time windows (typically 1-24 hours). 
-Baseline understanding of legitimate privilege escalation patterns (e.g., 
-on-call procedures, scheduled administrative tasks) is necessary to reduce 
-false positives.
-- **Entities**: Account, Permissions, Authentication, API Call
-#### Examples
+1. KQL detection that correlates risky sign-in events from AAD Sign-in Logs with subsequent privilege escalation activities in Azure AD Audit Logs. Identifies when users are granted Global Administrator or other privileged roles within 4 hours of a suspicious authentication event. ([source](https://github.com/Azure/Azure-Sentinel/tree/master/Detections/MultipleDataSources))
 
-1. KQL detection that correlates risky sign-in events from AAD Sign-in Logs 
-with subsequent privilege escalation activities in Azure AD Audit Logs. 
-Identifies when users are granted Global Administrator or other privileged 
-roles within 4 hours of a suspicious authentication event.
-   - **Link**: [https://github.com/Azure/Azure-Sentinel/tree/master/Detections/MultipleDataSources](https://github.com/Azure/Azure-Sentinel/tree/master/Detections/MultipleDataSources)
 ```KQL
 let suspiciousSignins = SigninLogs
 | where TimeGenerated > ago(4h)
@@ -236,11 +195,8 @@ AuditLogs
 | project TimeGenerated, UserPrincipalName, OperationName, IPAddress, RiskDetail
 ```
 
+2. Detection rule for identifying PIM (Privileged Identity Management) role activations that occur from unusual locations or follow suspicious sign-in patterns. Monitors for emergency access account privilege elevations. ([source](https://learn.microsoft.com/en-us/azure/sentinel/hunting))
 
-2. Detection rule for identifying PIM (Privileged Identity Management) role 
-activations that occur from unusual locations or follow suspicious sign-in 
-patterns. Monitors for emergency access account privilege elevations.
-   - **Link**: [https://learn.microsoft.com/en-us/azure/sentinel/hunting](https://learn.microsoft.com/en-us/azure/sentinel/hunting)
 ```KQL
 AuditLogs
 | where OperationName == "Add eligible member to role" or OperationName == "Activate role"
@@ -255,8 +211,8 @@ AuditLogs
 | where isnotempty(GeoIP)
 ```
 
-
 ### Suspicious Resource Enumeration and Access Patterns
+
 Detects unusual patterns of resource enumeration and access that indicate 
 an attacker is exploring the Azure environment to identify high-value targets 
 after gaining access with valid credentials. This includes broad reconnaissance 
@@ -282,61 +238,86 @@ behaviors distinct from normal administrative activities: broader scope, higher
 velocity, and less targeted access patterns. Correlation with earlier authentication 
 anomalies significantly increases detection confidence.
 
-- **Severity**: Medium
-- **Methodology**: Anomaly
-- **Effort**: 7
-#### Data
+- **Data:** Complete. Requires comprehensive Azure Activity Logs covering all resource operations, with particular focus on read operations and access patterns. Data requirements include: - Azure Activity Logs (all read operations across subscriptions) - Azure Resource Manager (ARM) operation logs - Microsoft Graph API audit logs (for directory object enumeration) - Azure Key Vault access logs (secret/key/certificate access) - Azure Storage Account diagnostic logs (blob/file access patterns) - Azure SQL/Cosmos DB audit logs (data plane access attempts) - PowerShell/Azure CLI command execution logs (if available via EDR) Behavioral baselining over 30-90 days is essential to understand normal resource access patterns for each user and service principal. The detection system should track resource access frequency, scope, and temporal patterns to identify deviations. Integration with UEBA (User and Entity Behavior Analytics) platforms significantly enhances detection accuracy for this signal.
+- **Entities:** Account, Resource, IP Address, API Call
+- **Implemented by:** *no rule yet*
+- **UUID:** `353add53-6e14-47df-b65a-a591d2c6aacd`
 
-- **Availability**: Complete
-- **Requirements**: Requires comprehensive Azure Activity Logs covering all resource operations, 
-with particular focus on read operations and access patterns. Data requirements include:
-- Azure Activity Logs (all read operations across subscriptions)
-- Azure Resource Manager (ARM) operation logs
-- Microsoft Graph API audit logs (for directory object enumeration)
-- Azure Key Vault access logs (secret/key/certificate access)
-- Azure Storage Account diagnostic logs (blob/file access patterns)
-- Azure SQL/Cosmos DB audit logs (data plane access attempts)
-- PowerShell/Azure CLI command execution logs (if available via EDR)
+## ATT&CK techniques
 
-Behavioral baselining over 30-90 days is essential to understand normal 
-resource access patterns for each user and service principal. The detection 
-system should track resource access frequency, scope, and temporal patterns 
-to identify deviations. Integration with UEBA (User and Entity Behavior Analytics) 
-platforms significantly enhances detection accuracy for this signal.
-- **Entities**: Account, Resource, IP Address, API Call
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1078.004`](https://attack.mitre.org/techniques/T1078/004) | Valid Accounts: Cloud Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | *No rule* | Valid accounts in cloud environments may allow adversaries to perform actions to achieve Initial Access, Persistence, Privilege Escalation, or Defense Evasion. |
+| [`T1110`](https://attack.mitre.org/techniques/T1110) | Brute Force | Credential Access | *No rule* | Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained. |
+| [`T1555`](https://attack.mitre.org/techniques/T1555) | Credentials from Password Stores | Credential Access | *No rule* | Adversaries may search for common password storage locations to obtain user credentials. |
 
-## Signal rule coverage
-| Signal | Downstream rules |
-| --- | --- |
-| Anomalous Azure AD Sign-In Patterns | _None_ |
-| Service Principal Credential Abuse | _None_ |
-| Privilege Escalation After Initial Access | _None_ |
-| Suspicious Resource Enumeration and Access Patterns | _None_ |
+## Detection coverage
 
-## Coverage
 ```mermaid
-flowchart TB
-subgraph "Threats"
-2743bf18_3b86_4721_bf3e_153dcda0b149{{"Azure - Valid<br>Credentials"}}
-end
-subgraph "Signals"
-12fb0e6a_a4e4_42d3_b77b_3c9c96f90f0b(("Anomalous Azure AD<br>Sign-In Patterns"))
-d4d7e42b_3f9b_41c7_8dfb_ee7021ee806f(("Service Principal<br>Credential Abuse"))
-11686b3d_5f9d_4c1e_b3a8_4bae83653d24(("Privilege Escalation<br>After Initial Access"))
-353add53_6e14_47df_b65a_a591d2c6aacd(("Suspicious Resource<br>Enumeration and Access<br>Patterns"))
-end
-f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b(["Detect Abuse of Valid<br>Azure Credentials"])
-2743bf18_3b86_4721_bf3e_153dcda0b149 -->|covers| f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b
-f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b --> 12fb0e6a_a4e4_42d3_b77b_3c9c96f90f0b
-f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b --> d4d7e42b_3f9b_41c7_8dfb_ee7021ee806f
-f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b --> 11686b3d_5f9d_4c1e_b3a8_4bae83653d24
-f4a8b3c2_7e5d_4f1a_bc8e_9d2a6e7c8f0b --> 353add53_6e14_47df_b65a_a591d2c6aacd
+flowchart LR
+    accTitle: Detection coverage of Detect Abuse of Valid Azure Credentials
+    accDescr: Threat vectors on the left are detected by the objectives, signals and rules to their right.
+    subgraph lane1["Threat vectors"]
+        thr1{{"Azure - Valid Credentials"}}
+    end
+    subgraph lane2["Detection objectives"]
+        obj1(["Detect Abuse of Valid<br>Azure Credentials"])
+    end
+    subgraph lane3["Signals"]
+        sig1(("Anomalous Azure AD Sign-In<br>Patterns"))
+        sig2(("Service Principal<br>Credential Abuse"))
+        sig3(("Privilege Escalation After<br>Initial Access"))
+        sig4(("Suspicious Resource<br>Enumeration and Access<br>Patterns"))
+    end
+    thr1 --> obj1
+    obj1 --> sig1
+    obj1 --> sig2
+    obj1 --> sig3
+    obj1 --> sig4
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef objective fill:#fff4e5,stroke:#b54708,color:#3d1d02
+    classDef signal fill:#eaf2fd,stroke:#1d4ed8,color:#0b1f4d
+    classDef focus stroke-width:3px
+    class thr1 threat
+    class obj1 objective
+    class sig1,sig2,sig3,sig4 signal
+    class obj1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-## Related objects
-| Type | Name | Direction | Relation |
-| --- | --- | --- | --- |
-| Threat | [Azure - Valid Credentials](../threats/azure-valid-credentials.md) (`2743bf18-3b86-4721-bf3e-153dcda0b149`) | Upstream | threat |
-| Signal | [Privilege Escalation After Initial Access](detect-abuse-of-valid-azure-credentials.md#privilege-escalation-after-initial-access) (`11686b3d-5f9d-4c1e-b3a8-4bae83653d24`) | Downstream | signal |
-| Signal | [Anomalous Azure AD Sign-In Patterns](detect-abuse-of-valid-azure-credentials.md#anomalous-azure-ad-sign-in-patterns) (`12fb0e6a-a4e4-42d3-b77b-3c9c96f90f0b`) | Downstream | signal |
-| Signal | [Suspicious Resource Enumeration and Access Patterns](detect-abuse-of-valid-azure-credentials.md#suspicious-resource-enumeration-and-access-patterns) (`353add53-6e14-47df-b65a-a591d2c6aacd`) | Downstream | signal |
-| Signal | [Service Principal Credential Abuse](detect-abuse-of-valid-azure-credentials.md#service-principal-credential-abuse) (`d4d7e42b-3f9b-41c7-8dfb-ee7021ee806f`) | Downstream | signal |
+
+*Shapes:* hexagon = threat vector; stadium = detection objective; circle = detection signal; bold outline = this page.
+
+### Related objects
+
+| Type | Object | Direction |
+| --- | --- | --- |
+| Threat | [Azure - Valid Credentials](../threats/azure-valid-credentials.md) | Upstream |
+| Signal | [Anomalous Azure AD Sign-In Patterns](detect-abuse-of-valid-azure-credentials.md#anomalous-azure-ad-sign-in-patterns) | Downstream |
+| Signal | [Privilege Escalation After Initial Access](detect-abuse-of-valid-azure-credentials.md#privilege-escalation-after-initial-access) | Downstream |
+| Signal | [Service Principal Credential Abuse](detect-abuse-of-valid-azure-credentials.md#service-principal-credential-abuse) | Downstream |
+| Signal | [Suspicious Resource Enumeration and Access Patterns](detect-abuse-of-valid-azure-credentials.md#suspicious-resource-enumeration-and-access-patterns) | Downstream |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://cthfm-azure.gitbook.io/azure/mitre-att-and-ck/azure-mitre-frameworks/identity-provider-matrix-entra-id/initial-access-ta0001](https://cthfm-azure.gitbook.io/azure/mitre-att-and-ck/azure-mitre-frameworks/identity-provider-matrix-entra-id/initial-access-ta0001) |
+| Public | 2 | [https://attack.mitre.org/techniques/T1078/004/](https://attack.mitre.org/techniques/T1078/004/) |
+| Public | 3 | [https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins) |
+| Public | 4 | [https://www.microsoft.com/en-us/security/blog/2023/07/06/the-five-stages-of-a-cloud-identity-compromise/](https://www.microsoft.com/en-us/security/blog/2023/07/06/the-five-stages-of-a-cloud-identity-compromise/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `f4a8b3c2-7e5d-4f1a-bc8e-9d2a6e7c8f0b` |
+| Schema | `objective::1.0` |
+| Version | `1` |
+| Created | `2025-10-15` |
+| Modified | `2025-10-15` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

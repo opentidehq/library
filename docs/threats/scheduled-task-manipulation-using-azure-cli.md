@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Scheduled task manipulation using Azure CLI
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `edfe43fd-4a92-4f2d-a733-40e235be1b25` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2024-12-18` |
-| Modified | `2024-12-19` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.1` · version 1 · modified 2024-12-19 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://redcanary.com/threat-detection-report/techniques/scheduled-task/](https://redcanary.com/threat-detection-report/techniques/scheduled-task/)
-- **2**: [https://www.logpoint.com/en/blog/emerging-threats/shenanigans-of-scheduled-tasks/](https://www.logpoint.com/en/blog/emerging-threats/shenanigans-of-scheduled-tasks/)
-- **3**: [https://www.securityblue.team/blog/posts/persistence-mechanisms-windows-scheduled-tasks](https://www.securityblue.team/blog/posts/persistence-mechanisms-windows-scheduled-tasks)
-
-## Description
 Scheduled task manipulation using Azure CLI is a sophisticated threat vector that 
 allows adversaries to establish persistence and execute malicious code in cloud environments. 
 While the search results do not specifically mention Azure CLI, we can extrapolate 
@@ -55,85 +41,179 @@ keys related to scheduled tasks to evade detection.
 5. **Masquerading**: Malicious tasks can be disguised as legitimate system processes 
 or software updates to avoid suspicion.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Execution |
+| Surface | Azure, Azure::Security::Entra ID, Microsoft::Microsoft 365, AWS::Storage, Entra ID, Azure::Compute::Virtual Machines, Application Layer::HTTP |
+| ATT&CK | [`T1053`](https://attack.mitre.org/techniques/T1053) Scheduled Task/Job<br>[`T1053.005`](https://attack.mitre.org/techniques/T1053/005) Scheduled Task/Job: Scheduled Task<br>[`T1053.003`](https://attack.mitre.org/techniques/T1053/003) Scheduled Task/Job: Cron<br>[`T1059`](https://attack.mitre.org/techniques/T1059) Command and Scripting Interpreter<br>[`T1078`](https://attack.mitre.org/techniques/T1078) Valid Accounts<br>[`T1136`](https://attack.mitre.org/techniques/T1136) Create Account |
+| Detection coverage | None |
 
-## Terrain
-Adversary must have administrative privileges over the Azure CLI environment.
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Azure**
-> Microsoft Azure cloud platform
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
 
-> **Azure::Security::Entra ID**
-> Microsoft Entra ID in Azure (cloud identity)
+## Assessment
 
-> **Microsoft::Microsoft 365**
-> Microsoft 365 cloud-based productivity suite (formerly Office 365)
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
 
-> **AWS::Storage**
-> AWS storage services
+**Terrain:** Adversary must have administrative privileges over the Azure CLI environment.
 
-> **Entra ID**
-> Microsoft Entra ID (formerly Azure Active Directory)
+**Kill chain** (phase 12 of 18, stage Network Propagation): … Discovery → Privilege Escalation → **Execution** → Credential Access → Lateral Movement …
 
-> **Azure::Compute::Virtual Machines**
-> Azure Virtual Machines
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery<br>Spearphishing Attachment"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Scheduled tasks to<br>maintain persistence in<br>registry"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>this threat"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc12 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc12 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc3,kc6 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Application Layer::HTTP**
-> Hypertext Transfer Protocol
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Data Breach<br>IP Loss<br>Reputational Damages<br>Identity Theft<br>Monetary Loss | Non-public information has been accessed from the outside, and successfully extracted.<br>Particular, key data, information and blueprint conducive to the organization capability to gain and retain a commercial or geopolitical advantage has been accessed, and their content potentially used by competitors or other adversaries.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>The vector will directly conduct to loss of value directly impacting the bottom line. |
 | Leverage | Spoofing<br>Tampering<br>Repudiation<br>Infrastructure Compromise<br>Information Disclosure | Threat action aimed at accessing and use of another user’s credentials, such as username and password.<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet.<br>Threat action aimed at performing prohibited operations in a system that lacks the ability to trace the operations.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Execution | Techniques that result in execution of attacker-controlled code on a local or remote system. |
+| Kill chain | Execution | Techniques that result in execution of attacker-controlled code on a local or remote system. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1053` | [Scheduled Task/Job](https://attack.mitre.org/techniques/T1053) | Adversaries may abuse task scheduling functionality to facilitate initial or recurring execution of malicious code. Utilities exist within all major operating systems to schedule programs or scripts to be executed at a specified date and time. A task can also be scheduled on a remote system, provided the proper authentication is met (ex: RPC and file and printer sharing in Windows environments). Scheduling a task on a remote system typically may require being a member of an admin or otherwise privileged group on the remote system.(Citation: TechNet Task Scheduler Security)  Adversaries may use task scheduling to execute programs at system startup or on a scheduled basis for persistence. These mechanisms can also be abused to run a process under the context of a specified account (such as one with elevated permissions/privileges). Similar to [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218), adversaries have also abused task scheduling to potentially mask one-time execution under a trusted system process.(Citation: ProofPoint Serpent) |
-| `T1053.005` | [Scheduled Task/Job: Scheduled Task](https://attack.mitre.org/techniques/T1053/005) | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. There are multiple ways to access the Task Scheduler in Windows. The [schtasks](https://attack.mitre.org/software/S0111) utility can be run directly on the command line, or the Task Scheduler can be opened through the GUI within the Administrator Tools section of the Control Panel.(Citation: Stack Overflow) In some cases, adversaries have used a .NET wrapper for the Windows Task Scheduler, and alternatively, adversaries have used the Windows netapi32 library and [Windows Management Instrumentation](https://attack.mitre.org/techniques/T1047) (WMI) to create a scheduled task. Adversaries may also utilize the Powershell Cmdlet `Invoke-CimMethod`, which leverages WMI class `PS_ScheduledTask` to create a scheduled task via an XML path.(Citation: Red Canary - Atomic Red Team)  An adversary may use Windows Task Scheduler to execute programs at system startup or on a scheduled basis for persistence. The Windows Task Scheduler can also be abused to conduct remote Execution as part of Lateral Movement and/or to run a process under the context of a specified account (such as SYSTEM). Similar to [System Binary Proxy Execution](https://attack.mitre.org/techniques/T1218), adversaries have also abused the Windows Task Scheduler to potentially mask one-time execution under signed/trusted system processes.(Citation: ProofPoint Serpent)  Adversaries may also create "hidden" scheduled tasks (i.e. [Hide Artifacts](https://attack.mitre.org/techniques/T1564)) that may not be visible to defender tools and manual queries used to enumerate tasks. Specifically, an adversary may hide a task from `schtasks /query` and the Task Scheduler by deleting the associated Security Descriptor (SD) registry value (where deletion of this value must be completed using SYSTEM permissions).(Citation: SigmaHQ)(Citation: Tarrask scheduled task) Adversaries may also employ alternate methods to hide tasks, such as altering the metadata (e.g., `Index` value) within associated registry keys.(Citation: Defending Against Scheduled Task Attacks in Windows Environments) |
-| `T1053.003` | [Scheduled Task/Job: Cron](https://attack.mitre.org/techniques/T1053/003) | Adversaries may abuse the <code>cron</code> utility to perform task scheduling for initial or recurring execution of malicious code.(Citation: 20 macOS Common Tools and Techniques) The <code>cron</code> utility is a time-based job scheduler for Unix-like operating systems.  The <code> crontab</code> file contains the schedule of cron entries to be run and the specified times for execution. Any <code>crontab</code> files are stored in operating system-specific file paths.  An adversary may use <code>cron</code> in Linux or Unix environments to execute programs at system startup or on a scheduled basis for [Persistence](https://attack.mitre.org/tactics/TA0003). In ESXi environments, cron jobs must be created directly via the crontab file (e.g., `/var/spool/cron/crontabs/root`).(Citation: CloudSEK ESXiArgs 2023) |
-| `T1059` | [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059) | Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. These interfaces and languages provide ways of interacting with computer systems and are a common feature across many different platforms. Most systems come with some built-in command-line interface and scripting capabilities, for example, macOS and Linux distributions include some flavor of [Unix Shell](https://attack.mitre.org/techniques/T1059/004) while Windows installations include the [Windows Command Shell](https://attack.mitre.org/techniques/T1059/003) and [PowerShell](https://attack.mitre.org/techniques/T1059/001).  There are also cross-platform interpreters such as [Python](https://attack.mitre.org/techniques/T1059/006), as well as those commonly associated with client applications such as [JavaScript](https://attack.mitre.org/techniques/T1059/007) and [Visual Basic](https://attack.mitre.org/techniques/T1059/005).  Adversaries may abuse these technologies in various ways as a means of executing arbitrary commands. Commands and scripts can be embedded in [Initial Access](https://attack.mitre.org/tactics/TA0001) payloads delivered to victims as lure documents or as secondary payloads downloaded from an existing C2. Adversaries may also execute commands through interactive terminals/shells, as well as utilize various [Remote Services](https://attack.mitre.org/techniques/T1021) in order to achieve remote Execution.(Citation: Powershell Remote Commands)(Citation: Cisco IOS Software Integrity Assurance - Command History)(Citation: Remote Shell Execution in Python) |
-| `T1078` | [Valid Accounts](https://attack.mitre.org/techniques/T1078) | Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop.(Citation: volexity_0day_sophos_FW) Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provide to make it harder to detect their presence.  In some cases, adversaries may abuse inactive accounts: for example, those belonging to individuals who are no longer part of an organization. Using these accounts may allow the adversary to evade detection, as the original account user will not be present to identify any anomalous activity taking place on their account.(Citation: CISA MFA PrintNightmare)  The overlap of permissions for local, domain, and cloud accounts across a network of systems is of concern because the adversary may be able to pivot across accounts and systems to reach a high level of access (i.e., domain or enterprise administrator) to bypass access controls set within the enterprise.(Citation: TechNet Credential Theft) |
-| `T1136` | [Create Account](https://attack.mitre.org/techniques/T1136) | Adversaries may create an account to maintain access to victim systems.(Citation: Symantec WastedLocker June 2020) With a sufficient level of access, creating such accounts may be used to establish secondary credentialed access that do not require persistent remote access tools to be deployed on the system.  Accounts may be created on the local system or within a domain or cloud tenant. In cloud environments, adversaries may create accounts that only have access to specific services, which can reduce the chance of detection. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Azure | Microsoft Azure cloud platform |
+| Azure::Security::Entra ID | Microsoft Entra ID in Azure (cloud identity) |
+| Microsoft::Microsoft 365 | Microsoft 365 cloud-based productivity suite (formerly Office 365) |
+| AWS::Storage | AWS storage services |
+| Entra ID | Microsoft Entra ID (formerly Azure Active Directory) |
+| Azure::Compute::Virtual Machines | Azure Virtual Machines |
+| Application Layer::HTTP | Hypertext Transfer Protocol |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1078`](https://attack.mitre.org/techniques/T1078) | Valid Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. |
+| [`T1053`](https://attack.mitre.org/techniques/T1053) | Scheduled Task/Job | Execution, Persistence, Privilege Escalation | *No rule* | Adversaries may abuse task scheduling functionality to facilitate initial or recurring execution of malicious code. |
+| [`T1053.003`](https://attack.mitre.org/techniques/T1053/003) | Scheduled Task/Job: Cron | Execution, Persistence, Privilege Escalation | *No rule* | Adversaries may abuse the <code>cron</code> utility to perform task scheduling for initial or recurring execution of malicious code. |
+| [`T1053.005`](https://attack.mitre.org/techniques/T1053/005) | Scheduled Task/Job: Scheduled Task | Execution, Persistence, Privilege Escalation | *No rule* | Adversaries may abuse the Windows Task Scheduler to perform task scheduling for initial or recurring execution of malicious code. |
+| [`T1059`](https://attack.mitre.org/techniques/T1059) | Command and Scripting Interpreter | Execution | [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md)<br>[Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. |
+| [`T1136`](https://attack.mitre.org/techniques/T1136) | Create Account | Persistence | *No rule* | Adversaries may create an account to maintain access to victim systems. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Execution"
-edfe43fd_4a92_4f2d_a733_40e235be1b25{{"Scheduled task<br>manipulation using Azure<br>CLI"}}
-670504aa_cfb8_4d1f_a5ad_16193822085f{{"Scheduled task creation<br>using Azure CloudShell"}}
-60c5b065_7d06_4697_850f_c2f80765f10b{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
-end
-subgraph "Persistence"
-5e66f826_4c4b_4357_b9c5_2f40da207f34{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
-end
-subgraph "Delivery"
-dd5d942c_bac4_4000_b9a6_ca4fef6cfb84{{"Spearphishing Attachment"}}
-end
-edfe43fd_4a92_4f2d_a733_40e235be1b25 -->|enabled| 670504aa_cfb8_4d1f_a5ad_16193822085f
-edfe43fd_4a92_4f2d_a733_40e235be1b25 <-->|synergize| 5e66f826_4c4b_4357_b9c5_2f40da207f34
-edfe43fd_4a92_4f2d_a733_40e235be1b25 -->|preceeds| 60c5b065_7d06_4697_850f_c2f80765f10b
-5e66f826_4c4b_4357_b9c5_2f40da207f34 -->|succeeds| dd5d942c_bac4_4000_b9a6_ca4fef6cfb84
+    accTitle: Threat chaining of Scheduled task manipulation using Azure CLI
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Delivery"]
+        thr5{{"Spearphishing Attachment"}}
+    end
+    subgraph lane2["Persistence"]
+        thr3{{"Scheduled tasks to<br>maintain persistence in<br>registry"}}
+    end
+    subgraph lane3["Execution"]
+        thr1{{"Scheduled task<br>manipulation using Azure<br>CLI"}}
+        thr2{{"Scheduled task creation<br>using Azure CloudShell"}}
+        thr4{{"Changes to Azure<br>infrastructure deployed<br>through Azure CLI"}}
+    end
+    thr1 -.->|"enabled"| thr2
+    thr1 <-.->|"synergize"| thr3
+    thr1 -->|"precedes"| thr4
+    thr5 -->|"precedes"| thr3
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### enabled -> [Scheduled task creation using Azure CloudShell](scheduled-task-creation-using-azure-cloudshell.md) (`670504aa-cfb8-4d1f-a5ad-16193822085f`) (`support::enabled`)
-Threat actors can use Azure CloudShell, which is accessible via the Azure
-portal or the browser, to create scheduled tasks. The path to the Action pa...
 
-- **Target UUID**: `670504aa-cfb8-4d1f-a5ad-16193822085f`
-#### synergize -> [Scheduled tasks to maintain persistence in registry](scheduled-tasks-to-maintain-persistence-in-registry.md) (`5e66f826-4c4b-4357-b9c5-2f40da207f34`) (`support::synergize`)
-A threat actor can successfully maintain persistence on a compromised system 
-by using scheduled tasks to create or edit registry entries. Windows Sc...
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; dotted line = support.
 
-- **Target UUID**: `5e66f826-4c4b-4357-b9c5-2f40da207f34`
-#### preceeds -> [Changes to Azure infrastructure deployed through Azure CLI](changes-to-azure-infrastructure-deployed-through-azure-cli.md) (`60c5b065-7d06-4697-850f-c2f80765f10b`) (`sequence::preceeds`)
-A threat actor in control of the prerequisites may attempt to use the Azure
-CLI to perform changes either to the endpoint from which the CLI is acces...
+### Chaining relations
 
-- **Target UUID**: `60c5b065-7d06-4697-850f-c2f80765f10b`
+| Relation | Threat vector | Family | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | [Scheduled task creation using Azure CloudShell](scheduled-task-creation-using-azure-cloudshell.md) | support | Threat actors can use Azure CloudShell, which is accessible via the Azure portal or the browser, to create scheduled tasks. The path to the Action pa... |
+| `synergize` | [Scheduled tasks to maintain persistence in registry](scheduled-tasks-to-maintain-persistence-in-registry.md) | support | A threat actor can successfully maintain persistence on a compromised system by using scheduled tasks to create or edit registry entries. Windows Sc... |
+| `precedes` | [Changes to Azure infrastructure deployed through Azure CLI](changes-to-azure-infrastructure-deployed-through-azure-cli.md) | sequence | A threat actor in control of the prerequisites may attempt to use the Azure CLI to perform changes either to the endpoint from which the CLI is acces... |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://redcanary.com/threat-detection-report/techniques/scheduled-task/](https://redcanary.com/threat-detection-report/techniques/scheduled-task/) |
+| Public | 2 | [https://www.logpoint.com/en/blog/emerging-threats/shenanigans-of-scheduled-tasks/](https://www.logpoint.com/en/blog/emerging-threats/shenanigans-of-scheduled-tasks/) |
+| Public | 3 | [https://www.securityblue.team/blog/posts/persistence-mechanisms-windows-scheduled-tasks](https://www.securityblue.team/blog/posts/persistence-mechanisms-windows-scheduled-tasks) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `edfe43fd-4a92-4f2d-a733-40e235be1b25` |
+| Schema | `threat::1.1` |
+| Version | `1` |
+| Created | `2024-12-18` |
+| Modified | `2024-12-19` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

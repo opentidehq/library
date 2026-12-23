@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Abusing Lolbins to Enumerate Local and Domain Accounts and Groups
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `3b1026c6-7d04-4b91-ba6f-abc68e993616` |
-| Schema | `threat::1.0` |
-| Version | `5` |
-| Created | `2022-11-10` |
-| Modified | `2025-10-01` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 5 · modified 2025-10-01 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://attack.mitre.org/techniques/T1087/001/](https://attack.mitre.org/techniques/T1087/001/)
-- **2**: [https://attack.mitre.org/software/S0039/](https://attack.mitre.org/software/S0039/)
-- **3**: [https://www.nextofwindows.com/the-net-command-line-to-list-local-users-and-groups](https://www.nextofwindows.com/the-net-command-line-to-list-local-users-and-groups)
-
-## Description
 Adversaries may attempt to enumerate the environment and list all
 local system and domain accounts or groups.  
 To achieve this purpose, they can use variety of tools and techniques.  
@@ -80,104 +66,205 @@ and groups.
 - rpcclient       # Command-line utility used to interact with Microsoft RPC protocol. Could be used to enumerate AD
 - finger          #  user information lookup command
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Moderate incident |
+| Kill chain | Discovery |
+| Surface | AWS::Compute::EC2, AWS::Compute::ECS, AWS::Compute::EKS, Linux, macOS, Windows, Windows::Desktop, Active Directory, Firewalls, Web Servers |
+| Actors | [Enterprise] APT29, UNC2452, [Enterprise] APT1, APT1, [Enterprise] Chimera, [Enterprise] APT32, APT32, [Enterprise] Ke3chang, APT15 |
+| ATT&CK | [`T1087.001`](https://attack.mitre.org/techniques/T1087/001) Account Discovery: Local Account<br>[`T1087.002`](https://attack.mitre.org/techniques/T1087/002) Account Discovery: Domain Account<br>[`T1069.001`](https://attack.mitre.org/techniques/T1069/001) Permission Groups Discovery: Local Groups<br>[`T1069.002`](https://attack.mitre.org/techniques/T1069/002) Permission Groups Discovery: Domain Groups |
+| Detection coverage | None |
 
-## Terrain
-Adversaries can take advantage of already compromised system (Windows or 
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Adversaries can take advantage of already compromised system (Windows or 
 Linux OS or OSX) to run commands.
 
-## Surface
-> **AWS::Compute::EC2**
-> Amazon Elastic Compute Cloud (virtual servers)
+**Kill chain** (phase 10 of 18, stage Network Propagation): … Command & Control → Pivoting → **Discovery** → Privilege Escalation → Execution …
 
-> **AWS::Compute::ECS**
-> Amazon Elastic Container Service
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance<br>User information gathering<br>in Linux systems"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence<br>Local user account added"])
+        kc7(["Defense Evasion<br>Pass the ticket using<br>Kerberos ticket"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>this threat"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Windows Utilities"])
+        kc13(["Credential Access<br>Lateral movement using<br>Impacket framework +2"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc10 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc10 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc1,kc6,kc7,kc12,kc13 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **AWS::Compute::EKS**
-> Amazon Elastic Kubernetes Service
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-> **Linux**
-> Linux-based operating systems (all distributions)
-
-> **macOS**
-> Apple macOS operating systems (all versions)
-
-> **Windows**
-> Microsoft Windows operating systems (all versions)
-
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-> **Active Directory**
-> Microsoft Active Directory on-premises directory services
-
-> **Firewalls**
-> Network firewall appliances and software
-
-> **Web Servers**
-> HTTP servers and reverse proxies
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Identity Theft<br>Nuisance<br>Reputational Damages | Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Small and mostly inconsequential to day to day operations, but noticed.<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered. |
 | Leverage | Information Disclosure | Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
+| Kill chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| AWS::Compute::EC2 | Amazon Elastic Compute Cloud (virtual servers) |
+| AWS::Compute::ECS | Amazon Elastic Container Service |
+| AWS::Compute::EKS | Amazon Elastic Kubernetes Service |
+| Linux | Linux-based operating systems (all distributions) |
+| macOS | Apple macOS operating systems (all versions) |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Active Directory | Microsoft Active Directory on-premises directory services |
+| Firewalls | Network firewall appliances and software |
+| Web Servers | HTTP servers and reverse proxies |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016) | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR).(Citation: White House Imposing Costs RU Gov April 2021)(Citation: UK Gov Malign RIS Activity April 2021) They have operated since at least 2008, often targeting government networks in Europe and NATO member countries, research institutes, and think tanks. [APT29](https://attack.mitre.org/groups/G0016) reportedly compromised the Democratic National Committee starting in the summer of 2015.(Citation: F-Secure The Dukes)(Citation: GRIZZLY STEPPE JAR)(Citation: Crowdstrike DNC June 2016)(Citation: UK Gov UK Exposes Russia SolarWinds April 2021)  In April 2021, the US and UK governments attributed the [SolarWinds Compromise](https://attack.mitre.org/campaigns/C0024) to the SVR; public statements included citations to [APT29](https://attack.mitre.org/groups/G0016), Cozy Bear, and The Dukes.(Citation: NSA Joint Advisory SVR SolarWinds April 2021)(Citation: UK NSCS Russia SolarWinds April 2021) Industry reporting also referred to the actors involved in this campaign as UNC2452, NOBELIUM, StellarParticle, Dark Halo, and SolarStorm.(Citation: FireEye SUNBURST Backdoor December 2020)(Citation: MSTIC NOBELIUM Mar 2021)(Citation: CrowdStrike SUNSPOT Implant January 2021)(Citation: Volexity SolarWinds)(Citation: Cybersecurity Advisory SVR TTP May 2021)(Citation: Unit 42 SolarStorm December 2020) |
-| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. A significant amount of press reporting has focused on the identification of the actor(s) involved, victim organizations, possible campaign timeline, and potential impact. The US Government and cyber community have also provided detailed information on how the campaign was likely conducted and some of the malware used.  MITRE’s ATT&CK team — with the assistance of contributors — has been mapping techniques used by the actor group, referred to as UNC2452/Dark Halo by FireEye and Volexity respectively, as well as SUNBURST and TEARDROP malware. |
-| [[Enterprise] APT1](https://attack.mitre.org/groups/G0006) | `att&ck::G0006` | att&ck | [APT1](https://attack.mitre.org/groups/G0006) is a Chinese threat group that has been attributed to the 2nd Bureau of the People’s Liberation Army (PLA) General Staff Department’s (GSD) 3rd Department, commonly known by its Military Unit Cover Designator (MUCD) as Unit 61398. (Citation: Mandiant APT1) |
+| [[Enterprise] APT29](https://attack.mitre.org/groups/G0016)<br>*also IRON RITUAL, IRON HEMLOCK, NobleBaron, Dark Halo and 10 more* | `att&ck::G0016` | att&ck | [APT29](https://attack.mitre.org/groups/G0016) is threat group that has been attributed to Russia's Foreign Intelligence Service (SVR). |
+| UNC2452 | `misp::2ee5ed7a-c4d0-40be-a837-20817474a15b` | misp | Reporting regarding activity related to the SolarWinds supply chain injection has grown quickly since initial disclosure on 13 December 2020. |
+| [[Enterprise] APT1](https://attack.mitre.org/groups/G0006)<br>*also Comment Crew, Comment Group, Comment Panda* | `att&ck::G0006` | att&ck | [APT1](https://attack.mitre.org/groups/G0006) is a Chinese threat group that has been attributed to the 2nd Bureau of the People’s Liberation Army (PLA) General Staff Department’s (GSD) 3rd Department, commonly known by its Military Unit… |
 | APT1 | `misp::1cb7e1cc-d695-42b1-92f4-fd0112a3c9be` | misp | PLA Unit 61398 (Chinese: 61398部队, Pinyin: 61398 bùduì) is the Military Unit Cover Designator (MUCD)[1] of a People's Liberation Army advanced persistent threat unit that has been alleged to be a source of Chinese computer hacking attacks |
-| [[Enterprise] Chimera](https://attack.mitre.org/groups/G0114) | `att&ck::G0114` | att&ck | [Chimera](https://attack.mitre.org/groups/G0114) is a suspected China-based threat group that has been active since at least 2018 targeting the semiconductor industry in Taiwan as well as data from the airline industry.(Citation: Cycraft Chimera April 2020)(Citation: NCC Group Chimera January 2021) |
-| [[Enterprise] APT32](https://attack.mitre.org/groups/G0050) | `att&ck::G0050` | att&ck | [APT32](https://attack.mitre.org/groups/G0050) is a suspected Vietnam-based threat group that has been active since at least 2014. The group has targeted multiple private sector industries as well as foreign governments, dissidents, and journalists with a strong focus on Southeast Asian countries like Vietnam, the Philippines, Laos, and Cambodia. They have extensively used strategic web compromises to compromise victims.(Citation: FireEye APT32 May 2017)(Citation: Volexity OceanLotus Nov 2017)(Citation: ESET OceanLotus) |
-| APT32 | `misp::aa29ae56-e54b-47a2-ad16-d3ab0242d5d7` | misp | Cyber espionage actors, now designated by FireEye as APT32 (OceanLotus Group), are carrying out intrusions into private sector companies across multiple industries and have also targeted foreign governments, dissidents, and journalists. FireEye assesses that APT32 leverages a unique suite of fully-featured malware, in conjunction with commercially-available tools, to conduct targeted operations that are aligned with Vietnamese state interests. |
-| [[Enterprise] Ke3chang](https://attack.mitre.org/groups/G0004) | `att&ck::G0004` | att&ck | [Ke3chang](https://attack.mitre.org/groups/G0004) is a threat group attributed to actors operating out of China. [Ke3chang](https://attack.mitre.org/groups/G0004) has targeted oil, government, diplomatic, military, and NGOs in Central and South America, the Caribbean, Europe, and North America since at least 2010.(Citation: Mandiant Operation Ke3chang November 2014)(Citation: NCC Group APT15 Alive and Strong)(Citation: APT15 Intezer June 2018)(Citation: Microsoft NICKEL December 2021) |
+| [[Enterprise] Chimera](https://attack.mitre.org/groups/G0114) | `att&ck::G0114` | att&ck | [Chimera](https://attack.mitre.org/groups/G0114) is a suspected China-based threat group that has been active since at least 2018 targeting the semiconductor industry in Taiwan as well as data from the airline industry. |
+| [[Enterprise] APT32](https://attack.mitre.org/groups/G0050)<br>*also SeaLotus, OceanLotus, APT-C-00, Canvas Cyclone and 1 more* | `att&ck::G0050` | att&ck | [APT32](https://attack.mitre.org/groups/G0050) is a suspected Vietnam-based threat group that has been active since at least 2014. |
+| APT32 | `misp::aa29ae56-e54b-47a2-ad16-d3ab0242d5d7` | misp | Cyber espionage actors, now designated by FireEye as APT32 (OceanLotus Group), are carrying out intrusions into private sector companies across multiple industries and have also targeted foreign governments, dissidents, and journalists. |
+| [[Enterprise] Ke3chang](https://attack.mitre.org/groups/G0004)<br>*also APT15, Mirage, Vixen Panda, GREF and 4 more* | `att&ck::G0004` | att&ck | [Ke3chang](https://attack.mitre.org/groups/G0004) is a threat group attributed to actors operating out of China. |
 | APT15 | `misp::3501fbf2-098f-47e7-be6a-6b0ff5742ce8` | misp | This threat actor uses phishing techniques to compromise the networks of foreign ministries of European countries for espionage purposes. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1087.001` | [Account Discovery: Local Account](https://attack.mitre.org/techniques/T1087/001) | Adversaries may attempt to get a listing of local system accounts. This information can help adversaries determine which local accounts exist on a system to aid in follow-on behavior.  Commands such as <code>net user</code> and <code>net localgroup</code> of the [Net](https://attack.mitre.org/software/S0039) utility and <code>id</code> and <code>groups</code> on macOS and Linux can list local users and groups.(Citation: Mandiant APT1)(Citation: id man page)(Citation: groups man page) On Linux, local users can also be enumerated through the use of the <code>/etc/passwd</code> file. On macOS, the <code>dscl . list /Users</code> command can be used to enumerate local accounts. On ESXi servers, the `esxcli system account list` command can list local user accounts.(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021) |
-| `T1087.002` | [Account Discovery: Domain Account](https://attack.mitre.org/techniques/T1087/002) | Adversaries may attempt to get a listing of domain accounts. This information can help adversaries determine which domain accounts exist to aid in follow-on behavior such as targeting specific accounts which possess particular privileges.  Commands such as <code>net user /domain</code> and <code>net group /domain</code> of the [Net](https://attack.mitre.org/software/S0039) utility, <code>dscacheutil -q group</code> on macOS, and <code>ldapsearch</code> on Linux can list domain users and groups. [PowerShell](https://attack.mitre.org/techniques/T1059/001) cmdlets including <code>Get-ADUser</code> and <code>Get-ADGroupMember</code> may enumerate members of Active Directory groups.(Citation: CrowdStrike StellarParticle January 2022) |
-| `T1069.001` | [Permission Groups Discovery: Local Groups](https://attack.mitre.org/techniques/T1069/001) | Adversaries may attempt to find local system groups and permission settings. The knowledge of local system permission groups can help adversaries determine which groups exist and which users belong to a particular group. Adversaries may use this information to determine which users have elevated permissions, such as the users found within the local administrators group.  Commands such as <code>net localgroup</code> of the [Net](https://attack.mitre.org/software/S0039) utility, <code>dscl . -list /Groups</code> on macOS, and <code>groups</code> on Linux can list local groups. |
-| `T1069.002` | [Permission Groups Discovery: Domain Groups](https://attack.mitre.org/techniques/T1069/002) | Adversaries may attempt to find domain-level groups and permission settings. The knowledge of domain-level permission groups can help adversaries determine which groups exist and which users belong to a particular group. Adversaries may use this information to determine which users have elevated permissions, such as domain administrators.  Commands such as <code>net group /domain</code> of the [Net](https://attack.mitre.org/software/S0039) utility,  <code>dscacheutil -q group</code> on macOS, and <code>ldapsearch</code> on Linux can list domain-level groups. |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1069.001`](https://attack.mitre.org/techniques/T1069/001) | Permission Groups Discovery: Local Groups | Discovery | *No rule* | Adversaries may attempt to find local system groups and permission settings. |
+| [`T1069.002`](https://attack.mitre.org/techniques/T1069/002) | Permission Groups Discovery: Domain Groups | Discovery | *No rule* | Adversaries may attempt to find domain-level groups and permission settings. |
+| [`T1087.001`](https://attack.mitre.org/techniques/T1087/001) | Account Discovery: Local Account | Discovery | *No rule* | Adversaries may attempt to get a listing of local system accounts. |
+| [`T1087.002`](https://attack.mitre.org/techniques/T1087/002) | Account Discovery: Domain Account | Discovery | *No rule* | Adversaries may attempt to get a listing of domain accounts. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Discovery"
-3b1026c6_7d04_4b91_ba6f_abc68e993616{{"Abusing Lolbins to<br>Enumerate Local and<br>Domain Accounts and<br>Groups"}}
-fe243f7f_ffc5_49c0_94e6_293ae2411ad6{{"Windows User and Group<br>Enumeration with<br>specific tools"}}
-end
-subgraph "Credential Access"
-75415bc5_6615_487e_a69c_7a4ffc196996{{"Lateral movement using<br>Impacket framework"}}
-d0522985_6001_4e25_a5ff_2dc87bf2fee8{{"Windows credential<br>access attempt"}}
-35c76d6c_2ac7_486e_b0b7_b56f6b110bec{{"Password hash cracking<br>on Windows"}}
-end
-subgraph "Reconnaissance"
-8bc82ff8_e106_4377_98f1_2cb912631ffa{{"User information<br>gathering in Linux<br>systems"}}
-end
-subgraph "Persistence"
-e2d8ce6b_f21e_4444_a828_0c6b722a9c93{{"Local user account added"}}
-end
-subgraph "Defense Evasion"
-03cc9593_e7cf_484b_ae9c_684bf6f7199f{{"Pass the ticket using<br>Kerberos ticket"}}
-end
-subgraph "Execution"
-d5039f2c_9fcc_4ba3_ad6a_da8c891ba745{{"Abuse of Windows<br>Utilities"}}
-end
-75415bc5_6615_487e_a69c_7a4ffc196996 -->|succeeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-8bc82ff8_e106_4377_98f1_2cb912631ffa -->|succeeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-8bc82ff8_e106_4377_98f1_2cb912631ffa -->|succeeds| e2d8ce6b_f21e_4444_a828_0c6b722a9c93
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 35c76d6c_2ac7_486e_b0b7_b56f6b110bec
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 03cc9593_e7cf_484b_ae9c_684bf6f7199f
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| d5039f2c_9fcc_4ba3_ad6a_da8c891ba745
-fe243f7f_ffc5_49c0_94e6_293ae2411ad6 <-->|synergize| 3b1026c6_7d04_4b91_ba6f_abc68e993616
+    accTitle: Threat chaining of Abusing Lolbins to Enumerate Local and Domain Accounts and Groups
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Reconnaissance"]
+        thr3{{"User information gathering<br>in Linux systems"}}
+    end
+    subgraph lane2["Persistence"]
+        thr4{{"Local user account added"}}
+    end
+    subgraph lane3["Defense Evasion"]
+        thr7{{"Pass the ticket using<br>Kerberos ticket"}}
+    end
+    subgraph lane4["Discovery"]
+        thr1{{"Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"}}
+        thr9{{"Windows User and Group<br>Enumeration with specific<br>tools"}}
+    end
+    subgraph lane5["Execution"]
+        thr8{{"Abuse of Windows Utilities"}}
+    end
+    subgraph lane6["Credential Access"]
+        thr2{{"Lateral movement using<br>Impacket framework"}}
+        thr5{{"Windows credential access<br>attempt"}}
+        thr6{{"Password hash cracking on<br>Windows"}}
+    end
+    thr1 -->|"precedes"| thr2
+    thr1 -->|"precedes"| thr3
+    thr4 -->|"precedes"| thr3
+    thr5 -->|"precedes"| thr1
+    thr5 -->|"precedes"| thr6
+    thr5 -->|"precedes"| thr7
+    thr5 -->|"precedes"| thr8
+    thr9 <-.->|"synergize"| thr1
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7,thr8,thr9 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane5 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane6 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; dotted line = support.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://attack.mitre.org/techniques/T1087/001/](https://attack.mitre.org/techniques/T1087/001/) |
+| Public | 2 | [https://attack.mitre.org/software/S0039/](https://attack.mitre.org/software/S0039/) |
+| Public | 3 | [https://www.nextofwindows.com/the-net-command-line-to-list-local-users-and-groups](https://www.nextofwindows.com/the-net-command-line-to-list-local-users-and-groups) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `3b1026c6-7d04-4b91-ba6f-abc68e993616` |
+| Schema | `threat::1.0` |
+| Version | `5` |
+| Created | `2022-11-10` |
+| Modified | `2025-10-01` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

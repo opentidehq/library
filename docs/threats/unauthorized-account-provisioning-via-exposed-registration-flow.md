@@ -1,26 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Unauthorized account provisioning via exposed registration flow
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `3d7dada6-5f9d-4f67-952e-faa2ab794fde` |
-| Schema | `threat::1.0` |
-| Version | `2` |
-| Created | `2026-05-04` |
-| Modified | `2026-05-04` |
-| TLP | clear (`TLP:CLEAR`) |
-| Contributors | Hold Security Threat Research |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 2 · modified 2026-05-04 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://owasp.org/Top10/A01_2021-Broken_Access_Control/](https://owasp.org/Top10/A01_2021-Broken_Access_Control/)
-- **2**: [https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/](https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/)
-- **3**: [https://cwe.mitre.org/data/definitions/306.html](https://cwe.mitre.org/data/definitions/306.html)
-- **4**: [https://cwe.mitre.org/data/definitions/287.html](https://cwe.mitre.org/data/definitions/287.html)
-- **5**: [https://cwe.mitre.org/data/definitions/284.html](https://cwe.mitre.org/data/definitions/284.html)
-
-## Description
 An adversary provisions an unauthorised account through exposed registration or account lifecycle
 endpoints despite intended onboarding restrictions. The application may hide or remove the
 registration UI, but backend routes such as /register, /signup, API registration endpoints,
@@ -42,102 +25,227 @@ The vector enables bypass of onboarding controls, internal enumeration from a tr
 context, and a foothold for additional abuse. Severity should be finalised from evidence of the
 endpoint, request and response pairs, reset behaviour, token issuance, and access level achieved.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Substantial incident |
+| Kill chain | Exploitation |
+| Surface | Web Servers, Application Layer::HTTP, Entra ID |
+| ATT&CK | [`T1190`](https://attack.mitre.org/techniques/T1190) Exploit Public-Facing Application<br>[`T1136`](https://attack.mitre.org/techniques/T1136) Create Account |
+| Detection coverage | 1 objective, 0 rules |
 
-## Terrain
-External web applications with registration, signup, password-reset, or token issuance endpoints
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [Detection coverage](#detection-coverage) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** External web applications with registration, signup, password-reset, or token issuance endpoints
 that remain reachable even when the user interface is hidden or onboarding is intended to be
 invite-only, partner-only, domain-restricted, or approval-based. The weak terrain is account
 lifecycle logic where account records are created before approval is enforced and downstream
 authentication, password reset, or session issuance does not consistently check approval state.
 
-## Surface
-> **Web Servers**
-> HTTP servers and reverse proxies
+**Kill chain** (phase 5 of 18, stage Initial Foothold): … Delivery → Social Engineering → **Exploitation** → Persistence → Defense Evasion …
 
-> **Application Layer::HTTP**
-> Hypertext Transfer Protocol
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation<br>this threat"])
+        kc6(["Persistence<br>Local user account added"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access<br>Pass-the-cookie Attack +2"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection<br>Late access control<br>enforcement via redirect<br>body leakage"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc5 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc5 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc6,kc13,kc15 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Entra ID**
-> Microsoft Entra ID (formerly Azure Active Directory)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Substantial incident | A cyber attack which has a serious impact on a medium-sized organisation, or which poses a considerable risk to a large organisation or wider / local government. |
 | Impact | Data Breach<br>Identity Theft<br>Business disruption<br>Legal and regulatory | Non-public information has been accessed from the outside, and successfully extracted.<br>Acquisition of sufficient information and privileges to profess as a given individual, for the purpose of abusing and deceiving human trust relationships.<br>Business disruption<br>Legal and regulatory costs |
 | Leverage | New Accounts<br>Elevation of privilege<br>Information Disclosure | Ability to create new arbitrary user accounts.<br>Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action intending to read a file that one was not granted access to, or to read data in transit. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Exploitation | Techniques to exploit vulnerabilities in systems that may, amongst others, result in code execution. |
+| Kill chain | Exploitation | Techniques to exploit vulnerabilities in systems that may, amongst others, result in code execution. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1190` | [Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190) | Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network. The weakness in the system can be a software bug, a temporary glitch, or a misconfiguration.  Exploited applications are often websites/web servers, but can also include databases (like SQL), standard services (like SMB or SSH), network device administration and management protocols (like SNMP and Smart Install), and any other system with Internet-accessible open sockets.(Citation: NVD CVE-2016-6662)(Citation: CIS Multiple SMB Vulnerabilities)(Citation: US-CERT TA18-106A Network Infrastructure Devices 2018)(Citation: Cisco Blog Legacy Device Attacks)(Citation: NVD CVE-2014-7169) On ESXi infrastructure, adversaries may exploit exposed OpenSLP services; they may alternatively exploit exposed VMware vCenter servers.(Citation: Recorded Future ESXiArgs Ransomware 2023)(Citation: Ars Technica VMWare Code Execution Vulnerability 2021) Depending on the flaw being exploited, this may also involve [Exploitation for Stealth](https://attack.mitre.org/techniques/T1211) or [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203).  If an application is hosted on cloud-based infrastructure and/or is containerized, then exploiting it may lead to compromise of the underlying instance or container. This can allow an adversary a path to access the cloud or container APIs (e.g., via the [Cloud Instance Metadata API](https://attack.mitre.org/techniques/T1552/005)), exploit container host access via [Escape to Host](https://attack.mitre.org/techniques/T1611), or take advantage of weak identity and access management policies.  Adversaries may also exploit edge network infrastructure and related appliances, specifically targeting devices that do not support robust host-based defenses.(Citation: Mandiant Fortinet Zero Day)(Citation: Wired Russia Cyberwar)  For websites and databases, the OWASP top 10 and CWE top 25 highlight the most common web-based vulnerabilities.(Citation: OWASP Top 10)(Citation: CWE top 25) |
-| `T1136` | [Create Account](https://attack.mitre.org/techniques/T1136) | Adversaries may create an account to maintain access to victim systems.(Citation: Symantec WastedLocker June 2020) With a sufficient level of access, creating such accounts may be used to establish secondary credentialed access that do not require persistent remote access tools to be deployed on the system.  Accounts may be created on the local system or within a domain or cloud tenant. In cloud environments, adversaries may create accounts that only have access to specific services, which can reduce the chance of detection. |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Web Servers | HTTP servers and reverse proxies |
+| Application Layer::HTTP | Hypertext Transfer Protocol |
+| Entra ID | Microsoft Entra ID (formerly Azure Active Directory) |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1190`](https://attack.mitre.org/techniques/T1190) | Exploit Public-Facing Application | Initial Access | *No rule* | Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network. |
+| [`T1136`](https://attack.mitre.org/techniques/T1136) | Create Account | Persistence | *No rule* | Adversaries may create an account to maintain access to victim systems. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Exploitation"
-3d7dada6_5f9d_4f67_952e_faa2ab794fde{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
-38adba1e_0961_4417_bd84_33fa9c42439f{{"Client-controlled<br>session state<br>authentication bypass"}}
-end
-subgraph "Persistence"
-e2d8ce6b_f21e_4444_a828_0c6b722a9c93{{"Local user account added"}}
-end
-subgraph "Credential Access"
-b0d6bf74_b204_4a48_9509_4499ed795771{{"Pass-the-cookie Attack"}}
-66aafb61_9a46_4287_8b40_4785b42b77a3{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
-4a807ac4_f764_41b1_ae6f_94239041d349{{"MFA Bypass Techniques"}}
-end
-subgraph "Collection"
-0663c192_cdeb_49a2_994c_4cc8e98f764e{{"Late access control<br>enforcement via redirect<br>body leakage"}}
-end
-3d7dada6_5f9d_4f67_952e_faa2ab794fde -->|enabling| 38adba1e_0961_4417_bd84_33fa9c42439f
-3d7dada6_5f9d_4f67_952e_faa2ab794fde <-->|synergize| e2d8ce6b_f21e_4444_a828_0c6b722a9c93
-38adba1e_0961_4417_bd84_33fa9c42439f <-->|synergize| b0d6bf74_b204_4a48_9509_4499ed795771
-38adba1e_0961_4417_bd84_33fa9c42439f <-->|synergize| 0663c192_cdeb_49a2_994c_4cc8e98f764e
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|succeeds| 66aafb61_9a46_4287_8b40_4785b42b77a3
-b0d6bf74_b204_4a48_9509_4499ed795771 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
-66aafb61_9a46_4287_8b40_4785b42b77a3 -->|implements| 4a807ac4_f764_41b1_ae6f_94239041d349
+    accTitle: Threat chaining of Unauthorized account provisioning via exposed registration flow
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Exploitation"]
+        thr1{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
+        thr2{{"Client-controlled session<br>state authentication<br>bypass"}}
+    end
+    subgraph lane2["Persistence"]
+        thr3{{"Local user account added"}}
+    end
+    subgraph lane3["Credential Access"]
+        thr4{{"Pass-the-cookie Attack"}}
+        thr6{{"Adversary in the Middle<br>phishing sites to bypass<br>MFA"}}
+        thr7{{"MFA Bypass Techniques"}}
+    end
+    subgraph lane4["Collection"]
+        thr5{{"Late access control<br>enforcement via redirect<br>body leakage"}}
+    end
+    thr2 -.->|"enabled"| thr1
+    thr1 <-.->|"synergize"| thr3
+    thr2 <-.->|"synergize"| thr4
+    thr2 <-.->|"synergize"| thr5
+    thr6 -->|"precedes"| thr4
+    thr7 ==>|"implemented"| thr4
+    thr7 ==>|"implemented"| thr6
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5,thr6,thr7 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-### Chaining details
-#### enabling -> [Client-controlled session state authentication bypass](client-controlled-session-state-authentication-bypass.md) (`38adba1e-0961-4417-bd84-33fa9c42439f`) (`support::enabling`)
-Client-controlled session-state trust can allow an unapproved or partially provisioned account
-to become usable by bypassing the server-side approval state that should block authentication
-or token issuance.
 
-- **Target UUID**: `38adba1e-0961-4417-bd84-33fa9c42439f`
-#### synergize -> [Local user account added](local-user-account-added.md) (`e2d8ce6b-f21e-4444-a828-0c6b722a9c93`) (`support::synergize`)
-Both vectors involve unauthorised account creation, but at different layers. This vector is a
-web-application business-logic failure, while the linked vector covers host-local account
-creation after administrative compromise.
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence; thick line = composition; dotted line = support.
 
-- **Target UUID**: `e2d8ce6b-f21e-4444-a828-0c6b722a9c93`
+### Chaining relations
 
-## Coverage
-```mermaid
-flowchart TB
-subgraph "Objectives"
-3a73c153_abd7_40cd_86a5_4d57a42b9a44(["Detect premature account<br>activation and<br>restricted onboarding<br>bypass"])
-end
-subgraph "Signals"
-7f6d1aae_c807_42fb_8734_4d3c6c4e9670(("Account created without<br>required invitation or<br>approval context"))
-d5906e6c_0f66_4dd6_8add_216a90b2b1f2(("Authentication material<br>issued while account<br>approval is pending"))
-958eeed6_43f6_43c8_8bb9_96397aab29a1(("Pre-approval account<br>accesses restricted<br>application resources"))
-end
-3d7dada6_5f9d_4f67_952e_faa2ab794fde{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
-3d7dada6_5f9d_4f67_952e_faa2ab794fde -->|covers| 3a73c153_abd7_40cd_86a5_4d57a42b9a44
-3a73c153_abd7_40cd_86a5_4d57a42b9a44 --> 7f6d1aae_c807_42fb_8734_4d3c6c4e9670
-3a73c153_abd7_40cd_86a5_4d57a42b9a44 --> d5906e6c_0f66_4dd6_8add_216a90b2b1f2
-3a73c153_abd7_40cd_86a5_4d57a42b9a44 --> 958eeed6_43f6_43c8_8bb9_96397aab29a1
-```
-## Related objects
-| Type | Name | Direction | Relation |
+| Relation | Threat vector | Family | Meaning |
 | --- | --- | --- | --- |
-| Objective | [Detect premature account activation and restricted onboarding bypass](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md) (`3a73c153-abd7-40cd-86a5-4d57a42b9a44`) | Downstream | objective |
-| Signal | [Account created without required invitation or approval context](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#account-created-without-required-invitation-or-approval-context) (`7f6d1aae-c807-42fb-8734-4d3c6c4e9670`) | Downstream | signal |
-| Signal | [Pre-approval account accesses restricted application resources](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#pre-approval-account-accesses-restricted-application-resources) (`958eeed6-43f6-43c8-8bb9-96397aab29a1`) | Downstream | signal |
-| Signal | [Authentication material issued while account approval is pending](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#authentication-material-issued-while-account-approval-is-pending) (`d5906e6c-0f66-4dd6-8add-216a90b2b1f2`) | Downstream | signal |
+| `enabling` | [Client-controlled session state authentication bypass](client-controlled-session-state-authentication-bypass.md) | support | Client-controlled session-state trust can allow an unapproved or partially provisioned account to become usable by bypassing the server-side approval state that should block authentication or token issuance. |
+| `synergize` | [Local user account added](local-user-account-added.md) | support | Both vectors involve unauthorised account creation, but at different layers. This vector is a web-application business-logic failure, while the linked vector covers host-local account creation after administrative compromise. |
+
+## Detection coverage
+
+```mermaid
+flowchart LR
+    accTitle: Detection coverage of Unauthorized account provisioning via exposed registration flow
+    accDescr: Threat vectors on the left are detected by the objectives, signals and rules to their right.
+    subgraph lane1["Threat vectors"]
+        thr1{{"Unauthorized account<br>provisioning via exposed<br>registration flow"}}
+    end
+    subgraph lane2["Detection objectives"]
+        obj1(["Detect premature account<br>activation and restricted<br>onboarding bypass"])
+    end
+    subgraph lane3["Signals"]
+        sig1(("Account created without<br>required invitation or<br>approval context"))
+        sig2(("Authentication material<br>issued while account<br>approval is pending"))
+        sig3(("Pre-approval account<br>accesses restricted<br>application resources"))
+    end
+    thr1 --> obj1
+    obj1 --> sig1
+    obj1 --> sig2
+    obj1 --> sig3
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef objective fill:#fff4e5,stroke:#b54708,color:#3d1d02
+    classDef signal fill:#eaf2fd,stroke:#1d4ed8,color:#0b1f4d
+    classDef focus stroke-width:3px
+    class thr1 threat
+    class obj1 objective
+    class sig1,sig2,sig3 signal
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
+
+*Shapes:* hexagon = threat vector; stadium = detection objective; circle = detection signal; bold outline = this page.
+
+### Related objects
+
+| Type | Object | Direction |
+| --- | --- | --- |
+| Objective | [Detect premature account activation and restricted onboarding bypass](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md) | Downstream |
+| Signal | [Account created without required invitation or approval context](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#account-created-without-required-invitation-or-approval-context) | Downstream |
+| Signal | [Authentication material issued while account approval is pending](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#authentication-material-issued-while-account-approval-is-pending) | Downstream |
+| Signal | [Pre-approval account accesses restricted application resources](../objectives/detect-premature-account-activation-and-restricted-onboarding-bypass.md#pre-approval-account-accesses-restricted-application-resources) | Downstream |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://owasp.org/Top10/A01_2021-Broken_Access_Control/](https://owasp.org/Top10/A01_2021-Broken_Access_Control/) |
+| Public | 2 | [https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/](https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/) |
+| Public | 3 | [https://cwe.mitre.org/data/definitions/306.html](https://cwe.mitre.org/data/definitions/306.html) |
+| Public | 4 | [https://cwe.mitre.org/data/definitions/287.html](https://cwe.mitre.org/data/definitions/287.html) |
+| Public | 5 | [https://cwe.mitre.org/data/definitions/284.html](https://cwe.mitre.org/data/definitions/284.html) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `3d7dada6-5f9d-4f67-952e-faa2ab794fde` |
+| Schema | `threat::1.0` |
+| Version | `2` |
+| Created | `2026-05-04` |
+| Modified | `2026-05-04` |
+| TLP | clear (`TLP:CLEAR`) |
+| Contributors | Hold Security Threat Research |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

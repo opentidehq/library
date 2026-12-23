@@ -1,23 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Process discovery
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `cc7dd57f-8d9e-451f-8ec7-4bb2ad10e96c` |
-| Schema | `threat::1.0` |
-| Version | `1` |
-| Created | `2025-02-04` |
-| Modified | `2025-02-04` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 1 · modified 2025-02-04 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://medium.com/@stackzero/how-to-do-process-enumeration-an-alternative-way-stackzero-fad874477cda](https://medium.com/@stackzero/how-to-do-process-enumeration-an-alternative-way-stackzero-fad874477cda)
-- **2**: [https://cyber-kill-chain.ch/techniques/T1057/](https://cyber-kill-chain.ch/techniques/T1057/)
-- **3**: [https://infosecwriteups.com/common-tools-techniques-used-by-threat-actors-and-malware-part-i-deb05b664879](https://infosecwriteups.com/common-tools-techniques-used-by-threat-actors-and-malware-part-i-deb05b664879)
-
-## Description
 A process discovery refers to the process of identifying and analyzing
 the running processes on a system or network. This involves gathering
 information about the processes, such as their names, IDs, command
@@ -114,45 +100,133 @@ a range of features, including process discovery. Threat actors might
 use Cobalt Strike to list running processes on a target system and
 identify potential targets for exploitation.
 
-## Criticality
-**High** - A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | High |
+| Severity | Significant incident |
+| Kill chain | Discovery |
+| Surface | Embedded, Windows, Linux, macOS, Customer Support, Windows::Desktop, Web Servers |
+| ATT&CK | [`T1057`](https://attack.mitre.org/techniques/T1057) Process Discovery |
+| Detection coverage | None |
 
-## Terrain
-Threat actors rely on exposed / public visible processes,
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
+
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [ATT&CK techniques](#attck-techniques) · [References](#references) · [Metadata](#metadata)
+
+## Assessment
+
+**Criticality: High**. A High priority incident is likely to result in a demonstrable impact to public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+
+**Terrain:** Threat actors rely on exposed / public visible processes,
 they can scan and gather information for a target.
 
-## Surface
-> **Embedded**
-> Embedded and real-time operating systems
+**Kill chain** (phase 10 of 18, stage Network Propagation): … Command & Control → Pivoting → **Discovery** → Privilege Escalation → Execution …
 
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>this threat"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution"])
+        kc13(["Credential Access"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc10 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc10 current
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Linux**
-> Linux-based operating systems (all distributions)
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector.
 
-> **macOS**
-> Apple macOS operating systems (all versions)
-
-> **Customer Support**
-> Customer support and helpdesk platforms
-
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
-
-> **Web Servers**
-> HTTP servers and reverse proxies
-
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Significant incident | A cyber attack which has a serious impact on a large organisation or on wider / local government, or which poses a considerable risk to central government or (inter)national essential services. |
 | Impact | Business disruption<br>Lose Capabilities<br>Nuisance<br>Operating costs<br>Reputational Damages | Business disruption<br>Vector execution will remove key functions to the organization, which will not be easily circumvented. Most day-to-day is heavily impaired, but processes can reorganize at a loss.<br>Small and mostly inconsequential to day to day operations, but noticed.<br>Increased operating costs<br>Damages to the organization public view may be achieved by using directly the access gained, or indirectly with data gathered. |
 | Leverage | Dwelling<br>Elevation of privilege<br>Information Disclosure<br>Infrastructure Compromise<br>Software installation<br>Tampering | Active or passive extended presence in the target, which performs adversarial operations continuously.<br>Capacity to augment leverage over the target system by upgrading the compromised access rights<br>Threat action intending to read a file that one was not granted access to, or to read data in transit.<br>The compromised target is likely to be used to further expand the sphere of influence of the attacker and allow more potent vectors to be executed.<br>Software installation or code modification<br>Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
+| Kill chain | Discovery | Techniques that allow an attacker to gain knowledge about a system and its network environment. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Embedded | Embedded and real-time operating systems |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Linux | Linux-based operating systems (all distributions) |
+| macOS | Apple macOS operating systems (all versions) |
+| Customer Support | Customer support and helpdesk platforms |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Web Servers | HTTP servers and reverse proxies |
+
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1057`](https://attack.mitre.org/techniques/T1057) | Process Discovery | Discovery | *No rule* | Adversaries may attempt to get information about running processes on a system. |
+
+## References
+
+| Kind | Key | Reference |
 | --- | --- | --- |
-| `T1057` | [Process Discovery](https://attack.mitre.org/techniques/T1057) | Adversaries may attempt to get information about running processes on a system. Information obtained could be used to gain an understanding of common software/applications running on systems within the network. Administrator or otherwise elevated access may provide better process details. Adversaries may use the information from [Process Discovery](https://attack.mitre.org/techniques/T1057) during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions.  In Windows environments, adversaries could obtain details on running processes using the [Tasklist](https://attack.mitre.org/software/S0057) utility via [cmd](https://attack.mitre.org/software/S0106) or <code>Get-Process</code> via [PowerShell](https://attack.mitre.org/techniques/T1059/001). Information about processes can also be extracted from the output of [Native API](https://attack.mitre.org/techniques/T1106) calls such as <code>CreateToolhelp32Snapshot</code>. In Mac and Linux, this is accomplished with the <code>ps</code> command. Adversaries may also opt to enumerate processes via `/proc`. ESXi also supports use of the `ps` command, as well as `esxcli system process list`.(Citation: Sygnia ESXi Ransomware 2025)(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)  On network devices, [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) commands such as `show processes` can be used to display current running processes.(Citation: US-CERT-TA18-106A)(Citation: show_processes_cisco_cmd) |
+| Public | 1 | [https://medium.com/@stackzero/how-to-do-process-enumeration-an-alternative-way-stackzero-fad874477cda](https://medium.com/@stackzero/how-to-do-process-enumeration-an-alternative-way-stackzero-fad874477cda) |
+| Public | 2 | [https://cyber-kill-chain.ch/techniques/T1057/](https://cyber-kill-chain.ch/techniques/T1057/) |
+| Public | 3 | [https://infosecwriteups.com/common-tools-techniques-used-by-threat-actors-and-malware-part-i-deb05b664879](https://infosecwriteups.com/common-tools-techniques-used-by-threat-actors-and-malware-part-i-deb05b664879) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `cc7dd57f-8d9e-451f-8ec7-4bb2ad10e96c` |
+| Schema | `threat::1.0` |
+| Version | `1` |
+| Created | `2025-02-04` |
+| Modified | `2025-02-04` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

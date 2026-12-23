@@ -1,35 +1,9 @@
+[Catalogue](../README.md) / [Threat vectors](README.md)
+
 # Password hash cracking on Windows
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `35c76d6c-2ac7-486e-b0b7-b56f6b110bec` |
-| Schema | `threat::1.0` |
-| Version | `2` |
-| Created | `2023-02-03` |
-| Modified | `2023-02-06` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Threat vector · `threat::1.0` · version 2 · modified 2023-02-06 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://robertscocca.medium.com/cracking-windows-hashes-fb0af3108c0a](https://robertscocca.medium.com/cracking-windows-hashes-fb0af3108c0a)
-- **2**: [https://securitygladiators.com/security/software/password-cracker/](https://securitygladiators.com/security/software/password-cracker/)
-- **3**: [https://www.freecodecamp.org/news/crack-passwords-using-john-the-ripper-pentesting-tutorial/](https://www.freecodecamp.org/news/crack-passwords-using-john-the-ripper-pentesting-tutorial/)
-- **4**: [https://medium.com/cyber-security-resources/hacking-and-cracking-ntlm-hash-to-get-windows-admin-password-f44819b01db5](https://medium.com/cyber-security-resources/hacking-and-cracking-ntlm-hash-to-get-windows-admin-password-f44819b01db5)
-- **5**: [https://www.thehacker.recipes/ad/movement/credentials/cracking](https://www.thehacker.recipes/ad/movement/credentials/cracking)
-- **6**: [https://www.softwaretestinghelp.com/password-cracker-tools/](https://www.softwaretestinghelp.com/password-cracker-tools/)
-- **7**: [https://www.freecodecamp.org/news/hacking-with-hashcat-a-practical-guide/](https://www.freecodecamp.org/news/hacking-with-hashcat-a-practical-guide/)
-- **8**: [https://crackstation.net/](https://crackstation.net/)
-- **9**: [https://download.cnet.com/Password-Cracker/3000-2092_4-10226556.html](https://download.cnet.com/Password-Cracker/3000-2092_4-10226556.html)
-- **10**: [https://www.darknet.org.uk/2006/09/brutus-password-cracker-download-brutus-aet2zip-aet2/](https://www.darknet.org.uk/2006/09/brutus-password-cracker-download-brutus-aet2zip-aet2/)
-- **11**: [https://www.softpedia.com/get/Security/Encrypting/RainbowCrack.shtml](https://www.softpedia.com/get/Security/Encrypting/RainbowCrack.shtml)
-- **12**: [https://sourceforge.net/projects/thc-hydra.mirror/](https://sourceforge.net/projects/thc-hydra.mirror/)
-- **13**: [https://www.cyberpratibha.com/cain-and-abel-software-cracking-hashes/](https://www.cyberpratibha.com/cain-and-abel-software-cracking-hashes/)
-- **14**: [https://l0phtcrack.gitlab.io/](https://l0phtcrack.gitlab.io/)
-- **15**: [https://www.pwndefend.com/2021/10/18/password-auditing-with-l0phtcrack-7-a-quick-intro/](https://www.pwndefend.com/2021/10/18/password-auditing-with-l0phtcrack-7-a-quick-intro/)
-
-## Description
 Threat actors often extract valid credentials from target systems. When
 these credentials are in a hashed format, threat actors may use different
 methods to crack and obtain the credentials in clear text. When this
@@ -68,74 +42,191 @@ Hashcat can also be started with custom charsets:
 
 hashcat --attack-mode 3 --custom-charset1 "?u" --custom-charset2 "?l?u?d" --custom-charset3 "?d" --hash-type $number $hashes_file "file"
 
-## Criticality
-**Medium** - A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
+| Property | Value |
+| --- | --- |
+| Criticality | Medium |
+| Severity | Moderate incident |
+| Kill chain | Credential Access |
+| Surface | Windows, Active Directory, Windows::Desktop, Remote Access, Microsoft::System Center, Web Servers, Database Management |
+| Actors | [Enterprise] FIN6, FIN6, [Enterprise] Dragonfly, ENERGETIC BEAR |
+| ATT&CK | [`T1110.002`](https://attack.mitre.org/techniques/T1110/002) Brute Force: Password Cracking |
+| Detection coverage | None |
 
-## Terrain
-A threat actor is using already compromised Windows endpoint.
+> [!WARNING]
+> No detection objective addresses this threat vector yet.
 
-## Surface
-> **Windows**
-> Microsoft Windows operating systems (all versions)
+**On this page:** [Assessment](#assessment) · [Surface](#surface) · [Actors](#actors) · [ATT&CK techniques](#attck-techniques) · [Chaining](#chaining) · [References](#references) · [Metadata](#metadata)
 
-> **Active Directory**
-> Microsoft Active Directory on-premises directory services
+## Assessment
 
-> **Windows::Desktop**
-> Microsoft Windows desktop editions
+**Criticality: Medium**. A Medium priority incident may affect public health or safety, national security, economic security, foreign relations, civil liberties, or public confidence.
 
-> **Remote Access**
-> Remote access solutions (non-VPN)
+**Terrain:** A threat actor is using already compromised Windows endpoint.
 
-> **Microsoft::System Center**
-> Microsoft System Center enterprise management suite
+**Kill chain** (phase 13 of 18, stage Network Propagation): … Privilege Escalation → Execution → **Credential Access** → Lateral Movement → Collection …
 
-> **Web Servers**
-> HTTP servers and reverse proxies
+```mermaid
+flowchart TB
+    accTitle: Kill-chain position
+    accDescr: The threat's own phase, and the phases of the threats chained to it.
+    subgraph lane1["Initial Foothold"]
+        direction LR
+        kc1(["Reconnaissance"])
+        kc2(["Weaponization"])
+        kc3(["Delivery"])
+        kc4(["Social Engineering"])
+        kc5(["Exploitation"])
+        kc6(["Persistence"])
+        kc7(["Defense Evasion<br>Pass the ticket using<br>Kerberos ticket"])
+        kc8(["Command & Control"])
+    end
+    subgraph lane2["Network Propagation"]
+        direction LR
+        kc9(["Pivoting"])
+        kc10(["Discovery<br>Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"])
+        kc11(["Privilege Escalation"])
+        kc12(["Execution<br>Abuse of Windows Utilities"])
+        kc13(["Credential Access<br>this threat"])
+        kc14(["Lateral Movement"])
+    end
+    subgraph lane3["Action on Objectives"]
+        direction LR
+        kc15(["Collection"])
+        kc16(["Exfiltration"])
+        kc17(["Impact"])
+        kc18(["Objectives"])
+    end
+    kc1 --> kc2
+    kc2 --> kc3
+    kc3 --> kc4
+    kc4 --> kc5
+    kc5 --> kc6
+    kc6 --> kc7
+    kc7 --> kc8
+    kc9 --> kc10
+    kc10 --> kc11
+    kc11 --> kc12
+    kc12 --> kc13
+    kc13 --> kc14
+    kc15 --> kc16
+    kc16 --> kc17
+    kc17 --> kc18
+    lane1 --> lane2 --> lane3
+    classDef phase fill:#f9fafb,stroke:#d0d5dd,color:#475467
+    classDef focus stroke-width:3px
+    class kc1,kc2,kc3,kc4,kc5,kc6,kc7,kc8,kc9,kc10,kc11,kc12,kc13,kc14,kc15,kc16,kc17,kc18 phase
+    class kc13 focus
+    classDef current fill:#eff8ff,stroke:#1570ef,color:#102a56,stroke-width:3px
+    class kc13 current
+    classDef related fill:#f5faff,stroke:#84caff,color:#194185
+    class kc7,kc10,kc12 related
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+```
 
-> **Database Management**
-> Database management systems
+*Shapes:* stadium = kill-chain phase; bold outline = this page. *Colours:* blue = this threat vector; light blue = a threat vector chained to it.
 
-## Threat Assessment
 | Dimension | Assessment | Description |
 | --- | --- | --- |
 | Severity | Moderate incident | A cyber attack on a small organisation, or which poses a considerable risk to a medium-sized organisation, or preliminary indications of cyber activity against a large organisation or the government. |
 | Impact | Nuisance | Small and mostly inconsequential to day to day operations, but noticed. |
 | Leverage | Tampering | Threat action intending to maliciously change or modify persistent data, such as records in a database, and the alteration of data in transit between two computers over an open network, such as the Internet. |
 | Viability | Likely | Probable (probably) - 55-80% |
-| Kill Chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+| Kill chain | Credential Access | Techniques resulting in the access of, or control over, system, service or domain credentials. |
+
+## Surface
+
+| Surface | Description |
+| --- | --- |
+| Windows | Microsoft Windows operating systems (all versions) |
+| Active Directory | Microsoft Active Directory on-premises directory services |
+| Windows::Desktop | Microsoft Windows desktop editions |
+| Remote Access | Remote access solutions (non-VPN) |
+| Microsoft::System Center | Microsoft System Center enterprise management suite |
+| Web Servers | HTTP servers and reverse proxies |
+| Database Management | Database management systems |
 
 ## Actors
+
 | Actor | ID | Source | Description |
 | --- | --- | --- | --- |
-| [[Enterprise] FIN6](https://attack.mitre.org/groups/G0037) | `att&ck::G0037` | att&ck | [FIN6](https://attack.mitre.org/groups/G0037) is a cyber crime group that has stolen payment card data and sold it for profit on underground marketplaces. This group has aggressively targeted and compromised point of sale (PoS) systems in the hospitality and retail sectors.(Citation: FireEye FIN6 April 2016)(Citation: FireEye FIN6 Apr 2019) |
+| [[Enterprise] FIN6](https://attack.mitre.org/groups/G0037)<br>*also Magecart Group 6, ITG08, Skeleton Spider, TAAL and 1 more* | `att&ck::G0037` | att&ck | [FIN6](https://attack.mitre.org/groups/G0037) is a cyber crime group that has stolen payment card data and sold it for profit on underground marketplaces. |
 | FIN6 | `misp::647894f6-1723-4cba-aba4-0ef0966d5302` | misp | FIN is a group targeting financial assets including assets able to do financial transaction including PoS. |
-| [[Enterprise] Dragonfly](https://attack.mitre.org/groups/G0035) | `att&ck::G0035` | att&ck | [Dragonfly](https://attack.mitre.org/groups/G0035) is a cyber espionage group that has been attributed to Russia's Federal Security Service (FSB) Center 16.(Citation: DOJ Russia Targeting Critical Infrastructure March 2022)(Citation: UK GOV FSB Factsheet April 2022) Active since at least 2010, [Dragonfly](https://attack.mitre.org/groups/G0035) has targeted defense and aviation companies, government entities, companies related to industrial control systems, and critical infrastructure sectors worldwide through supply chain, spearphishing, and drive-by compromise attacks.(Citation: Symantec Dragonfly)(Citation: Secureworks IRON LIBERTY July 2019)(Citation: Symantec Dragonfly Sept 2017)(Citation: Fortune Dragonfly 2.0 Sept 2017)(Citation: Gigamon Berserk Bear October 2021)(Citation: CISA AA20-296A Berserk Bear December 2020)(Citation: Symantec Dragonfly 2.0 October 2017) |
+| [[Enterprise] Dragonfly](https://attack.mitre.org/groups/G0035)<br>*also TEMP.Isotope, DYMALLOY, Berserk Bear, TG-4192 and 5 more* | `att&ck::G0035` | att&ck | [Dragonfly](https://attack.mitre.org/groups/G0035) is a cyber espionage group that has been attributed to Russia's Federal Security Service (FSB) Center 16. |
 | ENERGETIC BEAR | `misp::64d6559c-6d5c-4585-bbf9-c17868f763ee` | misp | A Russian group that collects intelligence on the energy industry. |
 
-## ATT&CK Techniques
-| Technique | Name | Description |
-| --- | --- | --- |
-| `T1110.002` | [Brute Force: Password Cracking](https://attack.mitre.org/techniques/T1110/002) | Adversaries may use password cracking to attempt to recover usable credentials, such as plaintext passwords, when credential material such as password hashes are obtained. [OS Credential Dumping](https://attack.mitre.org/techniques/T1003) can be used to obtain password hashes, this may only get an adversary so far when [Pass the Hash](https://attack.mitre.org/techniques/T1550/002) is not an option. Further,  adversaries may leverage [Data from Configuration Repository](https://attack.mitre.org/techniques/T1602) in order to obtain hashed credentials for network devices.(Citation: US-CERT-TA18-106A)   Techniques to systematically guess the passwords used to compute hashes are available, or the adversary may use a pre-computed rainbow table to crack hashes. Cracking hashes is usually done on adversary-controlled systems outside of the target network.(Citation: Wikipedia Password cracking) The resulting plaintext password resulting from a successfully cracked hash may be used to log into systems, resources, and services in which the account has access. |
+## ATT&CK techniques
+
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1110.002`](https://attack.mitre.org/techniques/T1110/002) | Brute Force: Password Cracking | Credential Access | *No rule* | Adversaries may use password cracking to attempt to recover usable credentials, such as plaintext passwords, when credential material such as password hashes are obtained. |
 
 ## Chaining
+
 ```mermaid
 flowchart LR
-subgraph "Credential Access"
-35c76d6c_2ac7_486e_b0b7_b56f6b110bec{{"Password hash cracking<br>on Windows"}}
-d0522985_6001_4e25_a5ff_2dc87bf2fee8{{"Windows credential<br>access attempt"}}
-end
-subgraph "Defense Evasion"
-03cc9593_e7cf_484b_ae9c_684bf6f7199f{{"Pass the ticket using<br>Kerberos ticket"}}
-end
-subgraph "Discovery"
-3b1026c6_7d04_4b91_ba6f_abc68e993616{{"Abusing Lolbins to<br>Enumerate Local and<br>Domain Accounts and<br>Groups"}}
-end
-subgraph "Execution"
-d5039f2c_9fcc_4ba3_ad6a_da8c891ba745{{"Abuse of Windows<br>Utilities"}}
-end
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 35c76d6c_2ac7_486e_b0b7_b56f6b110bec
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 03cc9593_e7cf_484b_ae9c_684bf6f7199f
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| 3b1026c6_7d04_4b91_ba6f_abc68e993616
-d0522985_6001_4e25_a5ff_2dc87bf2fee8 -->|preceeds| d5039f2c_9fcc_4ba3_ad6a_da8c891ba745
+    accTitle: Threat chaining of Password hash cracking on Windows
+    accDescr: Threat vectors linked by chaining relations, grouped by kill-chain phase.
+    subgraph lane1["Defense Evasion"]
+        thr3{{"Pass the ticket using<br>Kerberos ticket"}}
+    end
+    subgraph lane2["Discovery"]
+        thr4{{"Abusing Lolbins to<br>Enumerate Local and Domain<br>Accounts and Groups"}}
+    end
+    subgraph lane3["Execution"]
+        thr5{{"Abuse of Windows Utilities"}}
+    end
+    subgraph lane4["Credential Access"]
+        thr1{{"Password hash cracking on<br>Windows"}}
+        thr2{{"Windows credential access<br>attempt"}}
+    end
+    thr2 -->|"precedes"| thr1
+    thr2 -->|"precedes"| thr3
+    thr2 -->|"precedes"| thr4
+    thr2 -->|"precedes"| thr5
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef focus stroke-width:3px
+    class thr1,thr2,thr3,thr4,thr5 threat
+    class thr1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane4 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
+
+*Shapes:* hexagon = threat vector; bold outline = this page. *Lines:* solid line = sequence.
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://robertscocca.medium.com/cracking-windows-hashes-fb0af3108c0a](https://robertscocca.medium.com/cracking-windows-hashes-fb0af3108c0a) |
+| Public | 2 | [https://securitygladiators.com/security/software/password-cracker/](https://securitygladiators.com/security/software/password-cracker/) |
+| Public | 3 | [https://www.freecodecamp.org/news/crack-passwords-using-john-the-ripper-pentesting-tutorial/](https://www.freecodecamp.org/news/crack-passwords-using-john-the-ripper-pentesting-tutorial/) |
+| Public | 4 | [https://medium.com/cyber-security-resources/hacking-and-cracking-ntlm-hash-to-get-windows-admin-password-f44819b01db5](https://medium.com/cyber-security-resources/hacking-and-cracking-ntlm-hash-to-get-windows-admin-password-f44819b01db5) |
+| Public | 5 | [https://www.thehacker.recipes/ad/movement/credentials/cracking](https://www.thehacker.recipes/ad/movement/credentials/cracking) |
+| Public | 6 | [https://www.softwaretestinghelp.com/password-cracker-tools/](https://www.softwaretestinghelp.com/password-cracker-tools/) |
+| Public | 7 | [https://www.freecodecamp.org/news/hacking-with-hashcat-a-practical-guide/](https://www.freecodecamp.org/news/hacking-with-hashcat-a-practical-guide/) |
+| Public | 8 | [https://crackstation.net/](https://crackstation.net/) |
+| Public | 9 | [https://download.cnet.com/Password-Cracker/3000-2092_4-10226556.html](https://download.cnet.com/Password-Cracker/3000-2092_4-10226556.html) |
+| Public | 10 | [https://www.darknet.org.uk/2006/09/brutus-password-cracker-download-brutus-aet2zip-aet2/](https://www.darknet.org.uk/2006/09/brutus-password-cracker-download-brutus-aet2zip-aet2/) |
+| Public | 11 | [https://www.softpedia.com/get/Security/Encrypting/RainbowCrack.shtml](https://www.softpedia.com/get/Security/Encrypting/RainbowCrack.shtml) |
+| Public | 12 | [https://sourceforge.net/projects/thc-hydra.mirror/](https://sourceforge.net/projects/thc-hydra.mirror/) |
+| Public | 13 | [https://www.cyberpratibha.com/cain-and-abel-software-cracking-hashes/](https://www.cyberpratibha.com/cain-and-abel-software-cracking-hashes/) |
+| Public | 14 | [https://l0phtcrack.gitlab.io/](https://l0phtcrack.gitlab.io/) |
+| Public | 15 | [https://www.pwndefend.com/2021/10/18/password-auditing-with-l0phtcrack-7-a-quick-intro/](https://www.pwndefend.com/2021/10/18/password-auditing-with-l0phtcrack-7-a-quick-intro/) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `35c76d6c-2ac7-486e-b0b7-b56f6b110bec` |
+| Schema | `threat::1.0` |
+| Version | `2` |
+| Created | `2023-02-03` |
+| Modified | `2023-02-06` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->

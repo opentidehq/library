@@ -1,29 +1,9 @@
+[Catalogue](../README.md) / [Detection objectives](README.md)
+
 # Detect Axios npm Supply Chain Compromise Activity
 
-## Metadata
-| Field | Value |
-| --- | --- |
-| UUID | `f45b9b82-a3c5-4643-932b-debfd8739bd8` |
-| Schema | `objective::1.0` |
-| Version | `1` |
-| Created | `2026-04-28` |
-| Modified | `2026-04-28` |
-| TLP | clear (`TLP:CLEAR`) |
-| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+*Detection objective · `objective::1.0` · version 1 · modified 2026-04-28 · TLP:CLEAR*
 
-## References
-### Public
-- **1**: [https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager](https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager)
-- **2**: [https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package](https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package)
-- **3**: [https://www.elastic.co/security-labs/axios-one-rat-to-rule-them-all](https://www.elastic.co/security-labs/axios-one-rat-to-rule-them-all)
-- **4**: [https://www.aikido.dev/blog/axios-npm-compromised-maintainer-hijacked-rat](https://www.aikido.dev/blog/axios-npm-compromised-maintainer-hijacked-rat)
-- **5**: [https://socprime.com/active-threats/supply-chain-attack-on-axios-pulls-malicious-dependency-from-npm/](https://socprime.com/active-threats/supply-chain-attack-on-axios-pulls-malicious-dependency-from-npm/)
-- **6**: [https://www.huntress.com/blog/axios-npm-compromise](https://www.huntress.com/blog/axios-npm-compromise)
-- **7**: [https://www.picussecurity.com/resource/blog/axios-npm-supply-chain-attack-cross-platform-rat-delivery-via-compromised-maintainer-credentials](https://www.picussecurity.com/resource/blog/axios-npm-supply-chain-attack-cross-platform-rat-delivery-via-compromised-maintainer-credentials)
-- **8**: [https://www.stepsecurity.io/blog/axios-compromised-on-npm-malicious-versions-drop-remote-access-trojan](https://www.stepsecurity.io/blog/axios-compromised-on-npm-malicious-versions-drop-remote-access-trojan)
-- **9**: [https://github.com/axios/axios/issues/10636](https://github.com/axios/axios/issues/10636)
-
-## Description
 This Detection Objective addresses the 31 March 2026 supply chain
 compromise of the `axios` npm package, in which a hijacked
 maintainer account published `axios@1.14.1` and `axios@0.30.4`
@@ -57,13 +37,27 @@ the fact that the attack does not rely on any vulnerability in
 axios source code - it lives entirely in the npm publish trust
 boundary, which is shared by every Node.js ecosystem consumer.
 
-## Objective metadata
+| Property | Value |
+| --- | --- |
+| Priority | Critical |
+| Type | Threat |
+| Composition | Combined |
+| Investment | Significant |
+| Threats addressed | [Axios npm supply chain compromise](../threats/axios-npm-supply-chain-compromise.md) |
+| Signals | 6 signals |
+| Detection rules | 0 rules |
+| ATT&CK | [`T1195.001`](https://attack.mitre.org/techniques/T1195/001) Supply Chain Compromise: Compromise Software Dependencies and Development Tools<br>[`T1195.002`](https://attack.mitre.org/techniques/T1195/002) Supply Chain Compromise: Compromise Software Supply Chain<br>[`T1546.016`](https://attack.mitre.org/techniques/T1546/016) Event Triggered Execution: Installer Packages<br>[`T1059.001`](https://attack.mitre.org/techniques/T1059/001) Command and Scripting Interpreter: PowerShell<br>[`T1059.005`](https://attack.mitre.org/techniques/T1059/005) Command and Scripting Interpreter: Visual Basic<br>[`T1059.006`](https://attack.mitre.org/techniques/T1059/006) Command and Scripting Interpreter: Python<br>[`T1059.004`](https://attack.mitre.org/techniques/T1059/004) Command and Scripting Interpreter: Unix Shell<br>[`T1036.003`](https://attack.mitre.org/techniques/T1036/003) Masquerading: Rename Legitimate Utilities<br>[`T1036.005`](https://attack.mitre.org/techniques/T1036/005) Masquerading: Match Legitimate Resource Name or Location<br>[`T1071.001`](https://attack.mitre.org/techniques/T1071/001) Application Layer Protocol: Web Protocols<br>[`T1102.002`](https://attack.mitre.org/techniques/T1102/002) Web Service: Bidirectional Communication<br>[`T1219`](https://attack.mitre.org/techniques/T1219) Remote Access Tools<br>[`T1078`](https://attack.mitre.org/techniques/T1078) Valid Accounts |
 
-- **Priority**: Critical
-- **Type**: Threat
-- **Investment**: Significant
-- **Composition**: Combined
-- **Composition rationale**: Signals span the full intrusion lifecycle of this incident -
+> [!WARNING]
+> 6 of 6 signals have no implementing rule yet: *Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests*, *Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters*, *WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts*, *Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows)*, *WAVESHAPER.V2 C2 Communication to sfrclak\[.\]com*, *NPM Publisher Email or SLSA Provenance Regression on Critical Packages*.
+
+**On this page:** [Composition](#composition) · [Threats addressed](#threats-addressed) · [Signals](#signals) · [ATT&CK techniques](#attck-techniques) · [Detection coverage](#detection-coverage) · [References](#references) · [Metadata](#metadata)
+
+## Composition
+
+**Combined**: All signals triggered for any entity can be grouped in a single signal. This may be extremely useful to identify pan-environment compromises.
+
+Signals span the full intrusion lifecycle of this incident -
 from inventory-level evidence that a compromised package was
 ever resolved, through behavioural detection of the
 postinstall dropper, to platform-specific stage-2 RAT
@@ -104,8 +98,25 @@ treated as fully compromised: rotate every credential
 reachable from it, regenerate lockfiles from a clean state,
 and reimage.
 
+## Threats addressed
+
+| Threat vector | Criticality | Kill chain |
+| --- | --- | --- |
+| [Axios npm supply chain compromise](../threats/axios-npm-supply-chain-compromise.md) | Severe | Delivery |
+
 ## Signals
+
+| Signal | Severity | Methodology | Effort | Rules | Platforms and status |
+| --- | --- | --- | --- | --- | --- |
+| [Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests](#compromised-axios--plain-crypto-js-versions-resolved-in-dependency-manifests) | High | Artifacts | 2 | *None yet* | - |
+| [Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters](#suspicious-npm-postinstall-lifecycle-execution-spawning-unexpected-interpreters) | High | Behavioural | 4 | *None yet* | - |
+| [WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts](#waveshaperv2-cross-platform-rat-on-disk-artefacts) | Critical | Artifacts | 2 | *None yet* | - |
+| [Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows)](#renamed-powershell--transient-vbscript-loader-from-nodejs-process-tree-windows) | High | Behavioural | 3 | *None yet* | - |
+| [WAVESHAPER.V2 C2 Communication to sfrclak\[.\]com](#waveshaperv2-c2-communication-to-sfrclakcom) | Critical | Pattern Matching | 2 | *None yet* | - |
+| [NPM Publisher Email or SLSA Provenance Regression on Critical Packages](#npm-publisher-email-or-slsa-provenance-regression-on-critical-packages) | Medium | Anomaly | 5 | *None yet* | - |
+
 ### Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests
+
 Inventory-level detection that any project, lockfile, SBOM,
 or build artefact ever resolved a compromised version of
 `axios` or any version of `plain-crypto-js`. This is the
@@ -143,32 +154,13 @@ Malicious Packages, Aikido Intel, Socket, StepSecurity),
 and into the runtime estate (file inventory across
 developer endpoints).
 
-- **Severity**: High
-- **Methodology**: Artifacts
-- **Effort**: 2
-#### Data
+- **Data:** Partial. - Lockfile and manifest content from source code repositories (server-side scanning preferred over client-side) - SBOM feeds from CI/CD and from production container images (CycloneDX or SPDX) - File inventory or EDR telemetry on developer endpoints and CI runners exposing `node_modules/plain-crypto-js/` directory presence - Optional: integration with malicious-package threat feeds (OpenSSF Malicious Packages `MAL-2026-2307`, Aikido Intel, Socket, StepSecurity) Preferred log sources: - Source code management (GitHub / GitLab) repository content APIs - SBOM generation tooling output (Syft, CycloneDX, SPDX) - EDR file inventory / file-event telemetry - Container registry image-scanning telemetry
+- **Entities:** Software, File, File Hash, Hostname
+- **Implemented by:** *no rule yet*
+- **UUID:** `cf53a85e-38af-4053-a2b5-549bce394b8a`
 
-- **Availability**: Partial
-- **Requirements**: - Lockfile and manifest content from source code
-  repositories (server-side scanning preferred over
-  client-side)
-- SBOM feeds from CI/CD and from production container
-  images (CycloneDX or SPDX)
-- File inventory or EDR telemetry on developer endpoints
-  and CI runners exposing `node_modules/plain-crypto-js/`
-  directory presence
-- Optional: integration with malicious-package threat
-  feeds (OpenSSF Malicious Packages
-  `MAL-2026-2307`, Aikido Intel, Socket, StepSecurity)
-
-Preferred log sources:
-- Source code management (GitHub / GitLab) repository
-  content APIs
-- SBOM generation tooling output (Syft, CycloneDX, SPDX)
-- EDR file inventory / file-event telemetry
-- Container registry image-scanning telemetry
-- **Entities**: Software, File, File Hash, Hostname
 ### Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters
+
 Behavioural detection of the npm `postinstall` hook
 executing the `setup.js` dropper. The dropper is launched
 by the package manager (`npm`, `pnpm`, or `yarn` -
@@ -208,31 +200,13 @@ future npm supply-chain attack using the postinstall
 lifecycle to deliver native payloads will exhibit the
 same parent / child / file-write pattern.
 
-- **Severity**: High
-- **Methodology**: Behavioural
-- **Effort**: 4
-#### Data
+- **Data:** Partial. - Process execution telemetry with full parent-child chains and command line arguments - Outbound network telemetry attributable to the spawning process (process-aware firewall, EDR network module, or Sysmon Event ID 3 with process context) - File-write events with originating process Preferred log sources: - Sysmon Event ID 1 (Process Create), 3 (Network Connection), 11 (File Create) - all with process context - EDR process / network / file telemetry (Defender for Endpoint, CrowdStrike, SentinelOne, Elastic Agent) - Linux / macOS auditd / OSQuery / Endpoint Security framework - Windows Event ID 4688 with command line auditing
+- **Entities:** Process, Command Line, File, Hostname, URL
+- **Implemented by:** *no rule yet*
+- **UUID:** `6c2c0f21-5821-4b5f-9279-9b91dfd5d148`
 
-- **Availability**: Partial
-- **Requirements**: - Process execution telemetry with full parent-child
-  chains and command line arguments
-- Outbound network telemetry attributable to the
-  spawning process (process-aware firewall, EDR
-  network module, or Sysmon Event ID 3 with process
-  context)
-- File-write events with originating process
-
-Preferred log sources:
-- Sysmon Event ID 1 (Process Create), 3 (Network
-  Connection), 11 (File Create) - all with process
-  context
-- EDR process / network / file telemetry (Defender for
-  Endpoint, CrowdStrike, SentinelOne, Elastic Agent)
-- Linux / macOS auditd / OSQuery / Endpoint Security
-  framework
-- Windows Event ID 4688 with command line auditing
-- **Entities**: Process, Command Line, File, Hostname, URL
 ### WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts
+
 High-specificity file-event detection for the platform-
 specific stage-2 RAT artefacts dropped by the
 plain-crypto-js postinstall chain. Each branch of the
@@ -275,30 +249,13 @@ Detection should fire on file creation, not only on
 file presence, so that hosts which received but later
 cleaned the artefact are still surfaced.
 
-- **Severity**: Critical
-- **Methodology**: Artifacts
-- **Effort**: 2
-#### Data
+- **Data:** Partial. - File creation events on Windows, macOS, and Linux with full paths and file hashes - File integrity monitoring or EDR file telemetry - Optional: file-content hashing on creation, to catch `wt.exe` whose hash matches `powershell.exe` Preferred log sources: - Sysmon Event ID 11 (File Create) and Event ID 15 (FileCreateStreamHash) on Windows - macOS Endpoint Security framework / OSQuery / Jamf Protect file events - Linux auditd `path` watches on `/tmp/`, `/Library/Caches/` (macOS), `%PROGRAMDATA%` (Windows), and `node_modules/` - EDR file telemetry (Defender for Endpoint, CrowdStrike, SentinelOne, Elastic Agent)
+- **Entities:** File, File Hash, Hostname, Process
+- **Implemented by:** *no rule yet*
+- **UUID:** `6524f5a6-d9e9-48ff-983f-23c4aed9c1fd`
 
-- **Availability**: Partial
-- **Requirements**: - File creation events on Windows, macOS, and Linux
-  with full paths and file hashes
-- File integrity monitoring or EDR file telemetry
-- Optional: file-content hashing on creation, to catch
-  `wt.exe` whose hash matches `powershell.exe`
-
-Preferred log sources:
-- Sysmon Event ID 11 (File Create) and Event ID 15
-  (FileCreateStreamHash) on Windows
-- macOS Endpoint Security framework / OSQuery /
-  Jamf Protect file events
-- Linux auditd `path` watches on `/tmp/`,
-  `/Library/Caches/` (macOS), `%PROGRAMDATA%`
-  (Windows), and `node_modules/`
-- EDR file telemetry (Defender for Endpoint,
-  CrowdStrike, SentinelOne, Elastic Agent)
-- **Entities**: File, File Hash, Hostname, Process
 ### Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows)
+
 Windows-specific behavioural detection for the
 distinctive stage-2 chain used by `WAVESHAPER.V2`. The
 dropper:
@@ -339,29 +296,13 @@ These patterns directly correspond to GTIG's
 `G_Hunting_Downloader_suspected_UNC1069_PS_1` YARA
 signal logic.
 
-- **Severity**: High
-- **Methodology**: Behavioural
-- **Effort**: 3
-#### Data
+- **Data:** Partial. - Windows process execution telemetry with full parent-child relationships and command line - File create / file content hash telemetry for `%PROGRAMDATA%\wt.exe` - Optional: PowerShell Script Block Logging (Event ID 4104) for in-memory script body capture - Optional: AMSI buffer telemetry Preferred log sources: - Sysmon Event ID 1 (Process Create), 11 (File Create), 15 (FileCreateStreamHash) - PowerShell Operational log: Event ID 4104 (Script Block Logging) - Windows Event ID 4688 with command line auditing - EDR process telemetry
+- **Entities:** Process, Command Line, File, File Hash, Hostname
+- **Implemented by:** *no rule yet*
+- **UUID:** `9866b082-7f59-43d3-8ed8-2567eda7d4fc`
 
-- **Availability**: Partial
-- **Requirements**: - Windows process execution telemetry with full
-  parent-child relationships and command line
-- File create / file content hash telemetry for
-  `%PROGRAMDATA%\wt.exe`
-- Optional: PowerShell Script Block Logging
-  (Event ID 4104) for in-memory script body capture
-- Optional: AMSI buffer telemetry
+### WAVESHAPER.V2 C2 Communication to sfrclak\[.\]com
 
-Preferred log sources:
-- Sysmon Event ID 1 (Process Create), 11 (File
-  Create), 15 (FileCreateStreamHash)
-- PowerShell Operational log: Event ID 4104
-  (Script Block Logging)
-- Windows Event ID 4688 with command line auditing
-- EDR process telemetry
-- **Entities**: Process, Command Line, File, File Hash, Hostname
-### WAVESHAPER.V2 C2 Communication to sfrclak[.]com
 Network-level detection of the `WAVESHAPER.V2` command-
 and-control channel. All three OS-specific RAT
 implementations share the same C2 protocol, host, and
@@ -394,33 +335,13 @@ This is the highest-fidelity confirmation of an
 active RAT and should be treated as Critical
 regardless of host-side signals.
 
-- **Severity**: Critical
-- **Methodology**: Pattern Matching
-- **Effort**: 2
-#### Data
+- **Data:** Complete. - DNS query logs (server-side or endpoint) - Egress firewall / proxy logs with destination domain, IP, port, and HTTP method - HTTP / HTTPS proxy logs with full URL, User-Agent, and request body sampling where available - NetFlow / connection metadata for periodic-beacon detection - Optional: TLS / SNI inspection if the campaign evolves to HTTPS Preferred log sources: - DNS server logs (BIND, Unbound, AD-DNS) or endpoint DNS query telemetry (Sysmon Event ID 22) - Firewall logs (Palo Alto, Fortinet, Cisco ASA/FTD) with URL filtering - Web proxy logs (Zscaler, Squid, Bluecoat) with request body sampling - Zeek / Suricata network security monitor - EDR network telemetry
+- **Entities:** Domain, IP Address, URL, DNS Query, Network Connection, Process, Hostname
+- **Implemented by:** *no rule yet*
+- **UUID:** `a5331e78-144f-4300-8672-4b69b6ae732c`
 
-- **Availability**: Complete
-- **Requirements**: - DNS query logs (server-side or endpoint)
-- Egress firewall / proxy logs with destination
-  domain, IP, port, and HTTP method
-- HTTP / HTTPS proxy logs with full URL, User-Agent,
-  and request body sampling where available
-- NetFlow / connection metadata for periodic-beacon
-  detection
-- Optional: TLS / SNI inspection if the campaign
-  evolves to HTTPS
-
-Preferred log sources:
-- DNS server logs (BIND, Unbound, AD-DNS) or
-  endpoint DNS query telemetry (Sysmon Event ID 22)
-- Firewall logs (Palo Alto, Fortinet, Cisco
-  ASA/FTD) with URL filtering
-- Web proxy logs (Zscaler, Squid, Bluecoat) with
-  request body sampling
-- Zeek / Suricata network security monitor
-- EDR network telemetry
-- **Entities**: Domain, IP Address, URL, DNS Query, Network Connection, Process, Hostname
 ### NPM Publisher Email or SLSA Provenance Regression on Critical Packages
+
 Preventive detection that surfaces the registry-side
 precondition exploited in the axios attack: the
 legitimate maintainer's account was hijacked, the
@@ -464,73 +385,107 @@ from being pulled into builds during the 18-hour
 window in which it was the most recent published
 version.
 
-- **Severity**: Medium
-- **Methodology**: Anomaly
-- **Effort**: 5
-#### Data
+- **Data:** Partial. - Continuous monitoring of npm registry metadata for an organisation-defined list of critical packages (`registry.npmjs.org/<pkg>` JSON) - Historical record of publisher identity and provenance attestations per version - Integration with malicious-package feeds (OpenSSF Malicious Packages, Aikido Intel, Socket, StepSecurity) for enrichment - In CI: `npm audit signatures` / equivalent integrity verification before install Preferred log sources: - Custom registry-watcher pipeline querying `registry.npmjs.org/<pkg>` and emitting a diff event per package change - SBOM-feed-driven critical-package list - Cloudsmith / JFrog / Nexus / GitHub Packages registry-side audit logs for self-hosted mirrors
+- **Entities:** Software, User, Hostname
+- **Implemented by:** *no rule yet*
+- **UUID:** `68f4ac42-9bd8-4b1e-b547-56f890bfe457`
 
-- **Availability**: Partial
-- **Requirements**: - Continuous monitoring of npm registry metadata
-  for an organisation-defined list of critical
-  packages (`registry.npmjs.org/<pkg>` JSON)
-- Historical record of publisher identity and
-  provenance attestations per version
-- Integration with malicious-package feeds (OpenSSF
-  Malicious Packages, Aikido Intel, Socket,
-  StepSecurity) for enrichment
-- In CI: `npm audit signatures` / equivalent
-  integrity verification before install
+## ATT&CK techniques
 
-Preferred log sources:
-- Custom registry-watcher pipeline querying
-  `registry.npmjs.org/<pkg>` and emitting a diff
-  event per package change
-- SBOM-feed-driven critical-package list
-- Cloudsmith / JFrog / Nexus / GitHub Packages
-  registry-side audit logs for self-hosted
-  mirrors
-- **Entities**: Software, User, Hostname
+| Technique | Name | Tactics | Detected by | Summary |
+| --- | --- | --- | --- | --- |
+| [`T1078`](https://attack.mitre.org/techniques/T1078) | Valid Accounts | Initial Access, Persistence, Privilege Escalation, Stealth | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. |
+| [`T1195.001`](https://attack.mitre.org/techniques/T1195/001) | Supply Chain Compromise: Compromise Software Dependencies and Development Tools | Initial Access | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may manipulate software dependencies and development tools prior to receipt by a final consumer for the purpose of data or system compromise. |
+| [`T1195.002`](https://attack.mitre.org/techniques/T1195/002) | Supply Chain Compromise: Compromise Software Supply Chain | Initial Access | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may manipulate application software prior to receipt by a final consumer for the purpose of data or system compromise. |
+| [`T1059.001`](https://attack.mitre.org/techniques/T1059/001) | Command and Scripting Interpreter: PowerShell | Execution | [RBA_RR - WIN base64 encoded powershell payload](../rules/rba-rr-win-base64-encoded-powershell-payload.md) | Adversaries may abuse PowerShell commands and scripts for execution. |
+| [`T1059.004`](https://attack.mitre.org/techniques/T1059/004) | Command and Scripting Interpreter: Unix Shell | Execution | *No rule* | Adversaries may abuse Unix shell commands and scripts for execution. |
+| [`T1059.005`](https://attack.mitre.org/techniques/T1059/005) | Command and Scripting Interpreter: Visual Basic | Execution | *No rule* | Adversaries may abuse Visual Basic (VB) for execution. |
+| [`T1059.006`](https://attack.mitre.org/techniques/T1059/006) | Command and Scripting Interpreter: Python | Execution | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may abuse Python commands and scripts for execution. |
+| [`T1546.016`](https://attack.mitre.org/techniques/T1546/016) | Event Triggered Execution: Installer Packages | Persistence, Privilege Escalation | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may establish persistence and elevate privileges by using an installer to trigger the execution of malicious content. |
+| [`T1036.003`](https://attack.mitre.org/techniques/T1036/003) | Masquerading: Rename Legitimate Utilities | Stealth | *No rule* | Adversaries may rename legitimate / system utilities to try to evade security mechanisms concerning the usage of those utilities. |
+| [`T1036.005`](https://attack.mitre.org/techniques/T1036/005) | Masquerading: Match Legitimate Resource Name or Location | Stealth | *No rule* | Adversaries may match or approximate the name or location of legitimate files, Registry keys, or other resources when naming/placing them. |
+| [`T1071.001`](https://attack.mitre.org/techniques/T1071/001) | Application Layer Protocol: Web Protocols | Command and Control | [Shai-Hulud Anomalous npm Package Publish from Non-Baseline Identity](../rules/shai-hulud-anomalous-npm-package-publish-from-non-baseline-identity.md)<br>[Shai-Hulud Bulk Credential-Candidate File Access on Developer Hosts](../rules/shai-hulud-bulk-credential-candidate-file-access-on-developer-hosts.md)<br>[Shai-Hulud Developer Secret-File Access Followed by Outbound Egress](../rules/shai-hulud-developer-secret-file-access-followed-by-outbound-egress.md)<br>[Shai-Hulud Known On-Disk and Network Indicator Match](../rules/shai-hulud-known-on-disk-and-network-indicator-match.md)<br>[Shai-Hulud Large Encoded Payload in Outbound HTTP from Developer or Build Hosts](../rules/shai-hulud-large-encoded-payload-in-outbound-http-from-developer-or-build-hosts.md)<br>[Shai-Hulud Package Manager Install Spawning Suspicious Child Processes](../rules/shai-hulud-package-manager-install-spawning-suspicious-child-processes.md)<br>[Shai-Hulud Unexpected GitHub Repository or Workflow Creation](../rules/shai-hulud-unexpected-github-repository-or-workflow-creation.md) | Adversaries may communicate using application layer protocols associated with web traffic to avoid detection/network filtering by blending in with existing traffic. |
+| [`T1102.002`](https://attack.mitre.org/techniques/T1102/002) | Web Service: Bidirectional Communication | Command and Control | *No rule* | Adversaries may use an existing, legitimate external Web service as a means for sending commands to and receiving output from a compromised system over the Web service channel. |
+| [`T1219`](https://attack.mitre.org/techniques/T1219) | Remote Access Tools | Command and Control | *No rule* | An adversary may use legitimate remote access tools to establish an interactive command and control channel within a network. |
 
-## Signal rule coverage
-| Signal | Downstream rules |
-| --- | --- |
-| Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests | _None_ |
-| Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters | _None_ |
-| WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts | _None_ |
-| Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows) | _None_ |
-| WAVESHAPER.V2 C2 Communication to sfrclak[.]com | _None_ |
-| NPM Publisher Email or SLSA Provenance Regression on Critical Packages | _None_ |
+## Detection coverage
 
-## Coverage
 ```mermaid
-flowchart TB
-subgraph "Threats"
-000790d9_06de_49af_893d_e4993abe6e38{{"Axios npm supply chain<br>compromise"}}
-end
-subgraph "Signals"
-cf53a85e_38af_4053_a2b5_549bce394b8a(("Compromised Axios /<br>plain-crypto-js Versions<br>Resolved in Dependency<br>Manifests"))
-6c2c0f21_5821_4b5f_9279_9b91dfd5d148(("Suspicious npm<br>Postinstall Lifecycle<br>Execution Spawning<br>Unexpected Interpreters"))
-6524f5a6_d9e9_48ff_983f_23c4aed9c1fd(("WAVESHAPER.V2<br>Cross-Platform RAT<br>On-Disk Artefacts"))
-9866b082_7f59_43d3_8ed8_2567eda7d4fc(("Renamed PowerShell +<br>Transient VBScript<br>Loader from Node.js<br>Process Tree Windows"))
-a5331e78_144f_4300_8672_4b69b6ae732c(("WAVESHAPER.V2 C2<br>Communication to<br>sfrclak.com"))
-68f4ac42_9bd8_4b1e_b547_56f890bfe457(("NPM Publisher Email or<br>SLSA Provenance<br>Regression on Critical<br>Packages"))
-end
-f45b9b82_a3c5_4643_932b_debfd8739bd8(["Detect Axios npm Supply<br>Chain Compromise<br>Activity"])
-000790d9_06de_49af_893d_e4993abe6e38 -->|covers| f45b9b82_a3c5_4643_932b_debfd8739bd8
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> cf53a85e_38af_4053_a2b5_549bce394b8a
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> 6c2c0f21_5821_4b5f_9279_9b91dfd5d148
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> 6524f5a6_d9e9_48ff_983f_23c4aed9c1fd
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> 9866b082_7f59_43d3_8ed8_2567eda7d4fc
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> a5331e78_144f_4300_8672_4b69b6ae732c
-f45b9b82_a3c5_4643_932b_debfd8739bd8 --> 68f4ac42_9bd8_4b1e_b547_56f890bfe457
+flowchart LR
+    accTitle: Detection coverage of Detect Axios npm Supply Chain Compromise Activity
+    accDescr: Threat vectors on the left are detected by the objectives, signals and rules to their right.
+    subgraph lane1["Threat vectors"]
+        thr1{{"Axios npm supply chain<br>compromise"}}
+    end
+    subgraph lane2["Detection objectives"]
+        obj1(["Detect Axios npm Supply<br>Chain Compromise Activity"])
+    end
+    subgraph lane3["Signals"]
+        sig1(("Compromised Axios /<br>plain-crypto-js Versions<br>Resolved in Dependency<br>Manifests"))
+        sig2(("Suspicious npm Postinstall<br>Lifecycle Execution<br>Spawning Unexpected<br>Interpreters"))
+        sig3(("WAVESHAPER.V2<br>Cross-Platform RAT On-Disk<br>Artefacts"))
+        sig4(("Renamed PowerShell +<br>Transient VBScript Loader<br>from Node.js Process Tree<br>(Windows)"))
+        sig5(("WAVESHAPER.V2 C2<br>Communication to<br>sfrclak[.]com"))
+        sig6(("NPM Publisher Email or<br>SLSA Provenance Regression<br>on Critical Packages"))
+    end
+    thr1 --> obj1
+    obj1 --> sig1
+    obj1 --> sig2
+    obj1 --> sig3
+    obj1 --> sig4
+    obj1 --> sig5
+    obj1 --> sig6
+    classDef threat fill:#fdecea,stroke:#b42318,color:#3d0c09
+    classDef objective fill:#fff4e5,stroke:#b54708,color:#3d1d02
+    classDef signal fill:#eaf2fd,stroke:#1d4ed8,color:#0b1f4d
+    classDef focus stroke-width:3px
+    class thr1 threat
+    class obj1 objective
+    class sig1,sig2,sig3,sig4,sig5,sig6 signal
+    class obj1 focus
+    style lane1 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane2 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
+    style lane3 fill:transparent,stroke:#98a2b3,stroke-dasharray:4 4
 ```
-## Related objects
-| Type | Name | Direction | Relation |
-| --- | --- | --- | --- |
-| Threat | [Axios npm supply chain compromise](../threats/axios-npm-supply-chain-compromise.md) (`000790d9-06de-49af-893d-e4993abe6e38`) | Upstream | threat |
-| Signal | [WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts](detect-axios-npm-supply-chain-compromise-activity.md#waveshaperv2-cross-platform-rat-on-disk-artefacts) (`6524f5a6-d9e9-48ff-983f-23c4aed9c1fd`) | Downstream | signal |
-| Signal | [NPM Publisher Email or SLSA Provenance Regression on Critical Packages](detect-axios-npm-supply-chain-compromise-activity.md#npm-publisher-email-or-slsa-provenance-regression-on-critical-packages) (`68f4ac42-9bd8-4b1e-b547-56f890bfe457`) | Downstream | signal |
-| Signal | [Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters](detect-axios-npm-supply-chain-compromise-activity.md#suspicious-npm-postinstall-lifecycle-execution-spawning-unexpected-interpreters) (`6c2c0f21-5821-4b5f-9279-9b91dfd5d148`) | Downstream | signal |
-| Signal | [Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows)](detect-axios-npm-supply-chain-compromise-activity.md#renamed-powershell--transient-vbscript-loader-from-nodejs-process-tree-windows) (`9866b082-7f59-43d3-8ed8-2567eda7d4fc`) | Downstream | signal |
-| Signal | [WAVESHAPER.V2 C2 Communication to sfrclak[.]com](detect-axios-npm-supply-chain-compromise-activity.md#waveshaperv2-c2-communication-to-sfrclakcom) (`a5331e78-144f-4300-8672-4b69b6ae732c`) | Downstream | signal |
-| Signal | [Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests](detect-axios-npm-supply-chain-compromise-activity.md#compromised-axios--plain-crypto-js-versions-resolved-in-dependency-manifests) (`cf53a85e-38af-4053-a2b5-549bce394b8a`) | Downstream | signal |
+
+*Shapes:* hexagon = threat vector; stadium = detection objective; circle = detection signal; bold outline = this page.
+
+### Related objects
+
+| Type | Object | Direction |
+| --- | --- | --- |
+| Threat | [Axios npm supply chain compromise](../threats/axios-npm-supply-chain-compromise.md) | Upstream |
+| Signal | [Compromised Axios / plain-crypto-js Versions Resolved in Dependency Manifests](detect-axios-npm-supply-chain-compromise-activity.md#compromised-axios--plain-crypto-js-versions-resolved-in-dependency-manifests) | Downstream |
+| Signal | [NPM Publisher Email or SLSA Provenance Regression on Critical Packages](detect-axios-npm-supply-chain-compromise-activity.md#npm-publisher-email-or-slsa-provenance-regression-on-critical-packages) | Downstream |
+| Signal | [Renamed PowerShell + Transient VBScript Loader from Node.js Process Tree (Windows)](detect-axios-npm-supply-chain-compromise-activity.md#renamed-powershell--transient-vbscript-loader-from-nodejs-process-tree-windows) | Downstream |
+| Signal | [Suspicious npm Postinstall Lifecycle Execution Spawning Unexpected Interpreters](detect-axios-npm-supply-chain-compromise-activity.md#suspicious-npm-postinstall-lifecycle-execution-spawning-unexpected-interpreters) | Downstream |
+| Signal | [WAVESHAPER.V2 C2 Communication to sfrclak\[.\]com](detect-axios-npm-supply-chain-compromise-activity.md#waveshaperv2-c2-communication-to-sfrclakcom) | Downstream |
+| Signal | [WAVESHAPER.V2 Cross-Platform RAT On-Disk Artefacts](detect-axios-npm-supply-chain-compromise-activity.md#waveshaperv2-cross-platform-rat-on-disk-artefacts) | Downstream |
+
+## References
+
+| Kind | Key | Reference |
+| --- | --- | --- |
+| Public | 1 | [https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager](https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager) |
+| Public | 2 | [https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package](https://cloud.google.com/blog/topics/threat-intelligence/north-korea-threat-actor-targets-axios-npm-package) |
+| Public | 3 | [https://www.elastic.co/security-labs/axios-one-rat-to-rule-them-all](https://www.elastic.co/security-labs/axios-one-rat-to-rule-them-all) |
+| Public | 4 | [https://www.aikido.dev/blog/axios-npm-compromised-maintainer-hijacked-rat](https://www.aikido.dev/blog/axios-npm-compromised-maintainer-hijacked-rat) |
+| Public | 5 | [https://socprime.com/active-threats/supply-chain-attack-on-axios-pulls-malicious-dependency-from-npm/](https://socprime.com/active-threats/supply-chain-attack-on-axios-pulls-malicious-dependency-from-npm/) |
+| Public | 6 | [https://www.huntress.com/blog/axios-npm-compromise](https://www.huntress.com/blog/axios-npm-compromise) |
+| Public | 7 | [https://www.picussecurity.com/resource/blog/axios-npm-supply-chain-attack-cross-platform-rat-delivery-via-compromised-maintainer-credentials](https://www.picussecurity.com/resource/blog/axios-npm-supply-chain-attack-cross-platform-rat-delivery-via-compromised-maintainer-credentials) |
+| Public | 8 | [https://www.stepsecurity.io/blog/axios-compromised-on-npm-malicious-versions-drop-remote-access-trojan](https://www.stepsecurity.io/blog/axios-compromised-on-npm-malicious-versions-drop-remote-access-trojan) |
+| Public | 9 | [https://github.com/axios/axios/issues/10636](https://github.com/axios/axios/issues/10636) |
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| UUID | `f45b9b82-a3c5-4643-932b-debfd8739bd8` |
+| Schema | `objective::1.0` |
+| Version | `1` |
+| Created | `2026-04-28` |
+| Modified | `2026-04-28` |
+| TLP | clear (`TLP:CLEAR`) |
+| Organisation | EC DIGIT CSOC (`56b0a0f0-b0bc-47d9-bb46-02f80ae2065a`) |
+
+<!-- Generated by opentide (opentide generate docs). Edit the object's YAML instead: this page is rewritten on every run. -->
