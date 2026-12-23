@@ -39,7 +39,7 @@ pnpm dev               # interactive preview at http://localhost:3000
 
 | Object | Path | Schema identifier | Role |
 |--------|------|-------------------|------|
-| Threat | `objects/threats/` | `threat::1.0` | Threat vector (TVM) definitions |
+| Threat | `objects/threats/` | `threat::1.1`, `threat::1.0` | Threat vector (TVM) definitions |
 | Objective | `objects/objectives/` | `objective::1.0` | Detection objectives and signals |
 | Rule | `objects/rules/` | `rule::1.0` | MDR rules with platform configurations |
 

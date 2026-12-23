@@ -7,7 +7,7 @@ ProcessPoolExecutor macOS workaround is no longer required.
 
 from __future__ import annotations
 
-from opentide.cli import main
+import runpy
 
 if __name__ == "__main__":
-    main()
+    runpy.run_module("opentide", run_name="__main__", alter_sys=True)

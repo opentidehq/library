@@ -12,7 +12,7 @@ def test_wrapper_is_a_thin_cli_passthrough() -> None:
     source = WRAPPER.read_text(encoding="utf-8")
     assert "_load_objects_sequential" not in source
     assert "_load_objects_parallel" not in source
-    assert "from opentide.cli import main" in source
+    assert 'runpy.run_module("opentide"' in source
 
 
 def test_wrapper_help_runs_against_installed_opentide() -> None:
