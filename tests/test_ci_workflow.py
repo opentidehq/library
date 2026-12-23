@@ -148,3 +148,21 @@ def test_readme_does_not_tell_users_to_run_missing_pypi_explorer_cli() -> None:
     # Mentioned only as the command that is missing, not as a working recipe.
     assert "opentide explorer" in text
     assert "has no such Typer command" in text
+
+
+def test_opentide_is_pinned_to_one_version() -> None:
+    requirements = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    pin = next(
+        line.removeprefix("opentide==")
+        for line in requirements.splitlines()
+        if line.startswith("opentide==")
+    )
+    jobs = _load()["jobs"]
+    refs = [
+        step["with"]["ref"]
+        for step in jobs["catalogue-tests"]["steps"]
+        if step.get("with", {}).get("repository") == "opentidehq/opentide"
+    ]
+    assert refs == [f"v{pin}"]
+    installs = [step.get("run", "") for step in jobs["validate-pypi"]["steps"]]
+    assert f"pip install opentide=={pin}" in installs

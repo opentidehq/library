@@ -347,6 +347,11 @@ def load_vocab_stages(path: Path) -> tuple[str, ...]:
 
 
 def default_vocab_dir() -> Path | None:
+    """Find the ``*.vocab.toml`` files of opentide.
+
+    Releases since the Rust engine compile them in, so they come from an opentide
+    checkout: inside this repository (CI) or beside it.
+    """
     try:
         import opentide
 
@@ -355,9 +360,10 @@ def default_vocab_dir() -> Path | None:
             return candidate
     except ImportError:
         pass
-    sibling = REPO_ROOT.parent / "opentide" / "src" / "opentide" / "data" / "vocabulary"
-    if sibling.is_dir():
-        return sibling
+    for parent in (REPO_ROOT, REPO_ROOT.parent):
+        checkout = parent / "opentide" / "src" / "opentide" / "data" / "vocabulary"
+        if checkout.is_dir():
+            return checkout
     return None
 
 
@@ -439,7 +445,7 @@ def main() -> None:
         "--vocab-dir",
         type=Path,
         default=None,
-        help="Directory of *.vocab.toml files (defaults to installed opentide data)",
+        help="Directory of *.vocab.toml files (defaults to an opentide checkout in or beside this repository)",
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
@@ -452,7 +458,7 @@ def main() -> None:
     vocab_dir = None if args.no_vocab else (args.vocab_dir or default_vocab_dir())
     if not args.no_vocab and vocab_dir is None:
         raise SystemExit(
-            "Could not locate opentide vocabulary files. Pass --vocab-dir or install opentide."
+            "Could not locate opentide vocabulary files. Pass --vocab-dir or clone opentide beside this repository."
         )
 
     counts = migrate_tree(
