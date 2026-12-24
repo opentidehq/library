@@ -4,7 +4,7 @@
 # deploy-key credentials to clone them.
 #
 # The published-user contract is the PyPI job:
-#   pip install opentide==1.4.1
+#   pip install opentide==1.5.0
 #   opentide validate --strict
 #
 # opentide 0.19.0 checks every rule query offline (the `queries` check). The
@@ -54,7 +54,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: opentidehq/opentide
-          ref: v1.4.1
+          ref: v1.5.0
           path: opentide
           sparse-checkout: src/opentide/data/vocabulary
 
@@ -77,7 +77,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install released opentide
-        run: pip install opentide==1.4.1
+        run: pip install opentide==1.5.0
 
       - name: Generate schemas and templates
         run: |

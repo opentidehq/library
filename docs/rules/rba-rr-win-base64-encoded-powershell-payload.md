@@ -209,7 +209,7 @@ Status `PRODUCTION` · never deployed: platform not enabled · tenants: no tenan
 | Setting | Value | Description |
 | --- | --- | --- |
 | `name` | RBA_RR - WIN base64 encoded powershell payload | Platform-specific rule name. |
-| `scheduling.schedule.frequency` | `15m` | `Nm`, `Nh`, or `Nd` (`5m`, `1h`, `1d`). |
+| `scheduling.schedule.frequency` | `15m` | `Nm`, `Nh`, or `Nd` (`5m`, `1h`, `1d`), at most `60m`, `24h` or `30d`. |
 | `scheduling.timerange.lookback` | `15m` | `Nm`, `Nh`, or `Nd`. |
 | `trigger.throttling.fields` | `host`, `src_user`, `CommandLine` | `alert.suppress.fields`, joined with commas. |
 | `trigger.throttling.duration` | `2h` | `alert.suppress.period`. |
