@@ -1,0 +1,31 @@
+opentide library
+Copyright the opentide authors. Licensed under the EUPL-1.2 (see LICENSE).
+Versions published before 25 December 2026 were licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/), and stay available under it.
+
+What follows is not covered by the EUPL. It keeps its own terms.
+
+Some threats in objects/threats/ quote the descriptions of ATT&CK techniques,
+and the pages in docs/ show the descriptions of the techniques and groups that
+an object names:
+
+MITRE ATT&CK
+© 2026 The MITRE Corporation. This work is reproduced and distributed with the
+permission of The MITRE Corporation.
+MITRE ATT&CK and ATT&CK are registered trademarks of The MITRE Corporation.
+
+  The MITRE Corporation (MITRE) hereby grants you a non-exclusive,
+  royalty-free license to use ATT&CK® for research, development, and
+  commercial purposes. Any copy you make for such purposes is authorized
+  provided that you reproduce MITRE's copyright designation and this license
+  in any such copy.
+
+  https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+
+The threat actors described in docs/:
+
+MISP threat-actor galaxy (https://github.com/MISP/misp-galaxy)
+Copyright (c) 2015-2025 Alexandre Dulaunoy, CIRCL - Computer Incident Response
+Center Luxembourg, Andras Iklody, Raphael Vinot, Deborah Servili; (c) 2016-2025
+Various contributors to MISP Project. Dual-licensed under CC0 1.0 Universal or
+the BSD 2-Clause licence; used here under CC0 1.0 and credited.

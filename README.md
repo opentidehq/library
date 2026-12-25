@@ -65,4 +65,4 @@ pnpm dev                                    # http://localhost:3000
 
 ## Licence
 
-[CC-BY-SA 4.0](LICENSE).
+[EUPL-1.2](LICENSE). Third-party material keeps its own terms: see [NOTICE](NOTICE).
