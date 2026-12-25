@@ -45,7 +45,9 @@ opentide generate docs --output docs     # the pages under docs/, committed with
 ```bash
 cd ../explorer
 pnpm install
-pnpm dev        # reads ../library and ../specifications, at http://localhost:3000
+pnpm codegen:specs                          # the vocabulary, from ../specifications
+node scripts/generate-mock-bundle.mjs       # the objects, from ../library
+pnpm dev                                    # http://localhost:3000
 ```
 
 </details>
