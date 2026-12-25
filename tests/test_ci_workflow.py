@@ -144,10 +144,11 @@ def test_ci_concurrency_is_per_ref() -> None:
 def test_readme_does_not_tell_users_to_run_missing_pypi_explorer_cli() -> None:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "pip install opentide\nexport OPENTIDE_REPO_ROOT=$PWD\nexport OPENTIDE_EXPLORER_PATH" not in text
-    assert "generate-mock-bundle.mjs" in text
-    # Mentioned only as the command that is missing, not as a working recipe.
-    assert "opentide explorer" in text
-    assert "has no such Typer command" in text
+    assert "node scripts/generate-mock-bundle.mjs" in text
+    # opentide has no `explorer` command (opentide#202): `opentide generate explorer` exports the objects.
+    assert "opentide explorer --" not in text
+    assert "`opentide explorer`" not in text
+    assert "\nopentide explorer" not in text
 
 
 def test_opentide_is_pinned_to_one_version() -> None:
