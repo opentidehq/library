@@ -45,7 +45,7 @@ Thank you for contributing `TLP:CLEAR` detection objects to the public catalogue
 
 ## Licensing
 
-By contributing, you agree that your objects are licensed under [CC-BY-SA 4.0](LICENSE).
+By contributing, you agree that your objects are licensed under the [EUPL-1.2](LICENSE). Do not copy text or queries from a source whose licence does not allow it, and name the source in `references`.
 
 ## Migration reference
 
