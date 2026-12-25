@@ -1,123 +1,68 @@
-# opentide Library
+[![opentide library: Threats and detections, open to everyone.](https://raw.githubusercontent.com/opentidehq/.github/main/assets/readme/library.svg)](https://opentidehq.github.io/library/)
 
-Public registry of published detection objects for the [opentide](https://github.com/opentidehq/opentide) detection-as-code framework.
+# opentide library
 
-The Library hosts versioned **threat vectors**, **detection objectives**, and **MDR rules** that teams can browse, reference, and import into their own repositories. Content conforms to the normative schemas in [opentidehq/specifications](https://github.com/opentidehq/specifications) and is validated with the `opentide` engine.
+Threats, detection objectives and rules, written as [opentide](https://github.com/opentidehq/opentide) objects, for any team to read, reuse and improve. Every object is `TLP:CLEAR`.
 
-All objects are `TLP:CLEAR` and licensed under [CC-BY-SA 4.0](LICENSE).
+[Browse the library](https://opentidehq.github.io/library/) · [Read it as Markdown](docs/) · [Contribute](CONTRIBUTING.md)
 
-## Browse documentation
+[![The library in the explorer: the Shai-Hulud supply chain compromise, the seven rules that look for it, its kill chain step, surfaces and ATT&CK techniques](https://raw.githubusercontent.com/opentidehq/explorer/main/docs/images/library.png)](https://opentidehq.github.io/library/)
 
-Generated object pages live under [`docs/`](docs/) (threats, objectives, rules). Refresh locally:
+## What is in it
+
+| Object | Folder | What it says |
+| --- | --- | --- |
+| **Threat** | [`objects/threats/`](objects/threats/) | What an attacker does, on which surface, with which ATT&CK techniques, and what comes before and after |
+| **Objective** | [`objects/objectives/`](objects/objectives/) | What to detect about a threat, as signals |
+| **Rule** | [`objects/rules/`](objects/rules/) | The query that implements it, for each platform |
+
+A rule names its objective and an objective names its threats, so you can follow any of them both ways. The fields are defined in the [specifications](https://opentide.org/docs/specifications/).
+
+## Use it in your repository
+
+1. Copy the YAML files you want into the same folders of your own [opentide repository](https://opentide.org/docs/usage/quickstart/). Go from the top down: threats, then objectives, then rules, so that each reference finds its object.
+2. If a threat's `chaining` names a threat you did not copy, comment that entry out until you have it.
+3. Run `opentide validate --strict`, and open a pull request.
+
+Keep the UUIDs: they are what ties the objects together.
+
+## Work on the library
 
 ```bash
 pip install opentide
-opentide generate docs --output docs
+opentide generate                        # schemas and templates, for your editor
+opentide validate --strict               # what CI runs
+opentide generate docs --output docs     # the pages under docs/, committed with the objects
 ```
 
-## Interactive explorer (GitHub Pages)
+[CONTRIBUTING.md](CONTRIBUTING.md) has the naming rules, the content policy and the tests. File names are the object's `name` in lowercase with dashes.
 
-The [opentide Explorer](https://github.com/opentidehq/explorer) UI is built from this repository's objects in CI and deployed to GitHub Pages:
+<details>
+<summary>How the explorer page is built</summary>
 
-**https://opentidehq.github.io/library/**
-
-The static site is served under the `/library` base path. [`.github/workflows/explorer-pages.yml`](.github/workflows/explorer-pages.yml) is a dedicated workflow (independent of the red PyPI validate job). It checks out public `opentidehq/explorer` and `opentidehq/specifications` with no App/PAT token, runs `pnpm codegen:specs` so `vocab.index.json` exists, then builds with Node (`scripts/generate-mock-bundle.mjs` + `next build`). That path does **not** call `opentide explorer`: PyPI `opentide` has no such Typer command ([opentide#202](https://github.com/opentidehq/opentide/issues/202)).
-
-Local preview from a sibling explorer checkout:
+[`explorer-pages.yml`](.github/workflows/explorer-pages.yml) builds the [explorer](https://github.com/opentidehq/explorer) from these objects on every push to `main` and publishes it to GitHub Pages under `/library`. To see your changes in it, with the repositories cloned side by side:
 
 ```bash
-export OPENTIDE_REPO_ROOT=$PWD
-export NEXT_PUBLIC_BASE_PATH=/library
 cd ../explorer
 pnpm install
-node scripts/generate-mock-bundle.mjs
-pnpm exec next build   # static export → explorer/out/
-pnpm dev               # interactive preview at http://localhost:3000
+pnpm codegen:specs                          # the vocabulary, from ../specifications
+node scripts/generate-mock-bundle.mjs       # the objects, from ../library
+pnpm dev                                    # http://localhost:3000
 ```
 
-## Object families
+</details>
 
-| Object | Path | Schema identifier | Role |
-|--------|------|-------------------|------|
-| Threat | `objects/threats/` | `threat::1.1`, `threat::1.0` | Threat vector (TVM) definitions |
-| Objective | `objects/objectives/` | `objective::1.0` | Detection objectives and signals |
-| Rule | `objects/rules/` | `rule::1.0` | MDR rules with platform configurations |
+## The opentide project
 
-Each YAML file includes a top-level `name` and a `metadata` block (`schema`, `version`, `uuid`, `tlp`, and related fields). **Filenames** should be dash-case slugs derived from `name` (see `slugify()` in the opentide engine); the `name` field itself can be richer (title case, punctuation). See the [specifications](https://github.com/opentidehq/specifications) for normative field definitions.
+| Repository | What it is |
+| --- | --- |
+| [opentide](https://github.com/opentidehq/opentide) | The CLI, the MCP server, the language server and the SDKs |
+| [specifications](https://github.com/opentidehq/specifications) | What a threat, an objective, a rule and each platform's block mean |
+| [explorer](https://github.com/opentidehq/explorer) | An app to read a detection library and see its gaps |
+| [vscode-extension](https://github.com/opentidehq/vscode-extension) | The workbench for VS Code, Cursor and other editors |
+| [skills](https://github.com/opentidehq/skills) | What a coding agent should know before it writes a detection |
+| [website](https://github.com/opentidehq/website) | [opentide.org](https://opentide.org): the docs, the blog and the changelog |
 
-## Relationship to opentide
+## Licence
 
-```text
-specifications  →  schemas and object specs (source of truth)
-opentide        →  validate, generate, deploy (engine)
-library         →  published objects (this repository)
-explorer        →  interactive UI (GitHub Pages at /library)
-website         →  static docs and marketing
-```
-
-- **Client repositories** hold private detection content under `objects/` and index it locally via the opentide workspace registry.
-- **This repository** is the curated, public catalogue of objects published by opentide and contributors.
-- **`opentide`** validates library objects the same way it validates client content.
-
-## Layout
-
-```text
-objects/
-  threats/
-  objectives/
-  rules/
-docs/                  # generated markdown (committed)
-.opentide/             # workspace registry (schemas generated by opentide generate)
-```
-
-## Consumption
-
-Import YAML files from this repository into your own opentide instance. We recommend importing via PR/MR so `opentide validate --strict` runs in CI.
-
-**Chaining dependencies:** when importing TVMs with chaining relations to objects not yet in your instance, comment out those chaining blocks until the referenced UUIDs exist locally, then restore them after the objects are indexed.
-
-**Cross-object relations:** import top-down — threats first, then objectives, then rules — so UUID references resolve during validation.
-
-## Local development
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install opentide
-export OPENTIDE_REPO_ROOT=$PWD
-opentide generate
-opentide validate --strict
-opentide generate docs --output docs
-```
-
-Install from a sibling `../opentide` checkout only when you need engine changes that are not on PyPI yet:
-
-```bash
-pip install -e ../opentide
-```
-
-## CI
-
-`opentide` and `explorer` are public. Catalogue CI installs the **released** engine with `pip install opentide` and runs `opentide validate --strict`. It does not need GitHub App, PAT, or deploy-key secrets to clone those repositories.
-
-A separate non-blocking job checks `opentidehq/opentide@development` so engine drift is visible.
-
-`threat.impact` and `threat.leverage` in this catalogue are YAML lists of vocab tokens (`threat-1.0`; [specifications#12](https://github.com/opentidehq/specifications/issues/12) is closed). `opentide` 0.14.0 types those fields as `list[VocabName]` natively, so `opentide validate --strict` accepts them against both the released engine and `@development`. The former `scripts/patch_opentide_threat_lists.py` workaround ([opentide#189](https://github.com/opentidehq/opentide/issues/189)) is no longer needed and has been removed. Do not collapse the YAML back to strings.
-
-Explorer Pages is a **separate** workflow (`.github/workflows/explorer-pages.yml`). It checks out [opentidehq/explorer](https://github.com/opentidehq/explorer) `@main` and builds with Node from this corpus (`OPENTIDE_REPO_ROOT`) plus ATT&CK vocab from [opentidehq/specifications](https://github.com/opentidehq/specifications) (`SPECIFICATIONS_REPO_ROOT`). `vocab.index.json` is copied into the export **after** `next build` so the Pages artifact stays small ([explorer#36](https://github.com/opentidehq/explorer/issues/36)). Merges to `main` deploy https://opentidehq.github.io/library/.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Objects must pass `opentide validate --strict`.
-
-## Related projects
-
-| Project | Description |
-|---------|-------------|
-| [opentide](https://github.com/opentidehq/opentide) | The opentide engine: CLI, SDK and MCP server |
-| [specifications](https://github.com/opentidehq/specifications) | Normative schemas and metadata specs |
-| [skills](https://github.com/opentidehq/skills) | Agent skills for detection engineering |
-| [website](https://github.com/opentidehq/website) | opentide documentation and public surfaces |
-
-## License
-
-Objects in this catalogue are [CC-BY-SA 4.0](LICENSE). See each object's `metadata.tlp` for distribution guidance.
+[CC-BY-SA 4.0](LICENSE).
