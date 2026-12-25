@@ -49,4 +49,4 @@ By contributing, you agree that your objects are licensed under [CC-BY-SA 4.0](L
 
 ## Migration reference
 
-This catalogue was migrated from ShareTide. For field transforms, layout mapping, and lessons learned, see [sharetide-to-library.md](https://github.com/opentidehq/opentide/blob/development/docs/usage/migration/sharetide-to-library.md) in the opentide documentation.
+This catalogue was migrated from ShareTide.
